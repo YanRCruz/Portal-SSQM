@@ -4,7 +4,5 @@ module com.ssqm.portal {
 
     opens com.ssqm.portal.controller to javafx.fxml;
     exports com.ssqm.portal.controller;
-
-    opens com.ssqm.portal to javafx.fxml;
     exports com.ssqm.portal;
 }
