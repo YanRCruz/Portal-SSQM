@@ -1,7 +1,7 @@
 package com.ssqm.portal;
 
 import com.ssqm.portal.util.GerenciadorAlerts;
-import com.ssqm.portal.util.GerenciadorTelas;
+import com.ssqm.portal.util.GerenciadorCenas;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.control.ButtonType;
@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 public class Main extends Application {
     boolean erroIncializacao = false;
     Exception mensagemErroIncializacao = null;
-    static GerenciadorTelas gerenciadorTela = GerenciadorTelas.getGerenciadorUnico();
+    static GerenciadorCenas gerenciadorTela = GerenciadorCenas.getGerenciadorUnico();
 
     @Override
     public void init(){

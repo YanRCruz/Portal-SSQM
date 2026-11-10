@@ -1,8 +1,7 @@
 package com.ssqm.portal.controller;
 
-import com.ssqm.portal.util.GerenciadorTelas;
+import com.ssqm.portal.util.GerenciadorCenas;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 
 public class LoginController {
@@ -11,7 +10,7 @@ public class LoginController {
 
     @FXML
     private void onDashBoardButtonClick() {
-        GerenciadorTelas gerenciador = GerenciadorTelas.getGerenciadorUnico();
+        GerenciadorCenas gerenciador = GerenciadorCenas.getGerenciadorUnico();
         gerenciador.irParaTela("dashboard-view", "Dashboard");
     }
 
@@ -20,5 +19,8 @@ public class LoginController {
         welcomeText.setText("Welcome to JavaFX Application!");
     }
 
+    @FXML
+    public void initialize() {
 
+    }
 }

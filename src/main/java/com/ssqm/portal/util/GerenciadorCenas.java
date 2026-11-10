@@ -10,16 +10,16 @@ import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
-public class GerenciadorTelas {
-    private static final GerenciadorTelas gerenciadorUnico = new GerenciadorTelas();
+public class GerenciadorCenas {
+    private static final GerenciadorCenas gerenciadorUnico = new GerenciadorCenas();
     private final Deque<Cena> pilhaHistoricoTelas = new ArrayDeque<>();
     private static final String caminhoPastaViews = "/com/ssqm/portal/views/";
     private Stage stage;
     private int width, height;
 
-    private GerenciadorTelas() {}
+    private GerenciadorCenas() {}
 
-    public static GerenciadorTelas getGerenciadorUnico() {
+    public static GerenciadorCenas getGerenciadorUnico() {
         return gerenciadorUnico;
     }
 
