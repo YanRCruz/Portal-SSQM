@@ -8,9 +8,9 @@ import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
 
 public class Main extends Application {
-    boolean erroIncializacao = false;
-    Exception mensagemErroIncializacao = null;
-    static GerenciadorCenas gerenciadorTela = GerenciadorCenas.getGerenciadorUnico();
+    boolean erroInicio = false;
+    Exception mensagemErroInicio = null;
+    static GerenciadorCenas gerenciadorCena = GerenciadorCenas.getGerenciadorUnico();
 
     @Override
     public void init(){
@@ -18,22 +18,25 @@ public class Main extends Application {
             // Inicialização dos leitores de dados do DAO
         } catch (Exception e) {
             // Como Alert não funciona aqui, avisa para start() não iniciar a aplicação.
-            erroIncializacao = true;
-            mensagemErroIncializacao = e;
+            erroInicio = true;
+            mensagemErroInicio = e;
         }
     }
 
     @Override
     public void start(Stage stage){
-        if (erroIncializacao) {
+        if (erroInicio) {
             GerenciadorAlerts.mostrarAlertErro("Erro na inicializacao dos dados!",
-                    "Não foi possivel carregar os dados, o programa sera encerrado.", mensagemErroIncializacao);
+                    "Não foi possivel carregar os dados, o programa sera encerrado.", mensagemErroInicio);
             Platform.exit();
             return;
         }
 
-        gerenciadorTela.setStageAndDimensions(stage, 320, 240);
-        Object controller = gerenciadorTela.irParaTela("login-view", "Login");
+        if (!gerenciadorCena.configurarPrimaryStage(stage, 1024, 680, 850, 600)) {
+            return;
+        }
+
+        Object controller = gerenciadorCena.irParaTela("login-view", "Portal SSQM - Login");
         if (controller == null) {
             Platform.exit();
         }
