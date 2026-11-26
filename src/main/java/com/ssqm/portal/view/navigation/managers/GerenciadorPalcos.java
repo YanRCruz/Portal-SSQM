@@ -1,0 +1,101 @@
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loader.ConteudoIo;
+import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class GerenciadorPalcos implements NavegadorJanelas {
+    private final InicializadorIo inicializador;
+    private final ExibidorMensagem exibidor;
+    private final Stage stage;
+    private final Map<JanelaDestino, Stage> palcosPorJanela = new LinkedHashMap<>();
+
+    public GerenciadorPalcos(InicializadorIo inicializador, ExibidorMensagem exibidor, Stage stage) {
+        this.inicializador = inicializador;
+        this.exibidor = exibidor;
+        this.stage = stage;
+    }
+
+    @Override
+    public boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai) {
+        return configurarJanelaIO(destino, bloquearJanelaPai, null);
+    }
+
+    @Override
+    public boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro) {
+        return configurarJanelaIO(destino, bloquearJanelaPai, parametro);
+    }
+
+
+    @Override
+    public void fecharJanela(JanelaDestino janela) {
+        Stage palco = palcosPorJanela.remove(janela);
+        if (palco != null) {
+            palco.close();
+        }
+    }
+
+    private DimensaoModal tradutorModal(JanelaDestino destino) {
+        return switch(destino.getComplexidade()) {
+            case SIMPLES -> DimensaoModal.SIMPLES;
+            case INTERMEDIARIO -> DimensaoModal.INTERMEDIARIO;
+            case COMPLEXO -> DimensaoModal.COMPLEXO;
+        };
+    }
+
+    private boolean configurarJanelaIO(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro) {
+        Stage palcoExistente = palcosPorJanela.get(destino);
+        if (palcoExistente != null) {
+            if (parametro != null) {
+                exibidor.exibirAviso("Janela já aberta", "Feche a janela para abrir com outros dados.");
+                return false;
+            }
+
+            palcoExistente.toFront();
+            return true;
+        }
+
+        try {
+            DimensaoModal dimensao = tradutorModal(destino);
+            ConteudoIo conteudo = inicializador.gerarIointerface(destino, parametro);
+
+            Stage novoStage = new Stage();
+            novoStage.setMinWidth(dimensao.getWidth());
+            novoStage.setWidth(dimensao.getWidth());
+            novoStage.setMinHeight(dimensao.getHeight());
+            novoStage.setHeight(dimensao.getHeight());
+
+
+            novoStage.setTitle(conteudo.titulo());
+            novoStage.setScene(new Scene(conteudo.root()));
+
+            if (bloquearJanelaPai) {
+                novoStage.initModality(Modality.WINDOW_MODAL);
+                novoStage.initOwner(JanelaEmUso.getJanelaEmUso(stage));
+            }
+
+            novoStage.setOnHidden(event -> palcosPorJanela.remove(destino));
+            novoStage.show();
+
+            palcosPorJanela.put(destino, novoStage);
+            return true;
+
+        } catch (IOException e) {
+            exibidor.exibirErro("Não foi possível abrir a janela: " + destino.name(), "Contate o suporte.", e);
+        } catch (Exception e) {
+            exibidor.exibirErro("Erro ao tentar criar a janela: " + destino.name(), "Contate o suporte.", e);
+        }
+
+        return false;
+    }
+}
