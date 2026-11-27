@@ -72,8 +72,8 @@ public class GerenciadorPalcos implements NavegadorJanelas {
             Stage novoStage = new Stage();
             novoStage.setMinWidth(dimensao.getWidth());
             novoStage.setWidth(dimensao.getWidth());
-            novoStage.setMinHeight(dimensao.getHeight());
-            novoStage.setHeight(dimensao.getHeight());
+            novoStage.setMinHeight(dimensao.getHeight() + 32);
+            novoStage.setHeight(dimensao.getHeight() + 32);
 
 
             novoStage.setTitle(conteudo.titulo());
