@@ -12,6 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="450.0" spacing="15.0" style="-fx-background-color: #F0F0EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.SelecionarPerfilView">
    <children>
@@ -204,6 +205,7 @@
       </ScrollPane>
       <HBox alignment="BOTTOM_RIGHT" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="100.0" spacing="10.0">
          <children>
+            <FontIcon iconColor="RED" iconLiteral="fas-home" iconSize="30" wrappingWidth="32.29998826980591" />
             <Button mnemonicParsing="false" onAction="#onCancelarButtonClick" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #F0F0EB; -fx-border-color: #979696;" text="Cancelar" textFill="#1f2937">
                <font>
                   <Font name="Yu Gothic UI Regular" size="14.0" />

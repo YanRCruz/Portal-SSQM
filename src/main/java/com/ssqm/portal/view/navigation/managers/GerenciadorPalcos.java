@@ -36,7 +36,6 @@ public class GerenciadorPalcos implements NavegadorJanelas {
         return configurarJanelaIO(destino, bloquearJanelaPai, parametro);
     }
 
-
     @Override
     public void fecharJanela(JanelaDestino janela) {
         Stage palco = palcosPorJanela.remove(janela);
@@ -74,7 +73,6 @@ public class GerenciadorPalcos implements NavegadorJanelas {
             novoStage.setWidth(dimensao.getWidth());
             novoStage.setMinHeight(dimensao.getHeight() + 32);
             novoStage.setHeight(dimensao.getHeight() + 32);
-
 
             novoStage.setTitle(conteudo.titulo());
             novoStage.setScene(new Scene(conteudo.root()));
