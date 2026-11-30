@@ -95,8 +95,7 @@
       </VBox>
    </left>
    <center>
-      <VBox alignment="TOP_CENTER" spacing="40.0" style="-fx-background-color: #F0F0EB;"
-         BorderPane.alignment="CENTER">
+      <VBox alignment="TOP_CENTER" spacing="40.0" style="-fx-background-color: #F0F0EB;" BorderPane.alignment="CENTER">
          <children>
             <HBox prefHeight="86.0" prefWidth="737.0" spacing="10.0">
                <children>
@@ -125,8 +124,7 @@
                   <Insets left="50.0" />
                </VBox.margin>
                <children>
-                  <Label prefHeight="28.0" prefWidth="652.0" text="Olá, [Usuário]!"
-                     textFill="DODGERBLUE">
+                  <Label prefHeight="28.0" prefWidth="652.0" text="Olá, [Usuário]!" textFill="DODGERBLUE">
                      <font>
                         <Font name="Tahoma Bold" size="33.0" />
                      </font>
@@ -137,23 +135,23 @@
                </children>
             </HBox>
             <GridPane>
-               <columnConstraints>
+              <columnConstraints>
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
                   <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-               </rowConstraints>
+              </columnConstraints>
+              <rowConstraints>
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+              </rowConstraints>
             </GridPane>
          </children>
          <padding>
-            <Insets top="80.0" />
+            <Insets top="20.0" />
          </padding>
       </VBox>
    </center>
