@@ -6,17 +6,24 @@ import com.ssqm.portal.view.views.ShellView;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.layout.BorderPane;
-
+import javafx.scene.control.Button;
+ 
+import java.util.List;
 
 public class DiscenteShellView extends ShellView {
     private final DiscenteShellController controller;
-    private final RegistradorBorderPaneSubTelas registrador;
 
-    @FXML private BorderPane bpaneShellDiscente;
+    @FXML private Button btnHome;
+    @FXML private Button btnBoletim;
+    @FXML private Button btnCancelarProfs;
+    @FXML private Button btnLancar;   
+
+    @FXML
+    private BorderPane bpaneShellDiscente;
 
     public DiscenteShellView(DiscenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
+        super(registrador);
         this.controller = controller;
-        this.registrador = registrador;
     }
 
     @FXML
@@ -26,27 +33,29 @@ public class DiscenteShellView extends ShellView {
 
     @FXML
     public void OnBoletimButtonClick(ActionEvent event) {
-        controller.acessarBoletim();
+        if(selecionarBotaoMenu(btnBoletim)) {controller.acessarBoletim();}
     }
 
     @FXML
     public void OnHomeButtonClick(ActionEvent event) {
-        controller.irParaHome();
+        if (selecionarBotaoMenu(btnHome)){controller.irParaHome();}
     }
 
     @FXML
     public void OnCancelarProfsBurronClick(ActionEvent event) {
-        controller.cancelarMatriculaProf();
+        if (selecionarBotaoMenu(btnCancelarProfs)){controller.cancelarMatriculaProf(); }
     }
 
     @FXML
     public void OnLancarButtonClick(ActionEvent event) {
-        controller.lancarNotas();
+        
+        if (selecionarBotaoMenu(btnLancar)){ controller.lancarNotas();}
     }
 
     @FXML
     private void initialize() {
-        registrador.registrarBorderPane(bpaneShellDiscente);
+        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnCancelarProfs, btnLancar));
+        selecionarBotaoMenu(btnHome);
         controller.telaInicial();
     }
 }

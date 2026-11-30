@@ -34,22 +34,22 @@
                         </Label>
                      </children>
                   </HBox>
-                  <Button layoutX="10.0" layoutY="51.0" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="🏠 Home" textFill="WHITE">
+                  <Button fx:id="btnHome" layoutX="10.0" layoutY="51.0" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="🏠 Home" textFill="WHITE">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button mnemonicParsing="false" onAction="#OnBoletimButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="🥄 Boletim Cômico" textFill="WHITE">
+                  <Button fx:id="btnBoletim" mnemonicParsing="false" onAction="#OnBoletimButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="🥄 Boletim Cômico" textFill="WHITE">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#OnCancelarProfsBurronClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="😃 Cancelar Profs" textFill="WHITE">
+                  <Button fx:id="btnCancelarProfs" layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#OnCancelarProfsBurronClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: black;" text="😃 Cancelar Profs" textFill="WHITE">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button layoutX="10.0" layoutY="71.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" prefHeight="43.0" prefWidth="277.0" style="-fx-background-color: black;" text="🎓 Lançar Nota" textFill="WHITE">
+                  <Button fx:id="btnLancar" layoutX="10.0" layoutY="71.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" prefHeight="43.0" prefWidth="277.0" style="-fx-background-color: black;" text="🎓 Lançar Nota" textFill="WHITE">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>

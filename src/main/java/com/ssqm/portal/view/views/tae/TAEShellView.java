@@ -6,10 +6,9 @@ import com.ssqm.portal.view.views.ShellView;
 
 public class TAEShellView extends ShellView {
     private final TAEShellController controller;
-    private final RegistradorBorderPaneSubTelas registrador;
 
     public TAEShellView(TAEShellController controller, RegistradorBorderPaneSubTelas registrador) {
+        super(registrador);
         this.controller = controller;
-        this.registrador = registrador;
     }
 }
