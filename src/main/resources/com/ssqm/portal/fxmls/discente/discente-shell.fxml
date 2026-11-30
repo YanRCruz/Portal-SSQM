@@ -14,19 +14,13 @@
 <?import javafx.scene.shape.Arc?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane fx:id="bpaneShellDiscente" maxHeight="-Infinity" maxWidth="-Infinity"
-   minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="1024.0"
-   style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/26"
-   xmlns:fx="http://javafx.com/fxml/1"
-   fx:controller="com.ssqm.portal.view.views.discente.DiscenteShellView">
+<BorderPane fx:id="bpaneShellDiscente" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.discente.DiscenteShellView">
    <left>
-      <VBox prefHeight="680.0" prefWidth="289.0" spacing="80.0"
-         style="-fx-background-color: #1C1C1C;" BorderPane.alignment="CENTER">
+      <VBox prefHeight="680.0" prefWidth="289.0" spacing="80.0" style="-fx-background-color: #1C1C1C;" BorderPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER_RIGHT" prefHeight="41.0" prefWidth="234.0">
                <children>
-                  <Arc fill="DODGERBLUE" length="270.0" radiusX="20.0" radiusY="18.0"
-                     startAngle="45.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" />
+                  <Arc fill="DODGERBLUE" length="270.0" radiusX="20.0" radiusY="18.0" startAngle="45.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" />
                   <Label prefHeight="41.0" prefWidth="216.0" text="PORTAL ALUNOS" textFill="WHITE">
                      <font>
                         <Font name="System Bold" size="24.0" />
@@ -38,47 +32,34 @@
                <children>
                   <HBox alignment="CENTER">
                      <children>
-                        <Label prefHeight="30.0" prefWidth="280.0" text="escolha algo aí:"
-                           textFill="DODGERBLUE" HBox.hgrow="ALWAYS">
+                        <Label prefHeight="30.0" prefWidth="280.0" text="escolha algo aí:" textFill="DODGERBLUE" HBox.hgrow="ALWAYS">
                            <font>
                               <Font name="Tahoma Bold" size="24.0" />
                            </font>
                         </Label>
                      </children>
                   </HBox>
-                  <Button fx:id="btnHome" layoutX="10.0" layoutY="51.0" mnemonicParsing="false"
-                     onAction="#OnHomeButtonClick" prefHeight="43.0" prefWidth="272.0"
-                     style="-fx-background-color: #1C1C1C;" text="🏠 Home" textFill="#f0f0eb">
+                  <Button fx:id="btnHome" layoutX="10.0" layoutY="51.0" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: #1C1C1C;" text="🏠 Home" textFill="#f0f0eb">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnBoletim" mnemonicParsing="false"
-                     onAction="#OnBoletimButtonClick" prefHeight="43.0" prefWidth="272.0"
-                     style="-fx-background-color: #1C1C1C;" text="🥄 Boletim Cômico"
-                     textFill="#f0f0eb">
+                  <Button fx:id="btnBoletim" mnemonicParsing="false" onAction="#OnBoletimButtonClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: #1C1C1C;" text="🥄 Boletim Cômico" textFill="#f0f0eb">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnCancelarProfs" layoutX="10.0" layoutY="10.0"
-                     mnemonicParsing="false" onAction="#OnCancelarProfsBurronClick"
-                     prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: #1C1C1C;"
-                     text="😃 Cancelar Profs" textFill="#f0f0eb">
+                  <Button fx:id="btnCancelarProfs" layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#OnCancelarProfsBurronClick" prefHeight="43.0" prefWidth="272.0" style="-fx-background-color: #1C1C1C;" text="😃 Cancelar Profs" textFill="#f0f0eb">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button fx:id="btnLancar" layoutX="10.0" layoutY="71.0" mnemonicParsing="false"
-                     onAction="#OnLancarButtonClick" prefHeight="43.0" prefWidth="277.0"
-                     style="-fx-background-color: #1C1C1C;" text="🎓 Lançar Nota" textFill="#f0f0eb">
+                  <Button fx:id="btnLancar" layoutX="10.0" layoutY="71.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" prefHeight="43.0" prefWidth="277.0" style="-fx-background-color: #1C1C1C;" text="🎓 Lançar Nota" textFill="#f0f0eb">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
                   </Button>
-                  <Button layoutX="10.0" layoutY="164.0" mnemonicParsing="false"
-                     onAction="#OnSairButtonClick" prefHeight="44.0" prefWidth="276.0"
-                     style="-fx-background-color: #1C1C1C;" text="😢 Sair " textFill="#f0f0eb">
+                  <Button layoutX="10.0" layoutY="164.0" mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="44.0" prefWidth="276.0" style="-fx-background-color: #1C1C1C;" text="😢 Sair " textFill="#f0f0eb">
                      <font>
                         <Font name="SansSerif Bold" size="24.0" />
                      </font>
@@ -99,14 +80,12 @@
          <children>
             <HBox prefHeight="86.0" prefWidth="737.0" spacing="10.0">
                <children>
-                  <ImageView fitHeight="86.0" fitWidth="94.0" pickOnBounds="true"
-                     preserveRatio="true">
+                  <ImageView fitHeight="86.0" fitWidth="94.0" pickOnBounds="true" preserveRatio="true">
                      <image>
                         <Image url="@../../images/house-fill.png" />
                      </image>
                   </ImageView>
-                  <Label alignment="BOTTOM_CENTER" prefHeight="86.0" prefWidth="183.0" text="INÍCIO"
-                     textFill="#1c1c1c">
+                  <Label alignment="BOTTOM_CENTER" prefHeight="86.0" prefWidth="183.0" text="INÍCIO" textFill="#1c1c1c">
                      <font>
                         <Font name="Consolas Bold" size="54.0" />
                      </font>
@@ -134,21 +113,124 @@
                   </Label>
                </children>
             </HBox>
-            <GridPane>
-              <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
-              <rowConstraints>
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-                <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
-              </rowConstraints>
-            </GridPane>
+            <VBox>
+               <children>
+                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="23.0" prefWidth="660.0" VBox.vgrow="NEVER">
+                     <children>
+                        <Label alignment="CENTER" prefHeight="23.0" prefWidth="332.0" text="Meus horários" textFill="#1c1c1c" HBox.hgrow="NEVER">
+                           <font>
+                              <Font name="Tahoma Bold" size="18.0" />
+                           </font>
+                        </Label>
+                     </children>
+                     <VBox.margin>
+                        <Insets left="50.0" />
+                     </VBox.margin>
+                  </HBox>
+                  <HBox prefHeight="27.0" prefWidth="710.0">
+                     <children>
+                        <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="16.0" prefWidth="60.0" text="SEG">
+                           <font>
+                              <Font name="Candara Bold" size="12.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="100.0" />
+                           </HBox.margin>
+                        </Label>
+                        <Label alignment="CENTER" contentDisplay="CENTER" layoutX="140.0" layoutY="10.0" prefHeight="16.0" prefWidth="48.0" text="TER">
+                           <font>
+                              <Font name="Candara Bold" size="12.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="5.0" />
+                           </HBox.margin>
+                        </Label>
+                        <Label alignment="CENTER" contentDisplay="CENTER" layoutX="200.0" layoutY="10.0" prefHeight="16.0" prefWidth="69.0" text="QUA">
+                           <font>
+                              <Font name="Candara Bold" size="12.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="4.0" />
+                           </HBox.margin>
+                        </Label>
+                        <Label alignment="CENTER" contentDisplay="CENTER" layoutX="260.0" layoutY="10.0" prefHeight="16.0" prefWidth="38.0" text="QUI">
+                           <font>
+                              <Font name="Candara Bold" size="12.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="8.0" />
+                           </HBox.margin>
+                        </Label>
+                        <Label alignment="CENTER" contentDisplay="CENTER" layoutX="320.0" layoutY="10.0" prefHeight="16.0" prefWidth="67.0" text="SEX">
+                           <font>
+                              <Font name="Candara Bold" size="12.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets left="8.0" />
+                           </HBox.margin>
+                        </Label>
+                     </children>
+                     <padding>
+                        <Insets top="11.0" />
+                     </padding>
+                  </HBox>
+                  <VBox>
+                     <children>
+                        <HBox prefHeight="300.0" prefWidth="735.0" spacing="10.0">
+                           <children>
+                              <GridPane gridLinesVisible="true" prefHeight="257.0" prefWidth="364.0">
+                                <columnConstraints>
+                                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                  <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                </columnConstraints>
+                                <rowConstraints>
+                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                  <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                </rowConstraints>
+                                 <children>
+                                    <Label text="07:30 - 09:10">
+                                       <font>
+                                          <Font name="Calibri" size="11.0" />
+                                       </font>
+                                    </Label>
+                                    <Label layoutX="10.0" layoutY="29.0" text="09:10 - 11:00" GridPane.rowIndex="1">
+                                       <font>
+                                          <Font name="Calibri" size="11.0" />
+                                       </font>
+                                    </Label>
+                                    <Label layoutX="10.0" layoutY="79.0" text="11:00 - 12:40" GridPane.rowIndex="2">
+                                       <font>
+                                          <Font name="Calibri" size="11.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </GridPane>
+                              <VBox prefHeight="300.0" prefWidth="200.0" style="-fx-border-color: #1c1c1c;">
+                                 <HBox.margin>
+                                    <Insets left="50.0" />
+                                 </HBox.margin>
+                                 <children>
+                                    <Label alignment="CENTER" prefHeight="18.0" prefWidth="468.0" text="Meus recados" textFill="#1c1c1c" underline="true">
+                                       <font>
+                                          <Font name="Tahoma Bold" size="18.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </VBox>
+                           </children>
+                           <padding>
+                              <Insets left="40.0" />
+                           </padding>
+                        </HBox>
+                     </children>
+                  </VBox>
+               </children>
+            </VBox>
          </children>
          <padding>
             <Insets top="20.0" />
