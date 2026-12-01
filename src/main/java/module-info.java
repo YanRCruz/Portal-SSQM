@@ -3,6 +3,7 @@ module com.ssqm.portal {
     requires javafx.fxml;
     requires org.kordamp.ikonli.javafx;
     requires org.kordamp.ikonli.fontawesome5;
+    requires com.calendarfx.view;
 
     exports com.ssqm.portal to javafx.graphics;
 

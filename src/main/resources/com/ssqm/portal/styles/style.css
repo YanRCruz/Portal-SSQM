@@ -1,0 +1,200 @@
+#tabPaneCalendario .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPaneCalendario .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPaneCalendario .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #e4e4e4;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPaneCalendario .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPaneCalendario .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #dcdcdc;
+}
+
+
+#tabPaneCalendario .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPaneCalendario:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+#tabPaneRecados .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPaneRecados .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPaneRecados .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #e4e4e4;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPaneRecados .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPaneRecados .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #e4e4e4;
+}
+
+
+#tabPaneRecados .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPaneRecados:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+#tabPaneScore .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPaneScore .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPaneScore .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #e4e4e4;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPaneScore .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPaneScore .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #dcdcdc;
+}
+
+
+#tabPaneScore .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPaneScore:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+#tabPaneMaterias .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPaneMaterias .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPaneMaterias .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #e4e4e4;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPaneMaterias .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPaneMaterias .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #e4e4e4;
+}
+
+
+#tabPaneMaterias .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPaneMaterias:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Altera a cor de fundo do dia atual e seleções no YearMonthView */
+.year-month-view .today,
+.year-month-view .selected {
+    -fx-background-color: #2196F3; /* Substitua pelo código da cor que deseja */
+    -fx-text-fill: white;
+}
+
+.year-month-view .header-container,
+.year-month-view .day-names-pane,
+.year-month-view .week-day-view {
+    -fx-border-width: 0 !important;
+}
+
+/* Oculta qualquer separador ou linha interna gerada pelo componente */
+.year-month-view .separator,
+.year-month-view .line {
+    -fx-background-color: transparent !important;
+    -fx-pref-height: 0 !important;
+    -fx-max-height: 0 !important;
+}
