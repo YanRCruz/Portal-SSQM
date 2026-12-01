@@ -123,7 +123,7 @@
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-sign-out-alt" iconSize="20"
                            wrappingWidth="25.0" />
-                        <Button alignment="BASELINE_LEFT" mnemonicParsing="false"
+                        <Button fx:id = "btnSair" alignment="BASELINE_LEFT" mnemonicParsing="false"
                            onAction="#OnSairButtonClick" prefHeight="43.0" prefWidth="160.0"
                            style="-fx-background-color: transparent; -fx-border-color: transparent;"
                            text="Sair" textFill="#f0f0eb">

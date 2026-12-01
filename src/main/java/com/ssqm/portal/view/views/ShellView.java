@@ -3,8 +3,12 @@ package com.ssqm.portal.view.views;
 import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 
 import java.util.List;
+
+import org.kordamp.ikonli.javafx.FontIcon;
 
 public abstract class ShellView {
     private final RegistradorBorderPaneSubTelas registrador; 
@@ -25,16 +29,20 @@ public abstract class ShellView {
             return false;
         }
         if (botoesMenu != null) {
-            for (Button b : botoesMenu) {
-                if (b != null) {
-                    b.getStyleClass().remove("menu-ativo");
-                    b.setStyle("-fx-background-color: black;"); // Apaga o azul do anterior
-                }
+       // Para desmarcar todos os botões da lista:
+            for (Button btn : botoesMenu) {
+                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f0f0eb;");
+                if (btn.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
+                    icone.setIconColor(Color.web("#f0f0eb"));
+                    }
             }
         }
-        botaoClicado.getStyleClass().add("menu-ativo");
-        botaoClicado.setStyle("-fx-background-color: dodgerblue;"); // Pinta o atual de azul
-        botaoAtivo = botaoClicado;
+            // Para destacar o texto e o ícone do botão selecionado em azul:
+            botaoClicado.setStyle("-fx-background-color: transparent; -fx-text-fill: dodgerblue;");
+            if (botaoClicado.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
+                icone.setIconColor(Color.DODGERBLUE);
+            }
         return true;
+       
     }
 }
