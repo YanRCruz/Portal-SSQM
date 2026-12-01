@@ -1,9 +1,15 @@
 package com.ssqm.portal.model.entities;
 
-import com.ssqm.portal.model.interfaces.*;
-import com.ssqm.portal.model.valueobjects.*;
 import java.time.LocalDate;
 import java.util.Optional;
+
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.SenhaAlteravel;
+import com.ssqm.portal.model.valueobjects.CPF;
+import com.ssqm.portal.model.valueobjects.DadosCivis;
+import com.ssqm.portal.model.valueobjects.Email;
+import com.ssqm.portal.model.valueobjects.Endereco;
+import com.ssqm.portal.model.valueobjects.Telefone;
 
 public class Usuario implements SenhaAlteravel, Inativavel {
     private final String nomeCompleto;
@@ -17,8 +23,8 @@ public class Usuario implements SenhaAlteravel, Inativavel {
     private final Endereco endereco;
     private boolean ativo = true;
 
-    public Usuario(String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, DadosCivis dadosCivis, CPF cpf, Email email, Telefone telefone, Endereco endereco) {
-       // throws illegal argument exception
+    public Usuario(String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, DadosCivis dadosCivis, CPF cpf, Email email, Telefone telefone, Endereco endereco)  throws IllegalArgumentException{
+
         this.nomeCompleto = nomeCompleto;
         this.nomeSocial = nomeSocial;
         this.dataNascimento = dataNascimento;
