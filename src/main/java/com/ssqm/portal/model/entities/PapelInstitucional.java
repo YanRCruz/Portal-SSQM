@@ -25,4 +25,8 @@ public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade 
         return dataInicioVinculo;
     }
 
+    @Override
+    public boolean isAtivo() {
+        return false;////////////////////////////////////////
+    }
 }

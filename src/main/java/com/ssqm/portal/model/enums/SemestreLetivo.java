@@ -2,7 +2,8 @@ package com.ssqm.portal.model.enums;
 
 public enum SemestreLetivo {
 
-    SEM_1(".1", false, 10), FERIAS_INVERNO(".1F", true, 20), SEM_2(".2", false, 30), FERIAS_VERAO(".2F", true, 40);
+    SEM_1(".1", false, 10), FERIAS_INVERNO(".1F", true, 20),
+    SEM_2(".2", false, 30), FERIAS_VERAO(".2F", true, 40);
 
     private final String codigo;
     private final boolean ferias;

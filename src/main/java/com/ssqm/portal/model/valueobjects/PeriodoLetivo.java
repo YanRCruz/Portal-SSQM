@@ -19,7 +19,9 @@ public record PeriodoLetivo(Year ano, SemestreLetivo semestre) implements Compar
     }
 
     public PeriodoLetivo proximo(){
-        return semestre.
+        // verificar ano ///////////////////////////////////////
+        PeriodoLetivo p = new PeriodoLetivo(ano, semestre.proximo());
+        return p;
     }
 
     public PeriodoLetivo proximoRegular(){

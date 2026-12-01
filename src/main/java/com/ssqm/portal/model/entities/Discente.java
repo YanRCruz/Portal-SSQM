@@ -2,6 +2,7 @@ package com.ssqm.portal.model.entities;
 
 import com.ssqm.portal.model.enums.SituacaoDiscente;
 import com.ssqm.portal.model.valueobjects.Ingresso;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,7 +33,7 @@ public class Discente extends PapelInstitucional{
     }
 
     public PeriodoLetivo getPeriodosaida() {
-        return periodosaida;
+        return periodoSaida;
     }
 
     public String getMatrizCurricularId() {
