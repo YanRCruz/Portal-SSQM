@@ -19,7 +19,7 @@
             <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="86.0" prefWidth="737.0" spacing="10.0" VBox.vgrow="NEVER">
                <children>
                   <FontIcon iconColor="#1c1c1c" iconLiteral="fas-home" iconSize="55" text="" wrappingWidth="74.0" />
-                  <Label alignment="BOTTOM_CENTER" prefHeight="75.0" prefWidth="146.0" text="Início" textFill="#1c1c1c">
+                  <Label alignment="BOTTOM_LEFT" minWidth="-Infinity" prefHeight="75.0" text="Início" textFill="#1c1c1c">
                      <font>
                         <Font name="SansSerif Bold" size="54.0" />
                      </font>
@@ -42,7 +42,7 @@
                         <Insets left="60.0" />
                      </HBox.margin>
                      <children>
-                        <Label prefHeight="41.0" prefWidth="600.0" text="Olá, [Usuário]!    -   [Curso]        |     Semestre 2026.2" textFill="#1e90ff">
+                        <Label minWidth="-Infinity" prefHeight="41.0" text="Olá, [Usuário]!    -   [Curso]        |     Semestre 2026.2" textFill="#1e90ff">
                            <font>
                               <Font name="Tahoma Bold" size="22.0" />
                            </font>
@@ -53,12 +53,12 @@
             </HBox>
             <HBox prefHeight="110.0" prefWidth="720.0" spacing="40.0" stylesheets="@../../styles/style.css" VBox.vgrow="NEVER">
                <children>
-                  <TabPane fx:id="tabPaneScore" prefHeight="150.0" prefWidth="185.0">
+                  <TabPane fx:id="tabPaneScore" prefHeight="150.0" prefWidth="185.0" tabClosingPolicy="UNAVAILABLE">
                      <HBox.margin>
                         <Insets />
                      </HBox.margin>
                      <tabs>
-                        <Tab style="-fx-font-family: Tahona;" text="Score">
+                        <Tab style="-fx-font-family: Tahoma;" text="Score">
                            <content>
                               <HBox fx:id="hBoxScore" prefHeight="124.0" prefWidth="167.0" style="-fx-border-color: #dcdcdc;">
                                  <children>
@@ -73,9 +73,9 @@
                         </Tab>
                      </tabs>
                   </TabPane>
-                  <TabPane fx:id="tabPaneMaterias" layoutX="60.0" layoutY="10.0" prefHeight="150.0" prefWidth="185.0">
+                  <TabPane fx:id="tabPaneMaterias" layoutX="60.0" layoutY="10.0" prefHeight="150.0" prefWidth="185.0" tabClosingPolicy="UNAVAILABLE">
                      <tabs>
-                        <Tab style="-fx-font-family: Tahona;" text="Matérias">
+                        <Tab style="-fx-font-family: Tahoma;" text="Matérias">
                            <content>
                               <HBox fx:id="hBoxMaterias" prefHeight="124.0" prefWidth="167.0" style="-fx-border-color: #dcdcdc;">
                                  <children>
@@ -100,12 +100,12 @@
             </HBox>
             <HBox fillHeight="false" prefHeight="305.0" prefWidth="677.0">
                <children>
-                  <TabPane fx:id="tabPaneRecados" prefHeight="326.0" prefWidth="257.0" stylesheets="@../../styles/style.css">
+                  <TabPane fx:id="tabPaneRecados" prefHeight="326.0" prefWidth="257.0" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE">
                      <HBox.margin>
                         <Insets left="100.0" />
                      </HBox.margin>
                      <tabs>
-                        <Tab style="-fx-font-family: Tahona; -fx-background-radius: 15;" text="Meus Recados">
+                        <Tab style="-fx-font-family: Tahoma; -fx-background-radius: 15;" text="Meus Recados">
                            <content>
                               <VBox fx:id="vBoxRecados" prefHeight="276.0" prefWidth="298.0" style="-fx-border-color: #dcdcdc;">
                                  <children>
@@ -140,14 +140,14 @@
                <children>
                   <VBox alignment="TOP_CENTER" prefHeight="407.0" prefWidth="671.0">
                      <children>
-                        <TabPane fx:id="tabPaneCalendario" prefHeight="301.0" prefWidth="631.0" stylesheets="@../../styles/style.css">
+                        <TabPane fx:id="tabPaneCalendario" prefHeight="301.0" prefWidth="631.0" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE">
                            <VBox.margin>
                               <Insets left="40.0" />
                            </VBox.margin>
                            <tabs>
                               <Tab fx:id="TabCalendario" style="-fx-background-radius: 15; -fx-font-family: Tahoma;" text="Calendário Acadêmico">
                                  <content>
-                                    <VBox fx:id="vBoxCalendario" alignment="CENTER_RIGHT" prefHeight="229.0" prefWidth="430.0" spacing="8.0" style="-fx-border-color: #dcdcdc;;">
+                                    <VBox fx:id="vBoxCalendario" alignment="CENTER_RIGHT" prefHeight="229.0" prefWidth="430.0" spacing="8.0" style="-fx-border-color: #dcdcdc;">
                                        <children>
                                           <YearMonthView availabilityFill="#2021321a" prefHeight="265.0" prefWidth="428.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" />
                                        </children>

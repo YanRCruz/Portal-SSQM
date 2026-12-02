@@ -14,7 +14,8 @@ public class DiscenteShellController extends ShellController {
     private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
 
-    public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+    public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas,
+            NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegador = navegador;
         this.navegadorSubTelas = navegadorSubTelas;
         this.navegadorJanelas = navegadorJanelas;
@@ -22,7 +23,8 @@ public class DiscenteShellController extends ShellController {
     }
 
     public void voltar() {
-        if (exibidor.exibirConfirmacao("Deseja mesmo fazer logout, Samantha? \uD83D\uDE14", "Gostamos muito de você em nosso sistema, você parece legal...")) {
+        if (exibidor.exibirConfirmacao("Deseja mesmo fazer logout, Samantha? \uD83D\uDE14",
+                "Gostamos muito de você em nosso sistema, você parece legal...")) {
             navegador.voltarTelaAnterior();
         }
     }
@@ -32,11 +34,11 @@ public class DiscenteShellController extends ShellController {
     }
 
     public void irParaHome() {
-        exibidor.exibirInfo("Caríssima usuária, não tive tempo hábil de fazer isso", "Se contente em voltar para reacessar, por gentileza \uD83D\uDE07");
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.DISCENTE_HOME);
     }
 
     public void telaInicial() {
-        //Adicionar a navegação para home aqui
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.DISCENTE_HOME);
     }
 
     public void cancelarMatriculaProf() {
