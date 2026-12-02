@@ -22,149 +22,142 @@
             <Insets top="20.0" />
          </VBox.margin>
       </Label>
-      <ScrollPane fitToHeight="true" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="420.0" style="-fx-background-color: #F0F0EB;" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+      <ScrollPane fitToHeight="true" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="420.0" style="-fx-background-color: #F0F0EB; -fx-background: #F0F0EB;" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
          <content>
-            <HBox alignment="CENTER" prefHeight="138.0" prefWidth="418.0">
+            <HBox alignment="CENTER_LEFT" minWidth="-Infinity" prefHeight="120.0" spacing="20.0" style="-fx-background-color: #F0F0EB;">
+               <padding>
+                  <Insets bottom="10.0" left="15.0" right="15.0" top="10.0" />
+               </padding>
                <children>
-                  <HBox alignment="CENTER" prefHeight="100.0" spacing="20.0" style="-fx-background-color: #f0f0eb;">
-                     <padding>
-                        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
-                     </padding>
-                     <children>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Discente" textFill="#979696" HBox.hgrow="NEVER">
-                           <HBox.margin>
-                              <Insets />
-                           </HBox.margin>
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <font>
-                              <Font name="Yu Gothic UI Regular" size="12.0" />
-                           </font>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" text="" wrappingWidth="36.0" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696" HBox.hgrow="NEVER">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" text="" wrappingWidth="54.25" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="TAE" textFill="#979696" HBox.hgrow="NEVER">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7200000286102295" green="0.7200000286102295" blue="0.7200000286102295" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="far-address-card" iconSize="45" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="260.0" layoutY="33.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="TAE" textFill="#979696">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7200000286102295" green="0.7200000286102295" blue="0.7200000286102295" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="far-address-card" iconSize="45" wrappingWidth="44.625" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="20.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Discente" textFill="#979696">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <font>
-                              <Font name="Yu Gothic UI Regular" size="12.0" />
-                           </font>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="140.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="620.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
-                           </graphic>
-                        </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="20.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Discente" textFill="#979696">
-                           <effect>
-                              <DropShadow offsetY="4.0">
-                                 <color>
-                                    <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                                 </color>
-                              </DropShadow>
-                           </effect>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <font>
-                              <Font name="Yu Gothic UI Regular" size="12.0" />
-                           </font>
-                           <graphic>
-                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" />
-                           </graphic>
-                        </Button>
-                     </children>
-                  </HBox>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Discente" textFill="#000000" HBox.hgrow="NEVER">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <font>
+                        <Font name="Yu Gothic UI Regular" size="12.0" />
+                     </font>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-user-graduate" iconSize="45" text="" wrappingWidth="36.0" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Docente" textFill="#000000" HBox.hgrow="NEVER">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-chalkboard-teacher" iconSize="45" text="" wrappingWidth="54.25" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="TAE" textFill="#000000" HBox.hgrow="NEVER">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7200000286102295" green="0.7200000286102295" blue="0.7200000286102295" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="far-address-card" iconSize="45" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="TAE" textFill="#000000">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7200000286102295" green="0.7200000286102295" blue="0.7200000286102295" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="far-address-card" iconSize="45" wrappingWidth="44.625" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Discente" textFill="#000000">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <font>
+                        <Font name="Yu Gothic UI Regular" size="12.0" />
+                     </font>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-user-graduate" iconSize="45" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Docente" textFill="#000000">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Docente" textFill="#000000">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
+                     </graphic>
+                  </Button>
+                  <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Discente" textFill="#000000">
+                     <effect>
+                        <DropShadow offsetY="4.0">
+                           <color>
+                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
+                           </color>
+                        </DropShadow>
+                     </effect>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <font>
+                        <Font name="Yu Gothic UI Regular" size="12.0" />
+                     </font>
+                     <graphic>
+                        <FontIcon iconColor="#000000" iconLiteral="fas-user-graduate" iconSize="45" />
+                     </graphic>
+                  </Button>
                </children>
             </HBox>
          </content>

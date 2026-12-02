@@ -3,10 +3,14 @@ package com.ssqm.portal.view.views;
 import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
-import java.util.Set;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import org.kordamp.ikonli.javafx.FontIcon;
+
 import java.util.HashSet;
+import java.util.Set;
 
 public class SelecionarPerfilView {
 
@@ -29,7 +33,6 @@ public class SelecionarPerfilView {
 
     @FXML
     public void initialize() {
-
     }
 
     @FXML
@@ -37,12 +40,27 @@ public class SelecionarPerfilView {
         Button botaoClicado = (Button) event.getSource();
 
         if (botoesSelecionados.contains(botaoClicado)) {
-            botaoClicado.setStyle("-fx-background-color: #F0F0EB;");
+            aplicarEstilo(botaoClicado, false);
             botoesSelecionados.remove(botaoClicado);
         } else {
-            botaoClicado.setStyle("-fx-background-color:  dodgerblue;");
+            aplicarEstilo(botaoClicado, true);
             botoesSelecionados.add(botaoClicado);
         }
     }
 
+    private void aplicarEstilo(Button botao, boolean selecionado) {
+        String corFundo = selecionado ? "#555555" : "#eaeaea";
+        String corTextoEIcone = selecionado ? "dodgerblue" : "#000000";
+
+        // 1. Pinta apenas o fundo e a letra do botão clicado
+        botao.setStyle(String.format(
+            "-fx-background-color: %s; -fx-text-fill: %s; -fx-background-radius: 8;",
+            corFundo, corTextoEIcone
+        ));
+
+        // 2. Se o FontIcon estiver dentro da propriedade graphic do Button
+        if (botao.getGraphic() instanceof FontIcon iconeGraphic) {
+            iconeGraphic.setIconColor(Color.web(corTextoEIcone));
+        }
+    }
 }

@@ -41,11 +41,21 @@ public class DiscenteShellController extends ShellController {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.DISCENTE_HOME);
     }
 
-    public void cancelarMatriculaProf() {
-        navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
-    }
+   // public void cancelarMatriculaProf() {
+       // navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
+   // }
 
     public void lancarNotas() {
         navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
+    }
+    
+    public void acessarHistorico(){
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HISTORICO);
+    }
+    public void acessarHorarios(){
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HORARIOS);
+    }
+    public void acessarMatricula(){
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.MATRICULA);
     }
 }

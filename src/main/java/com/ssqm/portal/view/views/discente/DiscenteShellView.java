@@ -58,24 +58,21 @@ public class DiscenteShellView extends ShellView {
     @FXML
     public void OnHorariosButtonClick(ActionEvent event) {
         if (selecionarBotaoMenu(btnHorarios)) {
-            // Chame aqui o método do seu DiscenteShellController (ex:
-            // controller.acessarHorarios();)
+             controller.acessarHorarios();
         }
     }
 
     @FXML
     public void OnHistoricoButtonClick(ActionEvent event) {
         if (selecionarBotaoMenu(btnHistorico)) {
-            // Chame aqui o método do seu DiscenteShellController (ex:
-            // controller.acessarHistorico();)
+            controller.acessarHistorico();
         }
     }
 
     @FXML
     public void OnMatriculaButtonClick(ActionEvent event) {
         if (selecionarBotaoMenu(btnMatricula)) {
-            // Chame aqui o método do seu DiscenteShellController (ex:
-            // controller.acessarMatricula();)
+            controller.acessarMatricula();
         }
     }
 
