@@ -178,11 +178,11 @@
     -fx-border-color: transparent;
 }
 
-/* Altera a cor de fundo do dia atual e seleções no YearMonthView */
+
 .year-month-view .today,
 .year-month-view .selected {
-    -fx-background-color: #2196F3; /* Substitua pelo código da cor que deseja */
-    -fx-text-fill: white;
+    -fx-background-color: #2196F3; 
+    -fx-text-fill: #f0f0eb;
 }
 
 .year-month-view .header-container,
@@ -191,10 +191,52 @@
     -fx-border-width: 0 !important;
 }
 
-/* Oculta qualquer separador ou linha interna gerada pelo componente */
 .year-month-view .separator,
 .year-month-view .line {
     -fx-background-color: transparent !important;
     -fx-pref-height: 0 !important;
     -fx-max-height: 0 !important;
+}
+
+
+.root {
+    -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    -fx-background-color: #f0f0eb;
+}
+
+
+.header-pane {
+    -fx-background-color: #1E293B; 
+}
+
+.header-title {
+    -fx-text-fill: #f0f0eb;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+
+.table-view {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #dcdcdc;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color:  #dcdcdc;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-font-weight: bold;
+    -fx-text-fill: #475569;
+}
+
+.table-view .cell {
+    -fx-text-fill: #334155;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8px;
 }

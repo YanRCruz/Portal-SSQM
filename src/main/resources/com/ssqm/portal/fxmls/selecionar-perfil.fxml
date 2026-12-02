@@ -6,15 +6,13 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.effect.DropShadow?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox alignment="TOP_CENTER" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="450.0" spacing="15.0" style="-fx-background-color: #F0F0EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.SelecionarPerfilView">
+<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="450.0" spacing="15.0" style="-fx-background-color: #F0F0EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.SelecionarPerfilView">
    <children>
       <Label text="Selecione o seu tipo de perfil" textFill="#181818">
          <font>
@@ -28,7 +26,7 @@
          <content>
             <HBox alignment="CENTER" prefHeight="138.0" prefWidth="418.0">
                <children>
-                  <HBox alignment="CENTER" prefHeight="100.0" spacing="20.0">
+                  <HBox alignment="CENTER" prefHeight="100.0" spacing="20.0" style="-fx-background-color: #f0f0eb;">
                      <padding>
                         <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                      </padding>
@@ -44,21 +42,17 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/discente-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
                            <font>
                               <Font name="Yu Gothic UI Regular" size="12.0" />
                            </font>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" text="" wrappingWidth="36.0" />
+                           </graphic>
                         </Button>
-                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false"  onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696" HBox.hgrow="NEVER">
+                        <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696" HBox.hgrow="NEVER">
                            <effect>
                               <DropShadow offsetY="4.0">
                                  <color>
@@ -66,16 +60,12 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/docente-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" text="" wrappingWidth="54.25" />
+                           </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="TAE" textFill="#979696" HBox.hgrow="NEVER">
                            <effect>
@@ -85,16 +75,12 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/tae-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="far-address-card" iconSize="45" />
+                           </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="260.0" layoutY="33.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="TAE" textFill="#979696">
                            <effect>
@@ -104,16 +90,12 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/tae-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="far-address-card" iconSize="45" wrappingWidth="44.625" />
+                           </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="20.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Discente" textFill="#979696">
                            <effect>
@@ -130,11 +112,7 @@
                               <Font name="Yu Gothic UI Regular" size="12.0" />
                            </font>
                            <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/discente-perfil.png" />
-                                 </image>
-                              </ImageView>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" />
                            </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="140.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696">
@@ -145,16 +123,12 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/docente-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
+                           </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="620.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Docente" textFill="#979696">
                            <effect>
@@ -164,16 +138,12 @@
                                  </color>
                               </DropShadow>
                            </effect>
-                           <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/docente-perfil.png" />
-                                 </image>
-                              </ImageView>
-                           </graphic>
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor>
+                           <graphic>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-chalkboard-teacher" iconSize="45" />
+                           </graphic>
                         </Button>
                         <Button alignment="BOTTOM_CENTER" contentDisplay="TOP" layoutX="20.0" layoutY="26.0" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onPerfilButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB;" text="Discente" textFill="#979696">
                            <effect>
@@ -190,11 +160,7 @@
                               <Font name="Yu Gothic UI Regular" size="12.0" />
                            </font>
                            <graphic>
-                              <ImageView fitHeight="50.0" fitWidth="50.0" nodeOrientation="INHERIT" pickOnBounds="true" preserveRatio="true">
-                                 <image>
-                                    <Image url="@../images/discente-perfil.png" />
-                                 </image>
-                              </ImageView>
+                              <FontIcon iconColor="#979696" iconLiteral="fas-user-graduate" iconSize="45" />
                            </graphic>
                         </Button>
                      </children>
@@ -205,7 +171,6 @@
       </ScrollPane>
       <HBox alignment="BOTTOM_RIGHT" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="100.0" spacing="10.0">
          <children>
-            <FontIcon iconColor="RED" iconLiteral="fas-home" iconSize="30" wrappingWidth="32.29998826980591" />
             <Button mnemonicParsing="false" onAction="#onCancelarButtonClick" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #F0F0EB; -fx-border-color: #979696;" text="Cancelar" textFill="#1f2937">
                <font>
                   <Font name="Yu Gothic UI Regular" size="14.0" />
