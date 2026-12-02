@@ -1,10 +1,9 @@
 package com.ssqm.portal.model.entities;
 
+import java.time.LocalDateTime;
+
 import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.interfaces.StatusAtividade;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade {
     private String idUsuario;
@@ -27,6 +26,6 @@ public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade 
 
     @Override
     public boolean isAtivo() {
-        return false;////////////////////////////////////////
+        return false;
     }
 }
