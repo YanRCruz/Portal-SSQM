@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Objects;
 
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
 
 public record NotaNumerica(BigDecimal valor) implements Nota {
 

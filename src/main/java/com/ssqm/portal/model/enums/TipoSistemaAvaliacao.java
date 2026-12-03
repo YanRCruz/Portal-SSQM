@@ -2,7 +2,7 @@ package com.ssqm.portal.model.enums;
 
 import com.ssqm.portal.model.domainservices.CalculadoraMedia;
 import com.ssqm.portal.model.interfaces.AvaliadorResultadoFinal;
-import com.ssqm.portal.model.valueobjects.Nota;
+import com.ssqm.portal.model.interfaces.Nota;
 
 public enum TipoSistemaAvaliacao {
     // mudar as referncias q ta como null depois de criar a calculadora

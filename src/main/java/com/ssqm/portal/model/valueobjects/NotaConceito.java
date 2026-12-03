@@ -4,6 +4,7 @@ import java.util.Objects;
 
 import com.ssqm.portal.model.enums.Conceito;
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
 
 public record NotaConceito(Conceito conceito) implements Nota {
 
