@@ -53,7 +53,7 @@ public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implement
     }
 
     @Override
-    public void inativar() {
+    public void Inativar() {
         this.ativo = false;
     }
 

@@ -46,7 +46,7 @@ public class DiarioAvaliacoes {
     }
 
     public List<Avaliacao> getAvaliacoes(){
-        return avaliacoes;
+        return List.copyOf(avaliacoes);
     }
 
     public boolean possuiAvaliacoesRegularesUnidade(int unidade){

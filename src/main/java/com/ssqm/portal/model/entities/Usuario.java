@@ -71,7 +71,7 @@ public class Usuario implements SenhaAlteravel, Inativavel {
     }
 
     public boolean possuiCIN(){
-        return dadosCivis.correspondeAoCpf(getCpf());
+        return dadosCivis.identidadeCorrespondenteAo(getCpf());
     }
 
     public Optional<String> getnomeSocial(){

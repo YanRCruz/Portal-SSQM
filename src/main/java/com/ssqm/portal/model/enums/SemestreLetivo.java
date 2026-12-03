@@ -23,6 +23,16 @@ public enum SemestreLetivo {
         return ferias;
     }
 
+    public static SemestreLetivo parse(String periodo) throws IllegalArgumentException{
+        for(SemestreLetivo s: SemestreLetivo.values()) {
+            if (s.codigo.equals(periodo)) {
+                return s;
+            }
+        }
+
+        throw new IllegalArgumentException()
+;    }
+
     public int getOrdemCronologica() {
         return ordemCronologica;
     }

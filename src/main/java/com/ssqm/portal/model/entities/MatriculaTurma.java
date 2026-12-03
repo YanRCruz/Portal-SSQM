@@ -1,6 +1,8 @@
 package com.ssqm.portal.model.entities;
 
 import com.ssqm.portal.model.enums.*;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,7 +33,7 @@ public class MatriculaTurma {
     }
 
         public Map<String, Nota> getNotas() {
-        return notas;
+        return Map.copyOf(notas);
     }
 
     public Optional<String> getSubTurmaId() {

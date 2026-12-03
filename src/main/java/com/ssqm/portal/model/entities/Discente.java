@@ -1,6 +1,7 @@
 package com.ssqm.portal.model.entities;
 
 import com.ssqm.portal.model.enums.SituacaoDiscente;
+import com.ssqm.portal.model.valueobjects.AproveitamentoCH;
 import com.ssqm.portal.model.valueobjects.Ingresso;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 
@@ -53,7 +54,7 @@ public class Discente extends PapelInstitucional{
     }
 
     public List<AproveitamentoCH> getAtividadesExtras() {
-        return atividadesExtras;
+        return List.copyOf(atividadesExtras);
     }
 
     public void trancar(){
