@@ -16,7 +16,7 @@ public abstract class Entidade {
         if(this.equals(entidade)){
             return this.id.equals(entidade.getId());
         }else return false;
-    } // ta certo??
+    }
 
     public final int hashCode(){
         return this.id.hashCode();

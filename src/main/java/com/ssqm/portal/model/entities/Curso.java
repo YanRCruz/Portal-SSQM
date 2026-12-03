@@ -7,6 +7,7 @@ import com.ssqm.portal.model.enums.Turno;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public final class Curso extends UnidadeInstitucional {
 
@@ -17,15 +18,58 @@ public final class Curso extends UnidadeInstitucional {
     private final String campusId;
     private String departamentoId;
 
-    public Curso(String codigo, String nome, Turno turno, NivelEnsino ensino, PeriodoLetivo periodoInicial, ModalidadeCurso modalidade, String campusId, String departamentoId) {
-        this(codigo, nome, turno, ensino, periodoInicial, modalidade, campusId, departamentoId, true);
+    public Curso(
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId) {
+
+        this(
+                UUID.randomUUID().toString(),
+                codigo,
+                nome,
+                turno,
+                ensino,
+                periodoInicial,
+                modalidade,
+                campusId,
+                departamentoId,
+                true
+        );
     }
 
-    private Curso(String codigo, String nome, Turno turno, NivelEnsino ensino, PeriodoLetivo periodoInicial, ModalidadeCurso modalidade, String campusId, String departamentoId, boolean ativo) {
-        super(montarIdUnidade(campusId, "Curso", codigo), nome, codigo, ativo);
+    private Curso(
+            String id,
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId,
+            boolean ativo) {
 
-        if (turno == null || ensino == null || periodoInicial == null || modalidade == null) {
-            throw new IllegalArgumentException("Os dados academicos do curso nao podem ser nulos.");
+        super(id, nome, codigo, ativo);
+
+        if (turno == null) {
+            throw new IllegalArgumentException("O turno nao pode ser nulo.");
+        }
+
+        if (ensino == null) {
+            throw new IllegalArgumentException("O nivel de ensino nao pode ser nulo.");
+        }
+
+        if (periodoInicial == null) {
+            throw new IllegalArgumentException("O periodo inicial nao pode ser nulo.");
+        }
+
+        if (modalidade == null) {
+            throw new IllegalArgumentException("A modalidade do curso nao pode ser nula.");
         }
 
         if (campusId == null || campusId.trim().isEmpty()) {
@@ -40,16 +84,38 @@ public final class Curso extends UnidadeInstitucional {
         this.departamentoId = normalizarDepartamentoId(departamentoId);
     }
 
-    public static Curso recriar(String codigo, String nome, Turno turno, NivelEnsino ensino, PeriodoLetivo periodoInicial, ModalidadeCurso modalidade, String campusId, String departamentoId, boolean ativo) {
-        return new Curso(codigo, nome, turno, ensino, periodoInicial, modalidade, campusId, departamentoId, ativo);
+    public static Curso recriar(
+            String id,
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId,
+            boolean ativo) {
+
+        return new Curso(
+                id,
+                codigo,
+                nome,
+                turno,
+                ensino,
+                periodoInicial,
+                modalidade,
+                campusId,
+                departamentoId,
+                ativo
+        );
     }
 
     public boolean isSuperior() {
-        return this.ensino == NivelEnsino.SUPERIOR;
+        return ensino == NivelEnsino.SUPERIOR;
     }
 
     public Optional<String> getDepartamentoId() {
-        return Optional.ofNullable(this.departamentoId);
+        return Optional.ofNullable(departamentoId);
     }
 
     public void vincularDepartamento(String departamentoId) {
@@ -65,19 +131,19 @@ public final class Curso extends UnidadeInstitucional {
     }
 
     public Turno getTurno() {
-        return this.turno;
+        return turno;
     }
 
     public NivelEnsino getEnsino() {
-        return this.ensino;
+        return ensino;
     }
 
     public PeriodoLetivo getPeriodoInicial() {
-        return this.periodoInicial;
+        return periodoInicial;
     }
 
     public ModalidadeCurso getModalidade() {
-        return this.modalidade;
+        return modalidade;
     }
 
     @Override
@@ -87,7 +153,7 @@ public final class Curso extends UnidadeInstitucional {
 
     @Override
     public String getCampusId() {
-        return this.campusId;
+        return campusId;
     }
 
     private static String normalizarDepartamentoId(String departamentoId) {

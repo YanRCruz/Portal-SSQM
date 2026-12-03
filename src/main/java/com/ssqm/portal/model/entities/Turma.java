@@ -1,12 +1,13 @@
 package com.ssqm.portal.model.entities;
 
+import java.util.List;
+import java.util.Optional;
+
 import com.ssqm.portal.model.enums.RegraRecuperacao;
 import com.ssqm.portal.model.enums.StatusTurma;
 import com.ssqm.portal.model.enums.TipoTurma;
+import com.ssqm.portal.model.valueobjects.HorarioAula;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
-
-import java.util.List;
-import java.util.Optional;
 
 public class Turma {
 
