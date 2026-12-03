@@ -22,6 +22,10 @@ public class SelecionarPerfilController {
         navegador.irParaTela(TelaDestino.DISCENTE_SHELL);
         encerrar();
     }
+    public void entrarDocente(){
+        navegador.irParaTela((TelaDestino.DOCENTE_SHELL));
+        encerrar();
+    }
 
     public void encerrar() {
         navegadorJanelas.fecharJanela(JanelaDestino.SELECIONAR_PERFIL);
