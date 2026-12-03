@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-// ve onde ta a pasta gravavel q vai usar p os arquivos de dados do portal//
 public final class PathUtils {
 
     private static final String PASTA_DADOS = "data";
@@ -16,7 +15,6 @@ public final class PathUtils {
 
     public static Path getPastaDados() {
         Path pastaLocal = Paths.get(System.getProperty("user.dir"), PASTA_DADOS);
-
         if (prepararPasta(pastaLocal)) {
             return pastaLocal;
         }
@@ -26,8 +24,7 @@ public final class PathUtils {
             return pastaAlternativa;
         }
 
-        throw new IllegalStateException(
-                "Não foi possível criar uma pasta de dados gravável para o Portal CELINA.");
+        throw new IllegalStateException("Não foi possível criar uma pasta de dados gravável para o Portal CELINA.");
     }
 
     public static Path getCaminhoArquivo(String nomeArquivo) {
@@ -65,8 +62,7 @@ public final class PathUtils {
         }
 
         if (sistema.contains("mac")) {
-            return Paths.get(home, "Library", "Application Support",
-                    NOME_APLICACAO, PASTA_DADOS);
+            return Paths.get(home, "Library", "Application Support", NOME_APLICACAO, PASTA_DADOS);
         }
 
         return Paths.get(home, ".ssqm", PASTA_DADOS);

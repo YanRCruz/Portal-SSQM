@@ -3,7 +3,6 @@ package com.ssqm.portal.util;
 import java.util.ArrayList;
 import java.util.List;
 
-// le e escreve linhas csv. separa componto e virgula//
 public final class CsvUtils {
 
     private CsvUtils() {
@@ -66,8 +65,6 @@ public final class CsvUtils {
         return colunas.toArray(new String[0]);
     }
 
-    // ele junta campos internos de registro_especifico usando |.
-    // a barra invertida e o próprio | são escapados//
     public static String juntarCamposInternos(String[] campos) {
         StringBuilder resultado = new StringBuilder();
 

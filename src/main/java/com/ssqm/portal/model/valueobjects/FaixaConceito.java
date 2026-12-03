@@ -1,8 +1,9 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.Conceito;
 import java.math.BigDecimal;
 import java.util.Objects;
+
+import com.ssqm.portal.model.enums.Conceito;
 
 public record FaixaConceito(Conceito conceito, BigDecimal notaMinima, BigDecimal valorEquivalente) {
 

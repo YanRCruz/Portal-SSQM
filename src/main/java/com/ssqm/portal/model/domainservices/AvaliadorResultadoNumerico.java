@@ -12,52 +12,34 @@ import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
 public class AvaliadorResultadoNumerico implements AvaliadorResultadoFinal {
 
     @Override
-    public ResultadoConclusaoMatricula avaliar(
-            Nota notaDefinitiva,
-            Percentual frequencia,
-            boolean realizouProvaFinal,
-            RegrasInstitucionais regras) {
-
-        if (notaDefinitiva == null) {
-            throw new IllegalArgumentException("A nota definitiva não pode ser nula.");
-        }
-
+    public ResultadoConclusaoMatricula avaliar(Nota notaDefinitiva, Percentual frequencia, boolean realizouProvaFinal, RegrasInstitucionais regras) {
         if (!(notaDefinitiva instanceof NotaNumerica)) {
             throw new IllegalArgumentException("A nota deve ser numérica.");
         }
 
-        if (frequencia == null) {
-            throw new IllegalArgumentException("A frequência não pode ser nula.");
+        if (frequencia == null || regras == null) {
+            throw new IllegalArgumentException("Os dados da avaliação não podem ser nulos.");
         }
 
-        if (regras == null) {
-            throw new IllegalArgumentException("As regras institucionais não podem ser nulas.");
-        }
+        BigDecimal nota = ((NotaNumerica) notaDefinitiva).valor();
+        boolean frequenciaMinima = frequencia.isMaiorOuIgualA(regras.getFrequenciaMinima());
+        BigDecimal minima = realizouProvaFinal ? regras.getMediaMinimaFinal() : regras.getMediaAprovacaoDireta();
+        boolean notaMinima = nota.compareTo(minima) >= 0;
 
-        NotaNumerica notaNumerica = (NotaNumerica) notaDefinitiva;
-        BigDecimal nota = notaNumerica.valor();
+        CriterioConclusaoMatricula criterio = realizouProvaFinal ? CriterioConclusaoMatricula.PROVA_FINAL : CriterioConclusaoMatricula.MEDIA;
 
-        boolean possuiFrequenciaMinima = frequencia.isMaiorOuIgualA(regras.getFrequenciaMinima());
-
-        BigDecimal mediaMinima = realizouProvaFinal ? regras.getMediaMinimaFinal() : regras.getMediaAprovacaoDireta();
-
-        boolean possuiNotaMinima = nota.compareTo(mediaMinima) >= 0;
-
-        if (possuiFrequenciaMinima && possuiNotaMinima) {
-            CriterioConclusaoMatricula criterio = realizouProvaFinal ? CriterioConclusaoMatricula.PROVA_FINAL : CriterioConclusaoMatricula.MEDIA;
-
+        if (frequenciaMinima && notaMinima) {
             return ResultadoConclusaoMatricula.aprovar(criterio, notaDefinitiva, frequencia);
         }
 
-        if (!possuiFrequenciaMinima && !possuiNotaMinima) {
-            return ResultadoConclusaoMatricula.reprovarPorDesempenhoEFalta(notaDefinitiva,frequencia);
+        if (!frequenciaMinima && !notaMinima) {
+            return ResultadoConclusaoMatricula.reprovarPorDesempenhoEFalta(notaDefinitiva, frequencia);
         }
 
-        if (!possuiFrequenciaMinima) {
-            return ResultadoConclusaoMatricula.reprovarPorFalta(notaDefinitiva,frequencia);
+        if (!frequenciaMinima) {
+            return ResultadoConclusaoMatricula.reprovarPorFalta(notaDefinitiva, frequencia);
         }
 
-        return ResultadoConclusaoMatricula.reprovarPorDesempenho(
-                realizouProvaFinal ? CriterioConclusaoMatricula.PROVA_FINAL : CriterioConclusaoMatricula.MEDIA, notaDefinitiva, frequencia);
+        return ResultadoConclusaoMatricula.reprovarPorDesempenho(criterio, notaDefinitiva, frequencia);
     }
 }

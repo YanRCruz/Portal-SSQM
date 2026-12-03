@@ -1,8 +1,10 @@
 package com.ssqm.portal.model.enums;
 
 public enum SituacaoFuncional {
-    ATIVO(true, true), FERIAS(false, true),
-    LICENCA(false, true), ATESTADO(false, true),
+    ATIVO(true, true),
+    FERIAS(false, true),
+    LICENCA(false, true),
+    AFASTADO(false, true),
     DESLIGADO(false, false);
 
     private final boolean emExercicio;
@@ -13,11 +15,6 @@ public enum SituacaoFuncional {
         this.vinculoAtivo = vinculoAtivo;
     }
 
-    public boolean isEmExercicio() {
-        return emExercicio;
-    }
-
-    public boolean isVinculoAtivo() {
-        return vinculoAtivo;
-    }
+    public boolean isEmExercicio() { return emExercicio; }
+    public boolean isVinculoAtivo() { return vinculoAtivo; }
 }

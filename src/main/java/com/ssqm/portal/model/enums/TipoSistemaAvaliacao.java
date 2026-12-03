@@ -1,12 +1,10 @@
 package com.ssqm.portal.model.enums;
 
+import com.ssqm.portal.model.domainservices.AvaliadorResultadoFinal;
 import com.ssqm.portal.model.domainservices.CalculadoraMedia;
-import com.ssqm.portal.model.interfaces.AvaliadorResultadoFinal;
 import com.ssqm.portal.model.interfaces.Nota;
 
 public enum TipoSistemaAvaliacao {
-    // mudar as referncias q ta como null depois de criar a calculadora
-    
     NUMERICO(null, null),
     CONCEITO(null, null);
 

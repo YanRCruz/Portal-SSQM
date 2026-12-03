@@ -1,6 +1,5 @@
 package com.ssqm.portal.dao.impl;
 
-import com.ssqm.portal.util.CsvUtils;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -12,6 +11,8 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.ssqm.portal.util.CsvUtils;
 
 public final class ArquivoCsv {
 
@@ -56,9 +57,7 @@ public final class ArquivoCsv {
         }
 
         try {
-            Files.move(temporario, arquivo,
-                    StandardCopyOption.REPLACE_EXISTING,
-                    StandardCopyOption.ATOMIC_MOVE);
+            Files.move(temporario, arquivo, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException e) {
             Files.move(temporario, arquivo, StandardCopyOption.REPLACE_EXISTING);
         }

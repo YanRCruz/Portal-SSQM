@@ -1,7 +1,8 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.DiaSemana;
 import java.util.Objects;
+
+import com.ssqm.portal.model.enums.DiaSemana;
 
 public record HorarioAula(BlocoHorario blocoHorario, DiaSemana diaSemana) {
 

@@ -1,11 +1,11 @@
 package com.ssqm.portal.dao.impl;
 
-import com.ssqm.portal.dao.interfaces.UsuarioDAO;
-import com.ssqm.portal.model.entities.Usuario;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.UsuarioDAO;
+import com.ssqm.portal.model.entities.Usuario;
 
 public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implements UsuarioDAO {
 
@@ -21,23 +21,28 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
 
     @Override
     public synchronized Optional<Usuario> buscarPorEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.getEmail().endereco().equalsIgnoreCase(email)) {
                 return Optional.of(usuario);
             }
         }
+
         return Optional.empty();
     }
 
     @Override
     public synchronized List<Usuario> listarAtivos() {
-        List<Usuario> resultado = new ArrayList<>();
+        List<Usuario> ativos = new ArrayList<>();
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.isAtivo()) {
-                resultado.add(usuario);
+                ativos.add(usuario);
             }
         }
-        return resultado;
+        return List.copyOf(ativos);
     }
 
     private String normalizarCpf(String cpf) {

@@ -21,96 +21,40 @@ public class Usuario implements SenhaAlteravel, Inativavel {
     private final Email email;
     private final Telefone telefone;
     private final Endereco endereco;
-    private boolean ativo = true;
+    private boolean ativo;
 
-    public Usuario(String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, DadosCivis dadosCivis, CPF cpf, Email email, Telefone telefone, Endereco endereco)  throws IllegalArgumentException{
-
-        this.nomeCompleto = nomeCompleto;
-        this.nomeSocial = nomeSocial;
-        this.dataNascimento = dataNascimento;
-        this.senhaHash = senhaHash;
-        this.dadosCivis = dadosCivis;
-        this.cpf = cpf;
-        this.email = email;
-        this.telefone = telefone;
-        this.endereco = endereco;
+    public Usuario(String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, Email email, CPF cpf, Telefone telefone, Endereco endereco, DadosCivis dadosCivis) {
+        validarTexto(nomeCompleto, "nomeCompleto");
+        if (dataNascimento == null || senhaHash == null || email == null || cpf == null || telefone == null || endereco == null || dadosCivis == null) throw new IllegalArgumentException("Os dados obrigatórios do usuário não podem ser nulos.");
+        this.nomeCompleto = nomeCompleto.trim(); this.nomeSocial = normalizarNomeSocial(nomeSocial); this.dataNascimento = dataNascimento; this.senhaHash = senhaHash; this.email = email; this.cpf = cpf; this.telefone = telefone; this.endereco = endereco; this.dadosCivis = dadosCivis; this.ativo = true;
     }
 
-    public String getNomeCompleto() {
-        return nomeCompleto;
+    private Usuario(boolean ativo, String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, Email email, CPF cpf, Telefone telefone, Endereco endereco, DadosCivis dadosCivis) {
+        if (nomeCompleto == null || dataNascimento == null || senhaHash == null || email == null || cpf == null || telefone == null || endereco == null || dadosCivis == null) throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        this.ativo = ativo; this.nomeCompleto = nomeCompleto; this.nomeSocial = nomeSocial; this.dataNascimento = dataNascimento; this.senhaHash = senhaHash; this.email = email; this.cpf = cpf; this.telefone = telefone; this.endereco = endereco; this.dadosCivis = dadosCivis;
     }
 
-    public DadosCivis getDadosCivis() {
-        return dadosCivis;
+    public static Usuario recriar(boolean ativo, String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, Email email, CPF cpf, Telefone telefone, Endereco endereco, DadosCivis dadosCivis) {
+        return new Usuario(ativo, nomeCompleto, nomeSocial, dataNascimento, senhaHash, email, cpf, telefone, endereco, dadosCivis);
     }
 
-    public LocalDate getDataNascimento() {
-        return dataNascimento;
-    }
+    public String getNomeCompleto() { return nomeCompleto; }
+    public String getNomeExibir() { return nomeSocial == null ? nomeCompleto : nomeSocial; }
+    public Optional<String> getNomeSocial() { return Optional.ofNullable(nomeSocial); }
+    public LocalDate getDataNascimento() { return dataNascimento; }
+    public String getSenhaHash() { return senhaHash; }
+    public DadosCivis getDadosCivis() { return dadosCivis; }
+    public CPF getCpf() { return cpf; }
+    public Email getEmail() { return email; }
+    public Telefone getTelefone() { return telefone; }
+    public Endereco getEndereco() { return endereco; }
+    public boolean possuiCIN() { return dadosCivis.identidadeCorrespondenteAo(cpf); }
+    public void atualizarNomeSocial(String novoNome) { validarTexto(novoNome, "novo nome social"); nomeSocial = novoNome.trim(); }
+    public void ativar() { ativo = true; }
+    public void inativar() { ativo = false; }
+    public void alterarSenha(String novaSenhaHash) { if (novaSenhaHash == null) throw new IllegalArgumentException("A nova senha não pode ser nula."); senhaHash = novaSenhaHash; }
+    public boolean isAtivo() { return ativo; }
 
-    public CPF getCpf() {
-        return cpf;
-    }
-
-    public Email getEmail() {
-        return email;
-    }
-
-    public Telefone getTelefone() {
-        return telefone;
-    }
-
-    public Endereco getEndereco() {
-        return endereco;
-    }
-
-    public static Usuario recriar(boolean ativo, String nomeCompleto, String nomeSocial, LocalDate dataNascimento, String senhaHash, DadosCivis dadosCivis, CPF cpf, Email email, Telefone telefone, Endereco endereco ){
-        Usuario u = new Usuario(nomeCompleto, nomeSocial, dataNascimento, senhaHash, dadosCivis, cpf, email, telefone, endereco);
-        if(!ativo) u.Inativar();
-        return u;
-    }
-
-    public boolean possuiCIN(){
-        return dadosCivis.correspondeAoCpf(getCpf());
-    }
-
-    public Optional<String> getnomeSocial(){
-        return Optional.ofNullable(nomeSocial); //????
-    }
-
-    public void atualizarNomeSocial(String novoNome){
-        if (novoNome != null && novoNome.isBlank()) {
-            this.nomeSocial = novoNome;
-        }
-
-        throw new IllegalArgumentException("O novo nome deve ser diferente de vazio.");
-    }
-
-    public void removerNomeSocial() {
-        this.nomeSocial = null;
-    }
-
-    @Override
-    public void ativar() {
-        this.ativo = true;
-    }
-
-    public String getSenhaHash() {
-        return senhaHash;
-    }
-
-    @Override
-    public void Inativar() {
-        this.ativo = false;
-    }
-
-    @Override
-    public void alterarSenha(String novaSenhaHash) {
-        this.senhaHash = novaSenhaHash;
-    }
-
-    @Override
-    public boolean isAtivo() {
-        return this.ativo;
-    }
+    private static void validarTexto(String valor, String campo) { if (valor == null || valor.trim().isEmpty()) throw new IllegalArgumentException("O " + campo + " não pode ser vazio."); }
+    private static String normalizarNomeSocial(String valor) { return valor == null || valor.trim().isEmpty() ? null : valor.trim(); }
 }

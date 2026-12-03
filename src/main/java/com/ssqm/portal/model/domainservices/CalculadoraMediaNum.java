@@ -64,8 +64,7 @@ public class CalculadoraMediaNum implements CalculadoraMedia {
         BigDecimal mediaRegular = valorNumerico(calcularMedia(regulares));
 
         if (recuperacao != null && recuperacao.nota() instanceof NotaNumerica) {
-            BigDecimal notaRecuperacao =
-                    ((NotaNumerica) recuperacao.nota()).valor();
+            BigDecimal notaRecuperacao = ((NotaNumerica) recuperacao.nota()).valor();
 
             mediaRegular = regra.aplicar(mediaRegular, notaRecuperacao);
         }

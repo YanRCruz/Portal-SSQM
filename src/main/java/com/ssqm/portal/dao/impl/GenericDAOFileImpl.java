@@ -1,9 +1,5 @@
 package com.ssqm.portal.dao.impl;
 
-import com.ssqm.portal.dao.interfaces.GenericDAO;
-import com.ssqm.portal.dao.mapper.CsvMapper;
-import com.ssqm.portal.util.PathUtils;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +8,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.GenericDAO;
+import com.ssqm.portal.dao.mappers.CsvMapper;
+import com.ssqm.portal.util.PathUtils;
 
 public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
 
@@ -37,8 +37,6 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
             List<String[]> linhas = ArquivoCsv.ler(arquivo);
             for (int i = 0; i < linhas.size(); i++) {
                 String[] colunas = linhas.get(i);
-
-                // essa primeira linha e o cabeçalho do csv
                 if (i == 0 && colunas.length > 0 && cabecalho[0].equals(colunas[0])) {
                     continue;
                 }
