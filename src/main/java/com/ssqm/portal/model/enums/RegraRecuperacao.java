@@ -15,8 +15,7 @@ public enum RegraRecuperacao {
 
         switch (this) {
             case SUBSTITUIR_SE_MAIOR:
-                return notaRegular.compareTo(notaRecuperacao) >= 0
-                        ? notaRegular : notaRecuperacao;
+                return notaRegular.compareTo(notaRecuperacao) >= 0 ? notaRegular : notaRecuperacao;
             case SUBSTITUIR_SEMPRE:
                 return notaRecuperacao;
             case MEDIA_ARITMETICA:

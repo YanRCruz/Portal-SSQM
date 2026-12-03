@@ -1,9 +1,9 @@
-package com.ssqm.portal.model.interfaces;
+package com.ssqm.portal.model.domainservices;
 
 import java.util.List;
 
 import com.ssqm.portal.model.enums.RegraRecuperacao;
-import com.ssqm.portal.model.valueobjects.Nota;
+import com.ssqm.portal.model.interfaces.Nota;
 import com.ssqm.portal.model.valueobjects.NotaAvaliada;
 
 public interface CalculadoraMedia {

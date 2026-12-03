@@ -1,10 +1,11 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
-import com.ssqm.portal.model.enums.DesfechoMatricula;
 import java.util.Objects;
 
-public record ResultadoConclusaoMatricula(DesfechoMatricula desfecho, CriterioConclusaoMatricula criterio,Nota notaFinal,Frequencia frequenciaFinal) {
+import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
+import com.ssqm.portal.model.enums.DesfechoMatricula;
+
+public record ResultadoConclusaoMatricula(DesfechoMatricula desfecho, CriterioConclusaoMatricula criterio,Nota notaFinal,Percentual frequenciaFinal) {
 
     public ResultadoConclusaoMatricula {
         Objects.requireNonNull(desfecho, "O desfecho não pode ser nulo.");
@@ -13,23 +14,23 @@ public record ResultadoConclusaoMatricula(DesfechoMatricula desfecho, CriterioCo
         Objects.requireNonNull(frequenciaFinal, "A frequência final não pode ser nula.");
     }
 
-    public static ResultadoConclusaoMatricula aprovar(CriterioConclusaoMatricula criterio,Nota notaFinal,Frequencia frequenciaFinal) {
+    public static ResultadoConclusaoMatricula aprovar(CriterioConclusaoMatricula criterio,Nota notaFinal,Percentual frequenciaFinal) {
         return new ResultadoConclusaoMatricula(DesfechoMatricula.APROVADO, criterio, notaFinal, frequenciaFinal);
     }
 
-    public static ResultadoConclusaoMatricula reprovarPorDesempenho(CriterioConclusaoMatricula criterio, Nota notaFinal,Frequencia frequenciaFinal) {
+    public static ResultadoConclusaoMatricula reprovarPorDesempenho(CriterioConclusaoMatricula criterio, Nota notaFinal,Percentual frequenciaFinal) {
         return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, criterio, notaFinal, frequenciaFinal);
     }
 
-    public static ResultadoConclusaoMatricula reprovarPorFalta(Nota notaFinal,Frequencia frequenciaFinal) {
+    public static ResultadoConclusaoMatricula reprovarPorFalta(Nota notaFinal,Percentual frequenciaFinal) {
         return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, CriterioConclusaoMatricula.FALTA, notaFinal, frequenciaFinal);
     }
 
-    public static ResultadoConclusaoMatricula reprovarPorDesempenhoEFalta(Nota notaFinal, Frequencia frequenciaFinal) {
+    public static ResultadoConclusaoMatricula reprovarPorDesempenhoEFalta(Nota notaFinal, Percentual frequenciaFinal) {
         return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, CriterioConclusaoMatricula.DESEMPENHO_E_FALTA, notaFinal, frequenciaFinal);
     }
 
-    public static ResultadoConclusaoMatricula recriar(DesfechoMatricula desfecho, CriterioConclusaoMatricula criterio, Nota notaFinal,Frequencia frequenciaFinal) {
+    public static ResultadoConclusaoMatricula recriar(DesfechoMatricula desfecho, CriterioConclusaoMatricula criterio, Nota notaFinal,Percentual frequenciaFinal) {
         return new ResultadoConclusaoMatricula(desfecho, criterio, notaFinal, frequenciaFinal);
     }
 
@@ -45,7 +46,7 @@ public record ResultadoConclusaoMatricula(DesfechoMatricula desfecho, CriterioCo
         return notaFinal;
     }
 
-    public Frequencia getFrequenciaFinal() {
+    public Percentual getFrequenciaFinal() {
         return frequenciaFinal;
     }
 }

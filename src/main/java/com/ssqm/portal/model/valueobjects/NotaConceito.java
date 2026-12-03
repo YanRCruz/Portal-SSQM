@@ -1,8 +1,9 @@
 package com.ssqm.portal.model.valueobjects;
 
+import java.util.Objects;
+
 import com.ssqm.portal.model.enums.Conceito;
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
-import java.util.Objects;
 
 public record NotaConceito(Conceito conceito) implements Nota {
 

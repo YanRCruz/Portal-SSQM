@@ -2,6 +2,8 @@ package com.ssqm.portal.model.valueobjects;
 
 import java.time.LocalDate;
 
+import com.ssqm.portal.model.enums.TipoDocMilitar;
+
 public record DocMilitar(
         String numeroRA,
         TipoDocMilitar tipo,

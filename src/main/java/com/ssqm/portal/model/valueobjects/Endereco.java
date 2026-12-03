@@ -2,6 +2,8 @@ package com.ssqm.portal.model.valueobjects;
 
 import java.util.Optional;
 
+import com.ssqm.portal.model.enums.UF;
+
 public record Endereco(
         String cep,
         String logradouro,
@@ -12,8 +14,7 @@ public record Endereco(
         UF uf) {
 
     public Endereco {
-        if (cep == null || logradouro == null || numero == null
-                || cidade == null || bairro == null || uf == null) {
+        if (cep == null || logradouro == null || numero == null || cidade == null || bairro == null || uf == null) {
             throw new IllegalArgumentException("Preencha os dados obrigatórios do endereço.");
         }
     }
@@ -34,8 +35,7 @@ public record Endereco(
         if (complementoValor != null && !complementoValor.trim().isEmpty()) {
             resultado = resultado + ", " + complementoValor;
         }
-        resultado = resultado + ", " + bairro + ", " + cidade
-                + "/" + uf.name() + ", CEP: " + cepFormatado();
+        resultado = resultado + ", " + bairro + ", " + cidade + "/" + uf.name() + ", CEP: " + cepFormatado();
         return resultado;
     }
 

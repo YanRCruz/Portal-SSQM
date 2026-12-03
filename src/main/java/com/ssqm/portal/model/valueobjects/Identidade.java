@@ -1,5 +1,7 @@
 package com.ssqm.portal.model.valueobjects;
 
+import com.ssqm.portal.model.enums.UF;
+
 public record Identidade(String valor, String orgaoExpedidor, UF ufEmissao) {
 
     public Identidade {

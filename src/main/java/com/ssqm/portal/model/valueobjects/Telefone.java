@@ -20,12 +20,10 @@ public record Telefone(String numero, boolean nacional) {
             return numero;
         }
         if (digitos.length() == 11) {
-            return "(" + digitos.substring(0, 2) + ") "
-                    + digitos.substring(2, 7) + "-" + digitos.substring(7, 11);
+            return "(" + digitos.substring(0, 2) + ") " + digitos.substring(2, 7) + "-" + digitos.substring(7, 11);
         }
         if (digitos.length() == 10) {
-            return "(" + digitos.substring(0, 2) + ") "
-                    + digitos.substring(2, 6) + "-" + digitos.substring(6, 10);
+            return "(" + digitos.substring(0, 2) + ") " + digitos.substring(2, 6) + "-" + digitos.substring(6, 10);
         }
         return numero;
     }

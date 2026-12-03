@@ -1,8 +1,9 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 import java.math.BigDecimal;
 import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 
 public record NotaNumerica(BigDecimal valor) implements Nota {
 

@@ -1,13 +1,13 @@
 package com.ssqm.portal.model.entities;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
+
 import com.ssqm.portal.model.enums.Conceito;
 import com.ssqm.portal.model.valueobjects.BlocoHorario;
 import com.ssqm.portal.model.valueobjects.ConversaoConceitoNum;
 import com.ssqm.portal.model.valueobjects.Percentual;
-
-import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
 
 public class RegrasInstitucionais {
 
@@ -37,6 +37,18 @@ public class RegrasInstitucionais {
             if(codigo.equals(b.getCodigo())) return Optional.of(b);
         }
         return Optional.empty();
+    }
+
+    public Percentual getFrequenciaMinima(){
+        return frequenciaMinima;
+    }
+
+    public BigDecimal getMediaAprovacaoDireta(){
+        return mediaAprovacaoDireta;
+    }
+
+    public BigDecimal getMediaMinimaFinal(){
+        return mediaMinimaFinal;
     }
 
     public void setFrequenciaMinima(Percentual frequenciaMinima) {

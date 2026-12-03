@@ -1,7 +1,7 @@
 package com.ssqm.portal.model.enums;
 
+import com.ssqm.portal.model.domainservices.CalculadoraMedia;
 import com.ssqm.portal.model.interfaces.AvaliadorResultadoFinal;
-import com.ssqm.portal.model.interfaces.CalculadoraMedia;
 import com.ssqm.portal.model.valueobjects.Nota;
 
 public enum TipoSistemaAvaliacao {

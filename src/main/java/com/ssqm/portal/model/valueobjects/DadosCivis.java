@@ -3,6 +3,9 @@ package com.ssqm.portal.model.valueobjects;
 import java.time.LocalDate;
 import java.util.Optional;
 
+import com.ssqm.portal.model.enums.EstadoCivil;
+import com.ssqm.portal.model.enums.Sexo;
+
 public record DadosCivis(
         Identidade identidade,
         Sexo sexo,
