@@ -22,7 +22,7 @@ public class Docente extends Servidor{
     }
 
     public Docente recriar(String id, String idUsuario, LocalDateTime dataInicioVinculo, List<HabilitacaoDocente> habilitacoes, String departamentoId, VinculoDocente vinculo, Titulacao titulacao) {
-        Docente d = new Docente((id, idUsuario, dataInicioVinculo, habilitacoes, departamentoId, vinculo, titulacao);
+        Docente d = new Docente(id, idUsuario, dataInicioVinculo, habilitacoes, departamentoId, vinculo, titulacao);
         return d;
     }
     public List<HabilitacaoDocente> getHabilitacoes() {
