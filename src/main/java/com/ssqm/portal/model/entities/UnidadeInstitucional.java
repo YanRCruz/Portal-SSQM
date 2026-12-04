@@ -4,16 +4,12 @@ import com.ssqm.portal.model.enums.EscopoGestao;
 import com.ssqm.portal.model.interfaces.Inativavel;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
-
-public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implements Inativavel permits Campus, Departamento, Curso {
+public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implements Inativavel
+        permits Campus, Departamento, Curso {
 
     private String nome;
     private final String codigo;
     private boolean ativo;
-
-    protected UnidadeInstitucional(String nome) {
-        this(normalizarCodigo(nome), nome, normalizarCodigo(nome), true);
-    }
 
     protected UnidadeInstitucional(String id, String nome, String codigo, boolean ativo) {
         super(id);
@@ -23,11 +19,11 @@ public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implement
     }
 
     public String getNome() {
-        return this.nome;
+        return nome;
     }
 
     public String getCodigo() {
-        return this.codigo;
+        return codigo;
     }
 
     public abstract EscopoGestao getTipoUnidade();
@@ -42,48 +38,40 @@ public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implement
         this.nome = validarNome(novoNome);
     }
 
-    @Override
     public boolean isAtivo() {
-        return this.ativo;
+        return ativo;
     }
 
-    @Override
     public void ativar() {
-        this.ativo = true;
+        ativo = true;
     }
 
-    @Override
-    public void Inativar() {
-        this.ativo = false;
+    public void inativar() {
+        ativo = false;
     }
 
     protected static String normalizarCodigo(String codigo) {
         if (codigo == null) {
-            throw new IllegalArgumentException("O codigo nao pode ser nulo.");
+            throw new IllegalArgumentException("O código não pode ser nulo.");
         }
-
-        String codigoNormalizado = codigo.trim().toUpperCase();
-
-        if (!codigoNormalizado.matches("[A-Z0-9]{2,10}")) {
-            throw new IllegalArgumentException("O codigo deve ter de 2 a 10 caracteres alfanumericos.");
+        String normalizado = codigo.trim().toUpperCase();
+        if (!normalizado.matches("[A-Z0-9]{2,10}")) {
+            throw new IllegalArgumentException("O código deve ter de 2 a 10 caracteres alfanuméricos.");
         }
-
-        return codigoNormalizado;
+        return normalizado;
     }
 
     protected static String montarIdUnidade(String campusId, String nomeClasse, String codigo) {
         if (campusId == null || campusId.trim().isEmpty()) {
-            throw new IllegalArgumentException("O campusId nao pode ser vazio.");
+            throw new IllegalArgumentException("O campusId não pode ser vazio.");
         }
-
-        return campusId.trim() + "_" + nomeClasse + "_" + normalizarCodigo(codigo);
+        return normalizarCodigo(campusId) + "_" + nomeClasse + "_" + normalizarCodigo(codigo);
     }
 
     protected static String validarNome(String nome) {
         if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome nao pode ser vazio.");
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
         }
-
         return nome.trim();
     }
 }
