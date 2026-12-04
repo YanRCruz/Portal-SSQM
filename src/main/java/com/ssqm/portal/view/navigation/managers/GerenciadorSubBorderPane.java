@@ -27,6 +27,11 @@ public class GerenciadorSubBorderPane implements NavegadorSubTelas, RegistradorB
     }
 
     @Override
+    public void limparBorderPane() {
+        this.borderPane = null;
+    }
+
+    @Override
     public boolean mudarSubTelaCentral(SubTela destino) {
         return configurarSubTelaIO(destino, null);
     }

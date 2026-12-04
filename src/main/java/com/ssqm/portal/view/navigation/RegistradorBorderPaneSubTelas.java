@@ -4,4 +4,5 @@ import javafx.scene.layout.BorderPane;
 
 public interface RegistradorBorderPaneSubTelas {
     void registrarBorderPane(BorderPane borderPane);
+    void limparBorderPane();
 }

@@ -11,8 +11,7 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 public class GerenciadorPalcos implements NavegadorJanelas {
     private final InicializadorIo inicializador;
@@ -42,6 +41,15 @@ public class GerenciadorPalcos implements NavegadorJanelas {
         if (palco != null) {
             palco.close();
         }
+    }
+
+    @Override
+    public void reiniciarHistoricoJanelas() {
+        for (Stage palco: List.copyOf(palcosPorJanela.values())) {
+            palco.close();
+        }
+
+        palcosPorJanela.clear();
     }
 
     private DimensaoModal tradutorModal(JanelaDestino destino) {
