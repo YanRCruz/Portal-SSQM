@@ -1,0 +1,62 @@
+package com.ssqm.portal.dao;
+
+import com.ssqm.portal.dao.impl.*;
+
+public final class GerenciadorDados {
+
+    private GerenciadorDados() {
+    }
+
+    public static DAOs criar(ModoPersistencia modo) {
+        if (modo == null) {
+            throw new IllegalArgumentException("O modo de persistência não pode ser nulo.");
+        }
+
+        boolean arquivo = modo == ModoPersistencia.ARQUIVO_CSV;
+
+        if (arquivo) {
+            CampusDAOFileImpl campi = new CampusDAOFileImpl();
+            DepartamentoDAOFileImpl departamentos = new DepartamentoDAOFileImpl();
+            CursoDAOFileImpl cursos = new CursoDAOFileImpl();
+            DisciplinaDAOFileImpl disciplinas = new DisciplinaDAOFileImpl();
+            GrafoDisciplinasDAOFileImpl grafo = new GrafoDisciplinasDAOFileImpl();
+            MatrizCurricularDAOFileImpl matrizes = new MatrizCurricularDAOFileImpl();
+            DiarioAvaliacoesDAOFileImpl diarios = new DiarioAvaliacoesDAOFileImpl();
+            UsuarioDAOFileImpl usuarios = new UsuarioDAOFileImpl();
+            PapelInstitucionalDAOFileImpl papeis = new PapelInstitucionalDAOFileImpl();
+            TurmaDAOFileImpl turmas = new TurmaDAOFileImpl();
+            MatriculaDAOFileImpl matriculas = new MatriculaDAOFileImpl();
+            PresencaDAOFileImpl presencas = new PresencaDAOFileImpl();
+
+            return new DAOs(
+                campi,
+                departamentos,
+                cursos,
+                disciplinas,
+                grafo,
+                matrizes,
+                diarios,
+                turmas,
+                matriculas,
+                usuarios,
+                papeis,
+                presencas
+            );
+        }
+
+        return new DAOs(
+            new CampusDAOMemoryImpl(),
+            new DepartamentoDAOMemoryImpl(),
+            new CursoDAOMemoryImpl(),
+            new DisciplinaDAOMemoryImpl(),
+            new GrafoDisciplinasDAOMemoryImpl(),
+            new MatrizCurricularDAOMemoryImpl(),
+            new DiarioAvaliacoesDAOMemoryImpl(),
+            new TurmaDAOMemoryImpl(),
+            new MatriculaDAOMemoryImpl(),
+            new UsuarioDAOMemoryImpl(),
+            new PapelInstitucionalDAOMemoryImpl(),
+            new PresencaDAOMemoryImpl()
+        );
+    }
+}

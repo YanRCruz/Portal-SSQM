@@ -1,4 +1,4 @@
-package com.ssqm.portal.dao.impl;
+package com.ssqm.portal.dao.impl.memory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import com.ssqm.portal.dao.interfaces.UsuarioDAO;
 import com.ssqm.portal.model.entities.Usuario;
+import com.ssqm.portal.model.valueobjects.CPF;
 
 public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implements UsuarioDAO {
 
@@ -20,13 +21,13 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
     }
 
     @Override
-    public synchronized Optional<Usuario> buscarPorEmail(String email) {
+    public Optional<Usuario> buscarPorEmail(String email) {
         if (email == null) {
             return Optional.empty();
         }
 
         for (Usuario usuario : cacheEmMemoria.values()) {
-            if (usuario.getEmail().endereco().equalsIgnoreCase(email)) {
+            if (usuario.getEmail().endereco().equalsIgnoreCase(email.trim())) {
                 return Optional.of(usuario);
             }
         }
@@ -35,20 +36,18 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
     }
 
     @Override
-    public synchronized List<Usuario> listarAtivos() {
+    public List<Usuario> listarAtivos() {
         List<Usuario> ativos = new ArrayList<>();
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.isAtivo()) {
                 ativos.add(usuario);
             }
         }
-        return List.copyOf(ativos);
+        return ativos;
     }
 
     private String normalizarCpf(String cpf) {
-        if (cpf == null) {
-            return "";
-        }
-        return cpf.replace(".", "").replace("-", "").trim();
+        if (cpf == null || cpf.isBlank()) return "";
+        return new CPF(cpf).numero();
     }
 }
