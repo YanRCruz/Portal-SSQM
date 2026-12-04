@@ -62,4 +62,8 @@ public class DiscenteShellController extends ShellController {
     public void acessarPerfil(){
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PERFIL_DISCENTE);
     }
+    
+    public void acessarProtocolos(){
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PROTOCOLOS);
+    }
 }

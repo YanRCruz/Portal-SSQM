@@ -49,7 +49,7 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-search" iconSize="15" />
-                        <TextField prefHeight="28.0" promptText="Buscar Item de Menu" style="-fx-border-color: #f0f0eb;" HBox.hgrow="ALWAYS" />
+                        <TextField prefHeight="28.0" promptText="Buscar Item de Menu" HBox.hgrow="ALWAYS" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">

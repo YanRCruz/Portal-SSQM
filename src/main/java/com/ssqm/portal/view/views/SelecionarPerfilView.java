@@ -49,7 +49,7 @@ public class SelecionarPerfilView {
     }
 
     private void aplicarEstilo(Button botao, boolean selecionado) {
-        String corFundo = selecionado ? "#555555" : "#eaeaea";
+        String corFundo = selecionado ? "#555555" : "#f0f0eb";
         String corTextoEIcone = selecionado ? "dodgerblue" : "#000000";
 
         // 1. Pinta apenas o fundo e a letra do botão clicado

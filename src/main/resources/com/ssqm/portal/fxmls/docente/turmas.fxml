@@ -1,6 +1,117 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" />
+<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="735.0" spacing="20.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <HBox alignment="CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" style="-fx-background-color: #c0c0c0;">
+         <children>
+            <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="60.0" text="Suas Turmas" textFill="#1c1c1c">
+               <font>
+                  <Font name="Tahoma Bold" size="21.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      <HBox prefHeight="19.0" prefWidth="870.0">
+         <children>
+            <Label text="Turmas disponíveis:">
+               <font>
+                  <Font name="Tahoma Bold" size="13.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      <HBox>
+         <children>
+            <VBox>
+               <children>
+                  <TitledPane animated="false" prefHeight="233.0" prefWidth="598.0" text="Algoritmos e Programação II (60h) (3crd)" VBox.vgrow="NEVER">
+                    <content>
+                      <AnchorPane minHeight="0.0" minWidth="0.0" prefHeight="180.0" prefWidth="200.0">
+                           <children>
+                              <Label alignment="TOP_LEFT" layoutX="-2.0" layoutY="-11.0" prefHeight="201.0" prefWidth="880.0" text="2026.2  | 17 Alunos" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="12.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="5.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutY="17.0" prefHeight="182.0" prefWidth="868.0" text="TEÓRICA" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="12.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="5.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutY="33.0" prefHeight="157.0" prefWidth="878.0" text="MAÍSA SOARES" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="50.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutY="53.0" prefHeight="140.0" prefWidth="861.0" text="[dia e horário]" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="50.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutY="77.0" prefHeight="113.0" prefWidth="878.0" text="PRÁTICA" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="12.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="5.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutX="-2.0" layoutY="100.0" prefHeight="101.0" prefWidth="887.0" text="MAÍSA SOARES" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="50.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Label alignment="TOP_LEFT" layoutX="-2.0" layoutY="122.0" prefHeight="108.0" prefWidth="870.0" text="[dia e horário]" textFill="#4a4a4a">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="14.0" />
+                                 </font>
+                                 <padding>
+                                    <Insets left="50.0" top="20.0" />
+                                 </padding>
+                              </Label>
+                              <Button layoutX="454.0" layoutY="176.0" mnemonicParsing="false" prefHeight="22.0" prefWidth="134.0" style="-fx-background-color: #5caf5b; -fx-text-fill: #f0f0eb;" text="Efetuar Matrícula">
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
+                           </children>
+                        </AnchorPane>
+                    </content>
+                     <font>
+                        <Font name="SansSerif Bold" size="11.0" />
+                     </font>
+                  </TitledPane>
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </children>
+   <padding>
+      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+   </padding>
+</VBox>

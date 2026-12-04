@@ -23,6 +23,8 @@ public class DiscenteShellView extends ShellView {
     private Button btnHistorico;
     @FXML
     private Button btnMatricula;
+    @FXML
+    private Button btnProtocolos;
     @FXML 
     private Button btnSair;
     @FXML 
@@ -41,6 +43,13 @@ public class DiscenteShellView extends ShellView {
         if(selecionarBotaoMenu(btnSair)){ 
         controller.voltar(); 
     }
+    }
+
+    @FXML 
+    public void OnProtocolosButtonClick(ActionEvent event){
+        if(selecionarBotaoMenu(btnProtocolos)) {
+            controller.acessarProtocolos();
+        }
     }
 
     @FXML
