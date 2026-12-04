@@ -7,6 +7,7 @@ import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
 
 public class DiscenteShellController extends ShellController {
     private final NavegadorTelas navegador;
@@ -57,5 +58,8 @@ public class DiscenteShellController extends ShellController {
     }
     public void acessarMatricula(){
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.MATRICULA);
+    }
+    public void acessarPerfil(){
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PERFIL_DISCENTE);
     }
 }
