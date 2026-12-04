@@ -36,7 +36,7 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
-                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb" />
+                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnPerfilButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="46.0" prefWidth="269.0" spacing="10.0">

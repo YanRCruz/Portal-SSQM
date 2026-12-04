@@ -28,7 +28,7 @@ public class SelecionarPerfilView {
 
     @FXML
     void OnEntrarButtonClick(ActionEvent event) {
-        controller.entrarDocente();
+        controller.entrarDiscente();
     }
 
     @FXML

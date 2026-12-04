@@ -25,6 +25,8 @@ public class DiscenteShellView extends ShellView {
     private Button btnMatricula;
     @FXML 
     private Button btnSair;
+    @FXML 
+    private Button btnPerfil;
 
     @FXML
     private BorderPane bpaneShellDiscente;
@@ -75,10 +77,16 @@ public class DiscenteShellView extends ShellView {
             controller.acessarMatricula();
         }
     }
+    @FXML 
+    public void OnPerfilButtonClick(ActionEvent event){
+        if (selecionarBotaoMenu(btnPerfil)){
+            controller.acessarPerfil();
+        }
+    }
 
     @FXML
     private void initialize() {
-        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula,btnSair));
+        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula,btnSair,btnPerfil));
         selecionarBotaoMenu(btnHome);
         controller.telaInicial();
     }
