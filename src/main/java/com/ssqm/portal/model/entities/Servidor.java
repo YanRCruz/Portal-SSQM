@@ -10,22 +10,53 @@ import com.ssqm.portal.model.valueobjects.Siape;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
 public abstract class Servidor extends PapelInstitucional implements StatusAtividade {
+
     private SituacaoFuncional situacao;
     private final Siape siape;
 
-    protected Servidor(String idUsuario, PerfilAcesso perfil, LocalDateTime dataInicioVinculo, Siape matriculaSiape, SituacaoFuncional situacaoFuncional) {
+    protected Servidor(
+            String idUsuario,
+            PerfilAcesso perfil,
+            LocalDateTime dataInicioVinculo,
+            Siape matriculaSiape,
+            SituacaoFuncional situacaoFuncional) {
         super(matriculaSiape.valor(), idUsuario, perfil, dataInicioVinculo);
         this.siape = Objects.requireNonNull(matriculaSiape, "O SIAPE não pode ser nulo.");
         this.situacao = Objects.requireNonNull(situacaoFuncional, "A situação funcional não pode ser nula.");
     }
 
-    public SituacaoFuncional getSituacaoFuncional() { return situacao; }
-    public Siape getMatriculaSiape() { return siape; }
+    public SituacaoFuncional getSituacaoFuncional() {
+        return situacao;
+    }
+
+    public Siape getMatriculaSiape() {
+        return siape;
+    }
+
     public abstract UnidadeReferencia getUnidadeRef();
-    public void registrarFerias() { situacao = SituacaoFuncional.FERIAS; }
-    public void concederLicenca() { situacao = SituacaoFuncional.LICENCA; }
-    public void afastar() { situacao = SituacaoFuncional.AFASTADO; }
-    public void reativar() { situacao = SituacaoFuncional.ATIVO; }
-    public void desligar() { situacao = SituacaoFuncional.DESLIGADO; }
-    @Override public boolean isAtivo() { return situacao.isVinculoAtivo(); }
+
+    public void registrarFerias() {
+        situacao = SituacaoFuncional.FERIAS;
+    }
+
+    public void concederLicenca() {
+        situacao = SituacaoFuncional.LICENCA;
+    }
+
+    public void afastar() {
+        situacao = SituacaoFuncional.AFASTADO;
+    }
+
+    public void reativar() {
+        situacao = SituacaoFuncional.ATIVO;
+    }
+
+    public void desligar() {
+        situacao = SituacaoFuncional.DESLIGADO;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return situacao.isVinculoAtivo();
+    }
 }

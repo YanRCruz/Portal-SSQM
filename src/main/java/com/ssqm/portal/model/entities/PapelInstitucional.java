@@ -7,6 +7,7 @@ import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.interfaces.StatusAtividade;
 
 public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade {
+
     private final String idUsuario;
     private PerfilAcesso perfil;
     private final LocalDateTime dataInicioVinculo;
@@ -18,16 +19,31 @@ public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade 
         this.dataInicioVinculo = Objects.requireNonNull(dataInicioVinculo, "A data de início do vínculo não pode ser nula.");
     }
 
-    public String getIdUsuario() { return idUsuario; }
-    public LocalDateTime getDataInicioVinculo() { return dataInicioVinculo; }
-    public void alterarPerfilAcesso(PerfilAcesso novoPerfil) { perfil = Objects.requireNonNull(novoPerfil, "O perfil não pode ser nulo."); }
-    public PerfilAcesso getPerfilAcesso() { return perfil; }
+    public String getIdUsuario() {
+        return idUsuario;
+    }
+
+    public LocalDateTime getDataInicioVinculo() {
+        return dataInicioVinculo;
+    }
+
+    public void alterarPerfilAcesso(PerfilAcesso novoPerfil) {
+        perfil = Objects.requireNonNull(novoPerfil, "O perfil não pode ser nulo.");
+    }
+
+    public PerfilAcesso getPerfilAcesso() {
+        return perfil;
+    }
 
     @Override
-    public boolean isAtivo() { return !dataInicioVinculo.isAfter(LocalDateTime.now()); }
+    public boolean isAtivo() {
+        return !dataInicioVinculo.isAfter(LocalDateTime.now());
+    }
 
     private static String validarTexto(String valor, String nome) {
-        if (valor == null || valor.trim().isEmpty()) throw new IllegalArgumentException("O " + nome + " não pode ser vazio.");
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException("O " + nome + " não pode ser vazio.");
+        }
         return valor.trim();
     }
 }
