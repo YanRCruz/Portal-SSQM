@@ -178,7 +178,6 @@
     -fx-border-color: transparent;
 }
 
-
 .year-month-view .today,
 .year-month-view .selected {
     -fx-background-color: #2196F3; 
@@ -239,4 +238,108 @@
     -fx-text-fill: #334155;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 8px;
+}
+
+/* Estilo da barra de título do TitledPane */
+.titled-pane > .title {
+    -fx-background-color: #d3d3d3; /* Tom cinza sólido idêntico ao cabeçalho */
+    -fx-border-color: #bcbcbc;     /* Borda sutil */
+    -fx-text-fill: #222222;       /* Cor do texto escura e nítida */
+    -fx-font-weight: bold;
+}
+
+/* Estilo do painel/fundo interno onde ficam os textos e o checkbox */
+.titled-pane > .content {
+    -fx-background-color: #f0f0eb; /* Fundo cinza-claro suave */
+    -fx-border-color: #bcbcbc;
+}
+
+#tabPanePessoais .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPanePessoais .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPanePessoais .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #c2c0c0;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPanePessoais .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPanePessoais .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #c2c0c0;
+}
+
+
+#tabPanePessoais .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPanePessoais:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+#tabPaneAcademicos .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+
+#tabPaneAcademicos .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+
+#tabPaneAcademicos .tab {
+    -fx-background-color: #f2f2f2;
+    -fx-border-color: #c2c0c0;
+    -fx-border-width: 1 1 0 1;
+    
+    
+    -fx-background-radius: 20 20 0 0;
+    -fx-border-radius: 20 20 0 0;
+    
+   
+    -fx-padding: 4 16 4 16;
+    -fx-background-insets: 0;
+}
+
+
+#tabPaneAcademicos .tab:hover {
+    -fx-background-color: #eaeaea;
+}
+
+
+#tabPaneAcademicos .tab:selected {
+    -fx-background-color: #f0f0eb;
+    -fx-border-color: #c2c0c0;
+}
+
+
+#tabPaneAcademicos .tab .tab-label {
+    -fx-text-fill: #666666;
+    -fx-font-size: 12px;
+}
+
+#tabPaneAcademicos:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
 }
