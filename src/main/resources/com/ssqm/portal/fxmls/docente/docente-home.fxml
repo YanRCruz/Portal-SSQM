@@ -42,7 +42,7 @@
                         <Insets left="60.0" />
                      </HBox.margin>
                      <children>
-                        <Label prefHeight="41.0" prefWidth="600.0" text="Olá, [Usuário]!    -   [Curso]        |     Semestre 2026.2" textFill="#1e90ff">
+                        <Label prefHeight="58.0" prefWidth="610.0" text="Olá, [Usuário]!    -   [Dep]        |     Semestre 2026.2" textFill="#1e90ff">
                            <font>
                               <Font name="Tahoma Bold" size="22.0" />
                            </font>
@@ -53,26 +53,6 @@
             </HBox>
             <HBox prefHeight="110.0" prefWidth="720.0" spacing="40.0" stylesheets="@../../styles/style.css" VBox.vgrow="NEVER">
                <children>
-                  <TabPane fx:id="tabPaneScore" prefHeight="150.0" prefWidth="185.0">
-                     <HBox.margin>
-                        <Insets />
-                     </HBox.margin>
-                     <tabs>
-                        <Tab style="-fx-font-family: Tahona;" text="Score">
-                           <content>
-                              <HBox fx:id="hBoxScore" prefHeight="124.0" prefWidth="167.0" style="-fx-border-color: #dcdcdc;">
-                                 <children>
-                                    <Label alignment="CENTER" prefHeight="94.0" prefWidth="183.0" text="0.0" textFill="DODGERBLUE">
-                                       <font>
-                                          <Font name="Arial Bold" size="33.0" />
-                                       </font>
-                                    </Label>
-                                 </children>
-                              </HBox>
-                           </content>
-                        </Tab>
-                     </tabs>
-                  </TabPane>
                   <TabPane fx:id="tabPaneMaterias" layoutX="60.0" layoutY="10.0" prefHeight="150.0" prefWidth="185.0">
                      <tabs>
                         <Tab style="-fx-font-family: Tahona;" text="Matérias">

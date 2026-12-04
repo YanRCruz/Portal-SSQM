@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextField?>
@@ -36,7 +37,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
-                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb" />
+                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="46.0" prefWidth="269.0" spacing="10.0">
@@ -54,7 +58,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-home" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 15; -fx-font-weight: bold; -fx-border-color: transparent;" text="Início" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 15; -fx-font-weight: bold; -fx-border-color: transparent;" text="Início" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -63,7 +70,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-book-reader" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnTurmas" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnTurmasButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Turmas" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnTurmas" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnTurmasButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Turmas" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -72,7 +82,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-scroll" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnLancamentoNotas" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnLancamentoNotasButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 15; -fx-font-weight: bold; -fx-border-color: transparent;" text="Lançamento de Notas" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnLancamentoNotas" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnLancamentoNotasButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 15; -fx-font-weight: bold; -fx-border-color: transparent;" text="Lançamento de Notas" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -81,7 +94,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-address-book" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnLancamentoFreq" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnLancamentoFreqButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Lançamento de Frequência" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnLancamentoFreq" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnLancamentoFreqButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Lançamento de Frequência" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -90,7 +106,22 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-pen" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnConteudo" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnConteudoButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Conteúdo" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnConteudo" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnConteudoButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Conteúdo" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="378.0" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                     <padding>
+                        <Insets left="20.0" />
+                     </padding>
+                     <children>
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-exclamation-triangle" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnAvisos" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Avisos" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -99,7 +130,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-sign-out-alt" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnSair" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Sair" textFill="#f0f0eb" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnSair" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Sair" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor></Button>
                      </children>
                   </HBox>
                </children>
