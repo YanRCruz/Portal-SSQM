@@ -1,6 +1,6 @@
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextArea;

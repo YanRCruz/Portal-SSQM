@@ -34,6 +34,7 @@ public class Launcher {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\Main.java
+
 ```java
 package com.ssqm.portal;
 
@@ -44,15 +45,15 @@ import com.ssqm.portal.controller.controllers.VisualizadorDocController;
 import com.ssqm.portal.controller.controllers.discente.*;
 import com.ssqm.portal.controller.controllers.docente.*;
 import com.ssqm.portal.controller.controllers.tae.*;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
 import com.ssqm.portal.view.factory.ViewFactory;
 import com.ssqm.portal.view.navigation.*;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
-import com.ssqm.portal.view.navigation.loader.Roteador;
+import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
+import com.ssqm.portal.view.navigation.loaders.Roteador;
 import com.ssqm.portal.view.navigation.managers.GerenciadorAlerts;
 import com.ssqm.portal.view.navigation.managers.GerenciadorCenas;
 import com.ssqm.portal.view.navigation.managers.GerenciadorPalcos;
@@ -73,7 +74,7 @@ public class Main extends Application {
     Exception mensagemErroInicio = null;
 
     @Override
-    public void init(){
+    public void init() {
         try {
             // InicializaÃ§Ã£o dos leitores de dados do DAO
         } catch (Exception e) {
@@ -84,7 +85,7 @@ public class Main extends Application {
     }
 
     @Override
-    public void start(Stage stage){
+    public void start(Stage stage) {
         ViewFactory factory = new ViewFactory();
         GerenciadorAlerts mensageiroCentral = new GerenciadorAlerts(stage);
 
@@ -223,13 +224,14 @@ public class Main extends Application {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\LoginController.java
+
 ```java
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class LoginController {
     private final NavegadorTelas navegador;
@@ -252,11 +254,12 @@ public class LoginController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\RecuperarSenhaController.java
+
 ```java
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class RecuperarSenhaController {
 
@@ -272,14 +275,15 @@ public class RecuperarSenhaController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\SelecionarPerfilController.java
+
 ```java
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class SelecionarPerfilController {
 
@@ -297,7 +301,8 @@ public class SelecionarPerfilController {
         navegador.irParaTela(TelaDestino.DISCENTE_SHELL);
         encerrar();
     }
-    public void entrarDocente(){
+
+    public void entrarDocente() {
         navegador.irParaTela((TelaDestino.DOCENTE_SHELL));
         encerrar();
     }
@@ -326,11 +331,12 @@ public abstract class ShellController {}
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\VisualizadorDocController.java
+
 ```java
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class VisualizadorDocController {
     private final NavegadorTelas navegador;
@@ -345,11 +351,12 @@ public class VisualizadorDocController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\BoletimController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class BoletimController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -368,11 +375,12 @@ public class BoletimController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\DiscenteHomeController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class DiscenteHomeController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -387,17 +395,17 @@ public class DiscenteHomeController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\DiscenteShellController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.SubTelaDiscenteDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTelaDiscenteDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DiscenteShellController extends ShellController {
     private final NavegadorTelas navegador;
@@ -406,7 +414,7 @@ public class DiscenteShellController extends ShellController {
     private final ExibidorMensagem exibidor;
 
     public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas,
-            NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+                                   NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegador = navegador;
         this.navegadorSubTelas = navegadorSubTelas;
         this.navegadorJanelas = navegadorJanelas;
@@ -432,24 +440,27 @@ public class DiscenteShellController extends ShellController {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.DISCENTE_HOME);
     }
 
-   // public void cancelarMatriculaProf() {
-       // navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
-   // }
+    // public void cancelarMatriculaProf() {
+    // navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
+    // }
 
     public void lancarNotas() {
         navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
     }
-    
-    public void acessarHistorico(){
+
+    public void acessarHistorico() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HISTORICO);
     }
-    public void acessarHorarios(){
+
+    public void acessarHorarios() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HORARIOS);
     }
-    public void acessarMatricula(){
+
+    public void acessarMatricula() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.MATRICULA);
     }
-    public void acessarPerfil(){
+
+    public void acessarPerfil() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PERFIL_DISCENTE);
     }
 }
@@ -457,11 +468,12 @@ public class DiscenteShellController extends ShellController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\HistoricoController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class HistoricoController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -476,11 +488,12 @@ public class HistoricoController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\HorariosController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class HorariosController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -495,11 +508,12 @@ public class HorariosController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\MatriculaController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class MatriculaController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -514,11 +528,12 @@ public class MatriculaController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\PerfilDiscenteController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class PerfilDiscenteController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -533,11 +548,12 @@ public class PerfilDiscenteController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\AvisoController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class AvisoController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -552,11 +568,12 @@ public class AvisoController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\ConteudoController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class ConteudoController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -571,11 +588,12 @@ public class ConteudoController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\DocenteHomeController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class DocenteHomeController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -590,16 +608,17 @@ public class DocenteHomeController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\DocenteShellController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.SubTelaDocenteDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTelaDocenteDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DocenteShellController extends ShellController {
     private final NavegadorTelas navegador;
@@ -608,7 +627,7 @@ public class DocenteShellController extends ShellController {
     private final ExibidorMensagem exibidor;
 
     public DocenteShellController(NavegadorTelas navegador, NavegadorSubTelas subNavegador,
-            NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+                                  NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegador = navegador;
         this.subNavegador = subNavegador;
         this.navegadorJanelas = navegadorJanelas;
@@ -637,7 +656,9 @@ public class DocenteShellController extends ShellController {
         subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.CONTEUDO);
     }
 
-    public void abrirLanÃ§amentoNotas() {
+    public void abrirLanÃ§
+
+    amentoNotas() {
         navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
     }
 
@@ -645,7 +666,9 @@ public class DocenteShellController extends ShellController {
         subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.TURMAS);
     }
 
-    public void abrirLanÃ§amentoFreq() {
+    public void abrirLanÃ§
+
+    amentoFreq() {
         navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_FREQUENCIA, true);
     }
 }
@@ -653,11 +676,12 @@ public class DocenteShellController extends ShellController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\LancamentoFrequenciaController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 
 public class LancamentoFrequenciaController {
     private final NavegadorJanelas navegadorJanelas;
@@ -672,12 +696,13 @@ public class LancamentoFrequenciaController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\LancamentoNotasController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 
 import java.util.Arrays;
 import java.util.List;
@@ -723,11 +748,12 @@ public class LancamentoNotasController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\TurmasController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class TurmasController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -742,11 +768,12 @@ public class TurmasController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CadastroDiscenteController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 
 public class CadastroDiscenteController {
     private final NavegadorJanelas navegadorJanelas;
@@ -761,11 +788,12 @@ public class CadastroDiscenteController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CalendarioAcademicoController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class CalendarioAcademicoController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -780,11 +808,12 @@ public class CalendarioAcademicoController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CriarTurmaController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 
 public class CriarTurmaController {
     private final NavegadorJanelas navegadorJanelas;
@@ -811,11 +840,12 @@ public class CriarTurmaController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoCursosController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class GestaoCursosController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -830,12 +860,13 @@ public class GestaoCursosController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoDiscentesController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class GestaoDiscentesController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -852,11 +883,12 @@ public class GestaoDiscentesController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoDocentesController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class GestaoDocentesController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -871,12 +903,13 @@ public class GestaoDocentesController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\OfertaTurmasController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class OfertaTurmasController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -893,11 +926,12 @@ public class OfertaTurmasController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\ProtocoloController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class ProtocoloController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -912,11 +946,12 @@ public class ProtocoloController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\RelatoriosController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class RelatoriosController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -931,11 +966,12 @@ public class RelatoriosController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\TAEHomeController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class TAEHomeController {
     private final NavegadorSubTelas navegadorSubTelas;
@@ -950,13 +986,14 @@ public class TAEHomeController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\TAEShellController.java
+
 ```java
 package com.ssqm.portal.controller.controllers.tae;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class TAEShellController extends ShellController {
     private final NavegadorTelas navegador;
@@ -973,8 +1010,9 @@ public class TAEShellController extends ShellController {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\ComplexidadeJanela.java
+
 ```java
-package com.ssqm.portal.controller.navigation.enums;
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
 public enum ComplexidadeJanela {
     SIMPLES, INTERMEDIARIO, COMPLEXO
@@ -983,10 +1021,9 @@ public enum ComplexidadeJanela {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\JanelaDestino.java
-```java
-package com.ssqm.portal.controller.navigation.enums;
 
-import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+```java
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
 public enum JanelaDestino implements IoInterface {
     SELECIONAR_PERFIL(ComplexidadeJanela.SIMPLES),
@@ -1009,10 +1046,9 @@ public enum JanelaDestino implements IoInterface {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaDiscenteDestino.java
-```java
-package com.ssqm.portal.controller.navigation.enums;
 
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+```java
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
 public enum SubTelaDiscenteDestino implements SubTela {
     DISCENTE_HOME, BOLETIM, HORARIOS, HISTORICO, MATRICULA, PERFIL_DISCENTE;
@@ -1021,24 +1057,22 @@ public enum SubTelaDiscenteDestino implements SubTela {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaDocenteDestino.java
+
 ```java
-package com.ssqm.portal.controller.navigation.enums;
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
-
-public enum SubTelaDocenteDestino implements SubTela {
+public enum SubTelaDocenteDestino implements com.ssqm.portal.controller.navigation.iointerfaces.SubTela {
     DOCENTE_HOME, TURMAS, CONTEUDO, AVISOS
 }
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaTAEDestino.java
+
 ```java
-package com.ssqm.portal.controller.navigation.enums;
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
-
-public enum SubTelaTAEDestino implements SubTela {
+public enum SubTelaTAEDestino implements com.ssqm.portal.controller.navigation.iointerfaces.SubTela {
     TAE_HOME, GESTAO_DISCENTES, GESTAO_DOCENTES, GESTAO_CURSOS,
     OFERTA_TURMAS, PROTOCOLO, CALENDARIO_ACADEMICO, RELATORIOS
 }
@@ -1046,10 +1080,9 @@ public enum SubTelaTAEDestino implements SubTela {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\TelaDestino.java
-```java
-package com.ssqm.portal.controller.navigation.enums;
 
-import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+```java
+package com.ssqm.portal.controller.navigation.iointerfaces;
 
 public enum TelaDestino implements IoInterface {
     LOGIN, RECUPERAR_SENHA, VISUALIZADOR_DOC, DISCENTE_SHELL, DOCENTE_SHELL, TAE_SHELL
@@ -1058,22 +1091,28 @@ public enum TelaDestino implements IoInterface {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ExibidorMensagem.java
+
 ```java
-package com.ssqm.portal.controller.navigation.interfaces;
+package com.ssqm.portal.controller.navigation.navigators;
 
 public interface ExibidorMensagem {
     void exibirInfo(String cabecalho, String conteudo);
+
     void exibirAviso(String cabecalho, String conteudo);
+
     void exibirErro(String cabecalho, String conteudo);
+
     void exibirErro(String cabecalho, String conteudo, Throwable excecaoDisparada);
+
     boolean exibirConfirmacao(String cabecalho, String conteudo);
 }
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\IoInterface.java
+
 ```java
-package com.ssqm.portal.controller.navigation.interfaces;
+package com.ssqm.portal.controller.navigation.navigators;
 
 public interface IoInterface {
     String name();
@@ -1082,58 +1121,72 @@ public interface IoInterface {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorJanelas.java
-```java
-package com.ssqm.portal.controller.navigation.interfaces;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+```java
+package com.ssqm.portal.controller.navigation.navigators;
+
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
 
 public interface NavegadorJanelas {
     boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai);
+
     boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro);
+
     void fecharJanela(JanelaDestino janela);
 }
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorSubTelas.java
+
 ```java
-package com.ssqm.portal.controller.navigation.interfaces;
+package com.ssqm.portal.controller.navigation.navigators;
+
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTela;
 
 public interface NavegadorSubTelas {
     boolean mudarSubTelaCentral(SubTela destino);
+
     boolean mudarSubTelaCentral(SubTela destino, ParametroNavegacao parametro);
 }
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorTelas.java
-```java
-package com.ssqm.portal.controller.navigation.interfaces;
 
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+```java
+package com.ssqm.portal.controller.navigation.navigators;
+
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
 
 public interface NavegadorTelas {
     boolean irParaTela(TelaDestino destino);
+
     boolean irParaTela(TelaDestino destino, ParametroNavegacao parametro);
 
     boolean voltarTelaAnterior();
+
     boolean temTelaAnterior();
+
     void reiniciarHistoricoTelas(TelaDestino destino);
 }
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ParametroNavegacao.java
-```java
-package com.ssqm.portal.controller.navigation.interfaces;
 
-public interface ParametroNavegacao {}
+```java
+package com.ssqm.portal.controller.navigation.navigators;
+
+public interface ParametroNavegacao {
+}
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ReceptorParametro.java
+
 ```java
-package com.ssqm.portal.controller.navigation.interfaces;
+package com.ssqm.portal.controller.navigation.navigators;
 
 public interface ReceptorParametro {
     void receberParametro(ParametroNavegacao parametro);
@@ -1142,9 +1195,12 @@ public interface ReceptorParametro {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\SubTela.java
-```java
-package com.ssqm.portal.controller.navigation.interfaces;
 
+```java
+package com.ssqm.portal.controller.navigation.navigators;
+
+
+import com.ssqm.portal.controller.navigation.iointerfaces.IoInterface;
 
 public interface SubTela extends IoInterface {
 }
@@ -1152,10 +1208,11 @@ public interface SubTela extends IoInterface {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\parameters\EditarDiscente.java
+
 ```java
 package com.ssqm.portal.controller.navigation.parameters;
 
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
 
 public record EditarDiscente() implements ParametroNavegacao {
     // Aguardando a modelagem do model
@@ -1219,8 +1276,9 @@ public interface RegistradorBorderPaneSubTelas {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\CarregadorImagens.java
+
 ```java
-package com.ssqm.portal.view.navigation.loader;
+package com.ssqm.portal.view.navigation.loaders;
 
 import javafx.scene.image.Image;
 
@@ -1244,30 +1302,35 @@ public class CarregadorImagens {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\ConfiguracaoRotas.java
-```java
-package com.ssqm.portal.view.navigation.loader;
 
-public record ConfiguracaoRotas(String caminhoPartindoDeFxmls, String titulo) {}
+```java
+package com.ssqm.portal.view.navigation.loaders;
+
+public record ConfiguracaoRotas(String caminhoPartindoDeFxmls, String titulo) {
+}
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\ConteudoIo.java
+
 ```java
-package com.ssqm.portal.view.navigation.loader;
+package com.ssqm.portal.view.navigation.loaders;
 
 import javafx.scene.Parent;
 
-public record ConteudoIo(String titulo, Parent root) {}
+public record ConteudoIo(String titulo, Parent root) {
+}
 
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\InicializadorIo.java
-```java
-package com.ssqm.portal.view.navigation.loader;
 
-import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
-import com.ssqm.portal.controller.navigation.interfaces.ReceptorParametro;
+```java
+package com.ssqm.portal.view.navigation.loaders;
+
+import com.ssqm.portal.controller.navigation.iointerfaces.IoInterface;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.navigators.ReceptorParametro;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.util.Callback;
@@ -1325,8 +1388,9 @@ public class InicializadorIo {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\PastaFXMLS.java
+
 ```java
-package com.ssqm.portal.view.navigation.loader;
+package com.ssqm.portal.view.navigation.loaders;
 
 public enum PastaFXMLS {
     DISCENTE("discente"), DOCENTE("docente"), TAE("tae");
@@ -1345,12 +1409,13 @@ public enum PastaFXMLS {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\Roteador.java
-```java
-package com.ssqm.portal.view.navigation.loader;
 
-import com.ssqm.portal.controller.navigation.enums.*;
-import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+```java
+package com.ssqm.portal.view.navigation.loaders;
+
+import com.ssqm.portal.controller.navigation.iointerfaces.*;
+import com.ssqm.portal.controller.navigation.iointerfaces.IoInterface;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTela;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -1402,7 +1467,7 @@ public class Roteador {
     }
 
     private void addSubTela(SubTela[] subTelas, PastaFXMLS pasta) {
-        for (SubTela s: subTelas) {
+        for (SubTela s : subTelas) {
             roteador.put(s, new ConfiguracaoRotas(pasta.getPasta() + "/" + getFxmlEquivalente(s), null));
         }
     }
@@ -1423,13 +1488,15 @@ public class Roteador {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\Cena.java
+
 ```java
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
 import javafx.scene.Scene;
 
-public record Cena(TelaDestino tela, Scene scene, String titulo) {}
+public record Cena(TelaDestino tela, Scene scene, String titulo) {
+}
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\DimensaoModal.java
@@ -1460,10 +1527,11 @@ public enum DimensaoModal {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorAlerts.java
+
 ```java
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextArea;
@@ -1565,15 +1633,16 @@ public class GerenciadorAlerts implements ExibidorMensagem {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorCenas.java
+
 ```java
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
-import com.ssqm.portal.view.navigation.loader.ConteudoIo;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
+import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -1714,15 +1783,16 @@ public class GerenciadorCenas implements NavegadorTelas {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorPalcos.java
+
 ```java
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
-import com.ssqm.portal.view.navigation.loader.ConteudoIo;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
+import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -1762,7 +1832,7 @@ public class GerenciadorPalcos implements NavegadorJanelas {
     }
 
     private DimensaoModal tradutorModal(JanelaDestino destino) {
-        return switch(destino.getComplexidade()) {
+        return switch (destino.getComplexidade()) {
             case SIMPLES -> DimensaoModal.SIMPLES;
             case INTERMEDIARIO -> DimensaoModal.INTERMEDIARIO;
             case COMPLEXO -> DimensaoModal.COMPLEXO;
@@ -1818,16 +1888,17 @@ public class GerenciadorPalcos implements NavegadorJanelas {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorSubBorderPane.java
+
 ```java
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTela;
 import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
-import com.ssqm.portal.view.navigation.loader.ConteudoIo;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
+import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.layout.BorderPane;
 
 import java.io.IOException;
@@ -2089,11 +2160,12 @@ public class VisualizadorDocView {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\BoletimView.java
+
 ```java
 package com.ssqm.portal.view.views.discente;
 
 import com.ssqm.portal.controller.controllers.discente.BoletimController;
-import com.ssqm.portal.view.navigation.loader.CarregadorImagens;
+import com.ssqm.portal.view.navigation.loaders.CarregadorImagens;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -2102,8 +2174,10 @@ import javafx.scene.image.ImageView;
 public class BoletimView {
     private final BoletimController controller;
 
-    @FXML private ImageView imgComico;
-    @FXML private Label lbMensagemSingela;
+    @FXML
+    private ImageView imgComico;
+    @FXML
+    private Label lbMensagemSingela;
 
     public BoletimView(BoletimController controller) {
         this.controller = controller;

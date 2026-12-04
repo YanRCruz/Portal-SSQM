@@ -1,6 +1,6 @@
 package com.ssqm.portal.controller.navigation.parameters;
 
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
 
 public record MatrizCurricularNav(String cursoId, String matrizId) implements ParametroNavegacao {
     public MatrizCurricularNav {

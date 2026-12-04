@@ -1,13 +1,12 @@
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class SelecionarPerfilController {
-
     private final NavegadorTelas navegador;
     private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;

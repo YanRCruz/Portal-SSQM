@@ -1,8 +1,8 @@
 package com.ssqm.portal.controller.controllers.docente;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 
 import java.util.Arrays;
 import java.util.List;

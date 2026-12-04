@@ -1,25 +1,19 @@
 package com.ssqm.portal.controller.controllers.discente;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.SubTelaDiscenteDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTelaDiscenteDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DiscenteShellController extends ShellController {
     private final NavegadorTelas navegador;
     private final NavegadorSubTelas navegadorSubTelas;
-    private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
 
-    public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas,
-            NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+    public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
         this.navegador = navegador;
         this.navegadorSubTelas = navegadorSubTelas;
-        this.navegadorJanelas = navegadorJanelas;
         this.exibidor = exibidor;
     }
 
@@ -45,10 +39,6 @@ public class DiscenteShellController extends ShellController {
    // public void cancelarMatriculaProf() {
        // navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
    // }
-
-    public void lancarNotas() {
-        navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
-    }
     
     public void acessarHistorico(){
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HISTORICO);
@@ -64,6 +54,6 @@ public class DiscenteShellController extends ShellController {
     }
     
     public void acessarProtocolos(){
-        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PROTOCOLOS_DISCENTE);
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.PROTOCOLO_DISCENTE);
     }
 }

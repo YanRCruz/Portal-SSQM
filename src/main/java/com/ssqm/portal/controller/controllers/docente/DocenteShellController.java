@@ -1,12 +1,12 @@
 package com.ssqm.portal.controller.controllers.docente;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.SubTelaDocenteDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTelaDocenteDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DocenteShellController extends ShellController {
     private final NavegadorTelas navegador;

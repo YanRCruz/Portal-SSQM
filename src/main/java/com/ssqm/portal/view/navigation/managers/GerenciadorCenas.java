@@ -1,11 +1,11 @@
 package com.ssqm.portal.view.navigation.managers;
 
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
-import com.ssqm.portal.view.navigation.loader.ConteudoIo;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
+import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 

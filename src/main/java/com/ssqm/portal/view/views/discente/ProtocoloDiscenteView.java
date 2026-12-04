@@ -15,7 +15,7 @@ public class ProtocoloDiscenteView {
     }
 
     @FXML
-    private ComboBox<String> cbTipoRequerimento;
+    private final ComboBox<String> cbTipoRequerimento = new ComboBox<>();
 
     @FXML 
     public void initialize() {

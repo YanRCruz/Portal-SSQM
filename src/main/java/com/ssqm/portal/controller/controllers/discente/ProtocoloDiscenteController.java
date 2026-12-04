@@ -1,19 +1,17 @@
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class ProtocoloDiscenteController {
     private final NavegadorSubTelas navegadorSubTelas;
+    private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
 
-    public ProtocoloDiscenteController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+    public ProtocoloDiscenteController(NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegadorSubTelas = navegadorSubTelas;
+        this.navegadorJanelas = navegadorJanelas;
         this.exibidor = exibidor;
     }
 }

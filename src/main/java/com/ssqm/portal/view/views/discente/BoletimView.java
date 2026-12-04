@@ -1,7 +1,7 @@
 package com.ssqm.portal.view.views.discente;
 
 import com.ssqm.portal.controller.controllers.discente.BoletimController;
-import com.ssqm.portal.view.navigation.loader.CarregadorImagens;
+import com.ssqm.portal.view.navigation.loaders.CarregadorImagens;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;

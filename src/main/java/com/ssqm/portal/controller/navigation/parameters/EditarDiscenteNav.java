@@ -1,6 +1,6 @@
 package com.ssqm.portal.controller.navigation.parameters;
 
-import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
 
 public record EditarDiscenteNav(String discenteId, boolean somenteLeitura) implements ParametroNavegacao {
     public EditarDiscenteNav {

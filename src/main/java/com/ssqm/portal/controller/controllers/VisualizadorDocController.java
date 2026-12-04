@@ -1,7 +1,7 @@
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class VisualizadorDocController {
     private final NavegadorTelas navegador;
