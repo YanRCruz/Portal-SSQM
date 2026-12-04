@@ -1,7 +1,8 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.TipoPresenca;
 import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoPresenca;
 
 public record RegistroPresenca(int quantidadeFaltas, TipoPresenca tipo, String justificativa) {
 

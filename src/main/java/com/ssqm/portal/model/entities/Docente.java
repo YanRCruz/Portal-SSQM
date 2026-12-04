@@ -1,67 +1,47 @@
 package com.ssqm.portal.model.entities;
 
-import com.ssqm.portal.model.enums.*;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoFuncional;
+import com.ssqm.portal.model.enums.Titulacao;
+import com.ssqm.portal.model.enums.VinculoDocente;
 import com.ssqm.portal.model.interfaces.Lecionavel;
-
+import com.ssqm.portal.model.valueobjects.Siape;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+import com.ssqm.portal.model.enums.EscopoGestao;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
-public class Docente extends Servidor{
-
-    private List<HabilitacaoDocente> habilitacoes;
+public class Docente extends Servidor {
+    private final List<HabilitacaoDocente> habilitacoes;
     private String departamentoId;
-    private VinculoDocente vinculo;
+    private final VinculoDocente vinculo;
     private Titulacao titulacao;
 
-    public Docente(String id, String idUsuario, LocalDateTime dataInicioVinculo, List<HabilitacaoDocente> habilitacoes, String departamentoId, VinculoDocente vinculo, Titulacao titulacao) {
-        super(id, idUsuario, dataInicioVinculo);
-        this.habilitacoes = habilitacoes;
-        this.departamentoId = departamentoId;
-        this.vinculo = vinculo;
-        this.titulacao = titulacao;
+    public Docente(String idUsuario, LocalDateTime dataInicioVinculo, Siape siape, SituacaoFuncional situacaoFuncional, VinculoDocente vinculo, Titulacao titulacao, String departamentoId) {
+        this(idUsuario, dataInicioVinculo, siape, situacaoFuncional, vinculo, titulacao, departamentoId, new ArrayList<>(), PerfilAcesso.COMUM, false);
     }
 
-    public Docente recriar(String id, String idUsuario, LocalDateTime dataInicioVinculo, List<HabilitacaoDocente> habilitacoes, String departamentoId, VinculoDocente vinculo, Titulacao titulacao) {
-        Docente d = new Docente(id, idUsuario, dataInicioVinculo, habilitacoes, departamentoId, vinculo, titulacao);
-        return d;
-    }
-    public List<HabilitacaoDocente> getHabilitacoes() {
-        return habilitacoes;
+    private Docente(String idUsuario, LocalDateTime dataInicioVinculo, Siape siape, SituacaoFuncional situacaoFuncional, VinculoDocente vinculo, Titulacao titulacao, String departamentoId, List<HabilitacaoDocente> habilitacoes, PerfilAcesso perfil, boolean restauracao) {
+        super(idUsuario, perfil, dataInicioVinculo, siape, situacaoFuncional);
+        if (vinculo == null || titulacao == null || habilitacoes == null) throw new IllegalArgumentException("Os dados do docente não podem ser nulos.");
+        this.vinculo = vinculo; this.titulacao = titulacao; this.departamentoId = departamentoId == null || departamentoId.trim().isEmpty() ? null : departamentoId.trim(); this.habilitacoes = new ArrayList<>(habilitacoes);
     }
 
-    public String getDepartamentoId() {
-        return departamentoId;
+    public static Docente recriar(String idUsuario, LocalDateTime dataInicioVinculo, Siape siape, SituacaoFuncional situacaoFuncional, VinculoDocente vinculo, Titulacao titulacao, String departamentoId, List<HabilitacaoDocente> habilitacoes, PerfilAcesso perfil) {
+        if (idUsuario == null || dataInicioVinculo == null || siape == null || situacaoFuncional == null || vinculo == null || titulacao == null || habilitacoes == null || perfil == null) throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        return new Docente(idUsuario, dataInicioVinculo, siape, situacaoFuncional, vinculo, titulacao, departamentoId, habilitacoes, perfil, true);
     }
 
-    public VinculoDocente getVinculo() {
-        return vinculo;
-    }
-
-    public Titulacao getTitulacao() {
-        return titulacao;
-    }
-
-    public void transferirParaDepartamento(String departamentoId){
-        this.departamentoId = departamentoId;
-    }
-
-    public boolean isHabilitadoPara(Lecionavel lecionavel){
-        return false;////////////////////////////////////////////////////////////////
-    }
-
-    public boolean isAptoENsinarStrictoSensu(){
-        return false;/////////////////////////////////////////////////////////////////
-    }
-
-    public void adicionarHabiitacao(HabilitacaoDocente habilitacao){
-        habilitacoes.add(habilitacao);
-    }
-
-    public void inativarHabilitaçao(HabilitacaoDocente habilitacao){
-        habilitacoes.remove(habilitacao);
-    }
-
-    public void promoverTitulacao(Titulacao titulacao){
-        this.titulacao = titulacao;
-    }
+    public List<HabilitacaoDocente> getHabilitacoes() { return List.copyOf(habilitacoes); }
+    public String getDepartamentoId() { return departamentoId; }
+    public VinculoDocente getVinculo() { return vinculo; }
+    public Titulacao getTitulacao() { return titulacao; }
+    public void transferirParaDepartamento(String departamentoId) { if (departamentoId == null || departamentoId.trim().isEmpty()) throw new IllegalArgumentException("O departamentoId não pode ser vazio."); this.departamentoId = departamentoId.trim(); }
+    public boolean isHabilitadoPara(Lecionavel lecionavel) { if (lecionavel == null) return false; for (HabilitacaoDocente h : habilitacoes) if (h.isAtivo() && h.aptoALecionar(lecionavel)) return true; return false; }
+    public boolean isAptoEnsinarStrictoSensu() { return titulacao.isAptoStrictoSensu(); }
+    public void adicionarHabilitacao(HabilitacaoDocente habilitacao) { if (habilitacao == null) throw new IllegalArgumentException("A habilitação não pode ser nula."); habilitacoes.add(habilitacao); }
+    public void inativarHabilitacao(HabilitacaoDocente habilitacao) { if (habilitacao != null) habilitacao.inativar(); }
+    public void promoverTitulacao(Titulacao titulacao) { if (titulacao == null) throw new IllegalArgumentException("A titulação não pode ser nula."); if (!titulacao.isSuperiorOuIgual(this.titulacao)) throw new IllegalArgumentException("A nova titulação não pode ser inferior à atual."); this.titulacao = titulacao; }
+    public UnidadeReferencia getUnidadeRef() { if (departamentoId == null) return null; return new UnidadeReferencia(EscopoGestao.DEPARTAMENTO, departamentoId); }
 }

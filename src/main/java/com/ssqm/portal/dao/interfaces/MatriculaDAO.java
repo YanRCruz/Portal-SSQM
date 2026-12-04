@@ -1,10 +1,10 @@
 package com.ssqm.portal.dao.interfaces;
 
-import com.ssqm.portal.model.entities.MatriculaTurma;
-import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
-
 import java.util.List;
 import java.util.Optional;
+
+import com.ssqm.portal.model.entities.MatriculaTurma;
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
 
 public interface MatriculaDAO extends GenericDAO<MatriculaTurma, String> {
 

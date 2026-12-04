@@ -2,32 +2,28 @@ package com.ssqm.portal.model.valueobjects;
 
 import java.util.Objects;
 
-public record AreaConhecimento(
-        String codigoCapes,
-        String descricao) {
+import com.ssqm.portal.model.interfaces.Lecionavel;
 
+public record AreaConhecimento(String codigoCapes, String nome) implements Lecionavel {
     public AreaConhecimento {
-        Objects.requireNonNull(codigoCapes,"O codigo CAPES nao pode ser nulo.");
-
-        Objects.requireNonNull(descricao,"A descricao nao pode ser nula.");
-
+        Objects.requireNonNull(codigoCapes, "O código CAPES não pode ser nulo.");
+        Objects.requireNonNull(nome, "O nome não pode ser nulo.");
         codigoCapes = codigoCapes.trim();
-        descricao = descricao.trim();
-
-        if (codigoCapes.isEmpty()) {
-            throw new IllegalArgumentException("O codigo CAPES nao pode ser vazio.");
+        nome = nome.trim();
+        if (!codigoCapes.matches("[A-Z0-9]\\.[A-Z0-9]{2}\\.[A-Z0-9]{2}\\.[A-Z0-9]{2}-[A-Z0-9]")) {
+            throw new IllegalArgumentException("O código CAPES deve seguir o formato X.XX.XX.XX-X.");
         }
-
-        if (descricao.isEmpty()) {
-            throw new IllegalArgumentException("A descricao nao pode ser vazia.");
+        if (nome.isEmpty()) {
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
         }
     }
 
-    public String getCodigoCapes() {
-        return codigoCapes;
-    }
+    public String getCodigoCapes() { return codigoCapes; }
+    public String getNome() { return nome; }
 
-    public String getDescricao() {
-        return descricao;
-    }
+    @Override
+    public String identificador() { return codigoCapes; }
+
+    @Override
+    public AreaConhecimento areaConhecimento() { return this; }
 }

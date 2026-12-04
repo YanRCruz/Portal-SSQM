@@ -1,12 +1,12 @@
 package com.ssqm.portal.dao.impl;
 
-import com.ssqm.portal.dao.interfaces.GenericDAO;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.GenericDAO;
 
 public abstract class GenericDAOMemoryImpl<T> implements GenericDAO<T, String> {
 

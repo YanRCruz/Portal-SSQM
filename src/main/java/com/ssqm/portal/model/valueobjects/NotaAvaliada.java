@@ -1,10 +1,10 @@
 package com.ssqm.portal.model.valueobjects;
 
-import com.ssqm.portal.model.enums.TipoAvaliacao;
-import com.ssqm.portal.model.interfaces.Nota;
-
 import java.math.BigDecimal;
 import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
 
 public record NotaAvaliada(Nota nota, BigDecimal peso, int unidade, TipoAvaliacao tipo) {
 

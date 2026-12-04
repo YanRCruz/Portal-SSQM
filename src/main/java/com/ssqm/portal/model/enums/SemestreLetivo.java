@@ -1,9 +1,10 @@
 package com.ssqm.portal.model.enums;
 
 public enum SemestreLetivo {
-
-    SEM_1(".1", false, 10), FERIAS_INVERNO(".1F", true, 20),
-    SEM_2(".2", false, 30), FERIAS_VERAO(".2F", true, 40);
+    SEM_1(".1", false, 10),
+    FERIAS_INVERNO(".1F", true, 20),
+    SEM_2(".2", false, 30),
+    FERIAS_VERAO(".2F", true, 40);
 
     private final String codigo;
     private final boolean ferias;
@@ -15,29 +16,34 @@ public enum SemestreLetivo {
         this.ordemCronologica = ordemCronologica;
     }
 
-    public String getCodigo() {
-        return codigo;
-    }
+    public String getCodigo() { return codigo; }
+    public boolean isFerias() { return ferias; }
+    public int getOrdemCronologica() { return ordemCronologica; }
 
-    public boolean isFerias() {
-        return ferias;
-    }
-
-    public static SemestreLetivo parse(String periodo) throws IllegalArgumentException{
-        for(SemestreLetivo s: SemestreLetivo.values()) {
-            if (s.codigo.equals(periodo)) {
-                return s;
+    public static SemestreLetivo parse(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O código do semestre não pode ser vazio.");
+        }
+        String valor = codigo.trim().toUpperCase();
+        if (!valor.startsWith(".")) {
+            valor = "." + valor;
+        }
+        for (SemestreLetivo semestre : values()) {
+            if (semestre.codigo.equals(valor)) {
+                return semestre;
             }
         }
-
-        throw new IllegalArgumentException()
-;    }
-
-    public int getOrdemCronologica() {
-        return ordemCronologica;
+        throw new IllegalArgumentException("Código de semestre inválido: " + codigo);
     }
 
-    public SemestreLetivo proximo(){
-        return SemestreLetivo.values()[(this.ordinal() + 1)%(SemestreLetivo.values().length)];
+    public SemestreLetivo proximoRegular() {
+        if (this == SEM_1 || this == FERIAS_INVERNO) {
+            return SEM_2;
+        }
+        return SEM_1;
+    }
+
+    public SemestreLetivo proximo() {
+        return values()[(ordinal() + 1) % values().length];
     }
 }

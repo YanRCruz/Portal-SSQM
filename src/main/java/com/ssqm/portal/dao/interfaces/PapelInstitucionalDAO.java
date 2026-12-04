@@ -1,13 +1,13 @@
 package com.ssqm.portal.dao.interfaces;
 
+import java.util.List;
+
 import com.ssqm.portal.model.entities.Discente;
 import com.ssqm.portal.model.entities.Docente;
 import com.ssqm.portal.model.entities.PapelInstitucional;
 import com.ssqm.portal.model.entities.Servidor;
 import com.ssqm.portal.model.entities.TAE;
 import com.ssqm.portal.model.enums.PerfilAcesso;
-
-import java.util.List;
 
 public interface PapelInstitucionalDAO extends GenericDAO<PapelInstitucional, String> {
 

@@ -1,42 +1,22 @@
 package com.ssqm.portal.model.domainservices;
 
-import com.ssqm.portal.model.entities.RegrasInstitucionais;
 import java.time.Duration;
+
+import com.ssqm.portal.model.entities.RegrasInstitucionais;
 
 public class ConversorHoraAula {
 
     public int paraHoraAula(Duration duracao, RegrasInstitucionais regras) {
-        if (duracao == null) {
-            throw new IllegalArgumentException("A duração não pode ser nula.");
+        if (duracao == null || regras == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
         }
-        if (regras == null) {
-            throw new IllegalArgumentException("As regras institucionais não podem ser nulas.");
-        }
-
-        long minutos = duracao.toMinutes();
-        int minutosPorHoraAula = regras.getMinutosHoraAula();
-
-        if (minutosPorHoraAula <= 0) {
-            throw new IllegalArgumentException("A quantidade de minutos da hora-aula deve ser positiva.");
-        }
-
-        return (int) (minutos / minutosPorHoraAula);
+        return (int) (duracao.toMinutes() / regras.getMinutosHoraAula());
     }
 
     public Duration paraHoraPadrao(int quantidadeAulas, RegrasInstitucionais regras) {
-        if (quantidadeAulas < 0) {
-            throw new IllegalArgumentException("A quantidade de aulas não pode ser negativa.");
+        if (quantidadeAulas < 0 || regras == null) {
+            throw new IllegalArgumentException("Os dados não podem ser inválidos.");
         }
-        if (regras == null) {
-            throw new IllegalArgumentException("As regras institucionais não podem ser nulas.");
-        }
-
-        int minutosPorHoraAula = regras.getMinutosHoraAula();
-
-        if (minutosPorHoraAula <= 0) {
-            throw new IllegalArgumentException("A quantidade de minutos da hora-aula deve ser positiva.");
-        }
-
-        return Duration.ofMinutes((long) quantidadeAulas * minutosPorHoraAula);
+        return Duration.ofMinutes((long) quantidadeAulas * regras.getMinutosHoraAula());
     }
 }
