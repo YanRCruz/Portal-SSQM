@@ -3,6 +3,7 @@ package com.ssqm.portal.view.views.docente;
 import java.util.List;
 
 import com.ssqm.portal.controller.controllers.docente.DocenteShellController;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
 import com.ssqm.portal.view.views.ShellView;
 
@@ -14,23 +15,11 @@ import javafx.scene.layout.BorderPane;
 public class DocenteShellView extends ShellView {
     private final DocenteShellController controller;
 
-    @FXML
-    private Button btnHome;
+    @FXML private Button btnHome, btnConteudo, btnLancamentoFreq, btnLancamentoNotas;
     // @FXML
     // private Button avisos;
-    @FXML
-    private Button btnConteudo;
-    @FXML
-    private Button btnLancamentoFreq;
-    @FXML
-    private Button btnLancamentoNotas;
-    @FXML
-    private Button btnTurmas;
-    @FXML
-    private Button btnSair;
-
-    @FXML
-    private BorderPane bpaneShellDocente;
+    @FXML private Button btnTurmas, btnSair;
+    @FXML private BorderPane bpaneShellDocente;
 
     public DocenteShellView(DocenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
         super(registrador);
@@ -61,14 +50,14 @@ public class DocenteShellView extends ShellView {
     @FXML
     public void OnLancamentoNotasButtonClick(ActionEvent event) {
         if (selecionarBotaoMenu(btnLancamentoNotas)) {
-            controller.abrirLançamentoNotas();
+            controller.abrirLancamentoNotas();
         }
     }
 
     @FXML
     public void OnLancamentoFreqButtonClick() {
         if (selecionarBotaoMenu(btnLancamentoFreq)) {
-            controller.abrirLançamentoFreq();
+            controller.abrirLancamentoFreq();
         }
     }
 

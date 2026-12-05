@@ -1,10 +1,9 @@
 package com.ssqm.portal.controller.controllers;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class RecuperarSenhaController {
-
     private final NavegadorTelas navegador;
     private final ExibidorMensagem exibidor;
 

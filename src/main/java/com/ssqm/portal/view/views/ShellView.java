@@ -24,25 +24,27 @@ public abstract class ShellView {
         registrador.registrarBorderPane(borderPaneCentral);
         this.botoesMenu = botoesMenu;
     }
+
     protected boolean selecionarBotaoMenu(Button botaoClicado) {
         if (botaoClicado == null || botaoClicado == botaoAtivo) {
             return false;
         }
         if (botoesMenu != null) {
-       // Para desmarcar todos os botões da lista:
+            // Para desmarcar todos os botões da lista:
             for (Button btn : botoesMenu) {
                 btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f0f0eb;");
                 if (btn.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
                     icone.setIconColor(Color.web("#f0f0eb"));
-                    }
+                }
             }
         }
-            // Para destacar o texto e o ícone do botão selecionado em azul:
-            botaoClicado.setStyle("-fx-background-color: transparent; -fx-text-fill: dodgerblue;");
-            if (botaoClicado.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
-                icone.setIconColor(Color.DODGERBLUE);
-            }
+
+        // Para destacar o texto e o ícone do botão selecionado em azul:
+        botaoClicado.setStyle("-fx-background-color: transparent; -fx-text-fill: dodgerblue;");
+        if (botaoClicado.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
+            icone.setIconColor(Color.DODGERBLUE);
+        }
+
         return true;
-       
     }
 }

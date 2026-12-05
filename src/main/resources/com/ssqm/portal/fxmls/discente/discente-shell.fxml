@@ -157,6 +157,19 @@
                         </Button>
                      </children>
                   </HBox>
+                  <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="378.0" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                     <padding>
+                        <Insets left="25.0" />
+                     </padding>
+                     <children>
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-clipboard" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnProtocolos" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnProtocolosButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Protocolos" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                           <cursor>
+                              <Cursor fx:constant="HAND" />
+                           </cursor>
+                        </Button>
+                     </children>
+                  </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
                      <padding>
                         <Insets left="25.0" />
