@@ -8,9 +8,10 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
-
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
 <HBox alignment="CENTER" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #1C1C1C;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.LoginView">
    <children>
@@ -39,10 +40,26 @@
                         </Label>
                      </children>
                   </VBox>
-                  <TextField blendMode="SRC_ATOP" promptText="Usuário" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
+                  <TextField fx:id="txtUsuario" blendMode="SRC_ATOP" promptText="Usuário" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
                   <VBox>
                      <children>
-                        <PasswordField blendMode="DARKEN" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
+                        <StackPane alignment="CENTER_RIGHT">
+                           <children>
+                              <TextField fx:id="txtSenhaVisivel" managed="false" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB; -fx-padding: 5 35 5 8;" visible="false" />
+                              <PasswordField fx:id="txtSenhaOculta" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB; -fx-padding: 5 35 5 8;" />
+                              <Button mnemonicParsing="false" onAction="#onAlternarSenhaClick" style="-fx-background-color: transparent; -fx-border-color: transparent;">
+                                 <graphic>
+                                    <FontIcon fx:id="iconeOlhoSenha" iconColor="#555555" iconLiteral="fas-eye" iconSize="15" />
+                                 </graphic>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                                 <StackPane.margin>
+                                    <Insets right="4.0" />
+                                 </StackPane.margin>
+                              </Button>
+                           </children>
+                        </StackPane>
                         <HBox alignment="CENTER_LEFT">
                            <children>
                               <Hyperlink maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Esqueci minha senha" textFill="#ababab" HBox.hgrow="ALWAYS" />
