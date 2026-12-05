@@ -1,140 +1,137 @@
 package com.ssqm.portal.model.entities;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 public class GrafoDisciplinas extends Entidade {
 
-    private Set<CompCurricular> vertices;
-    private Map<CompCurricular, Set<CompCurricular>> arestasPreRequisitos;
-    private Map<CompCurricular, Set<CompCurricular>> arestasCoRequisitos;
+    private final Set<CompCurricular> vertices;
+    private final Map<CompCurricular, Set<CompCurricular>> arestasPreRequisitos;
+    private final Map<CompCurricular, Set<CompCurricular>> arestasCoRequisitos;
 
-    public GrafoDisciplinas(String id, Set<CompCurricular> vertices, Map<CompCurricular, Set<CompCurricular>> arestasPreRequisitos, Map<CompCurricular, Set<CompCurricular>> arestasCoRequisitos) {
-        super(id);
-        this.vertices = vertices;
-        this.arestasPreRequisitos = arestasPreRequisitos;
-        this.arestasCoRequisitos = arestasCoRequisitos;
+    public GrafoDisciplinas() {
+        super(java.util.UUID.randomUUID().toString());
+        vertices = new HashSet<>();
+        arestasPreRequisitos = new HashMap<>();
+        arestasCoRequisitos = new HashMap<>();
     }
 
-    public void addComponente(CompCurricular comp) throws IllegalArgumentException {
+    public void addComponente(CompCurricular comp) {
         if (comp == null) {
-            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+            throw new IllegalArgumentException("O componente não pode ser nulo.");
         }
-        if(vertices.add(comp)) {
-            arestasCoRequisitos.putIfAbsent(comp, new HashSet<>());
-            arestasPreRequisitos.putIfAbsent(comp, new HashSet<>());
+        if (vertices.add(comp)) {
+            arestasPreRequisitos.put(comp, new HashSet<>());
+            arestasCoRequisitos.put(comp, new HashSet<>());
         }
     }
 
-    public void removeComponente(CompCurricular comp) throws IllegalArgumentException {
-        if (comp == null) {
-            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+    public void removeComponente(CompCurricular comp) {
+        if (comp == null || !vertices.contains(comp)) {
+            throw new IllegalArgumentException("O componente deve pertencer ao grafo.");
         }
-
-        arestasPreRequisitos.values().forEach(set -> set.remove(comp));
-        arestasCoRequisitos.values().forEach(set -> set.remove(comp));
-
+        for (Set<CompCurricular> requisitos : arestasPreRequisitos.values()) {
+            requisitos.remove(comp);
+        }
+        for (Set<CompCurricular> requisitos : arestasCoRequisitos.values()) {
+            requisitos.remove(comp);
+        }
         arestasPreRequisitos.remove(comp);
         arestasCoRequisitos.remove(comp);
         vertices.remove(comp);
     }
 
-    public void addCoRequisito(CompCurricular comp, CompCurricular requisito){
-        if(comp.equals(requisito)) {
-            throw new IllegalArgumentException("UMA DISCIPLINA NAO PODE SER CO-REQUISITO DE SI MESMA");
-        }
-        validarPertencimento(comp, requisito);
-
-        arestasCoRequisitos.get(comp).add(requisito);
-        arestasCoRequisitos.get(requisito).add(comp);
-    }
-
-    public void removeCoRequisito(CompCurricular comp, CompCurricular requisito) throws IllegalArgumentException{
-        if (requisito == null) {
-            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
-        }
-        validarPertencimento(comp, requisito);
-
-        if(!arestasCoRequisitos.get(comp).contains(requisito)) {
-            throw new IllegalArgumentException("Componente nao possui tal requisito");
-        }
-        arestasCoRequisitos.get(comp).remove(requisito);
-        arestasCoRequisitos.get(requisito).remove(comp);
-    }
-
-    public void addPreRequisito(CompCurricular pai, CompCurricular requisito){
-        if(pai.equals(requisito)) {
-            throw new IllegalArgumentException("UMA DISCIPLINA NAO PODE SER CO-REQUISITO DE SI MESMA");
-        }
+    public void addCoRequisito(CompCurricular pai, CompCurricular requisito) {
         validarPertencimento(pai, requisito);
+        if (pai.equals(requisito)) {
+            throw new IllegalArgumentException("Um componente não pode ser correquisito de si mesmo.");
+        }
+        arestasCoRequisitos.get(pai).add(requisito);
+        arestasCoRequisitos.get(requisito).add(pai);
+    }
 
+    public void removeCoRequisito(CompCurricular pai, CompCurricular requisito) {
+        validarPertencimento(pai, requisito);
+        if (!arestasCoRequisitos.get(pai).contains(requisito)) {
+            throw new IllegalArgumentException("O correquisito informado não está cadastrado.");
+        }
+        arestasCoRequisitos.get(pai).remove(requisito);
+        arestasCoRequisitos.get(requisito).remove(pai);
+    }
+
+    public void addPreRequisito(CompCurricular pai, CompCurricular requisito) {
+        validarPertencimento(pai, requisito);
+        if (pai.equals(requisito)) {
+            throw new IllegalArgumentException("Um componente não pode ser pré-requisito de si mesmo.");
+        }
         arestasPreRequisitos.get(pai).add(requisito);
     }
 
-    public void removePreRequisito(CompCurricular pai, CompCurricular requisito){
-        if (requisito == null) {
-            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
-        }
+    public void removePreRequisito(CompCurricular pai, CompCurricular requisito) {
         validarPertencimento(pai, requisito);
-
-        if(!arestasPreRequisitos.get(pai).contains(requisito)) {
-            throw new IllegalArgumentException("Componente nao possui tal requisito");
+        if (!arestasPreRequisitos.get(pai).contains(requisito)) {
+            throw new IllegalArgumentException("O pré-requisito informado não está cadastrado.");
         }
         arestasPreRequisitos.get(pai).remove(requisito);
     }
 
-    public Set<CompCurricular> getPreRequisitos(CompCurricular pai){
-        if(!vertices.contains(pai));
-        if(pai == null){
-            throw new IllegalArgumentException("NAO PODE SER NULO");
-        }
-        return Collections.unmodifiableSet(arestasPreRequisitos.get(pai));
-    }
-
-    public Set<CompCurricular> getComponentes(){
-        if(!vertices.isEmpty()){
-            return new HashSet<>();
-        }
+    public Set<CompCurricular> getVertices() {
         return Collections.unmodifiableSet(vertices);
     }
 
-    public Set<CompCurricular> getCoRequisitos(CompCurricular pai){
-        if(!vertices.contains(pai));
-        if(pai == null){
-            throw new IllegalArgumentException("NAO PODE SER NULO");
-        }
-        return Collections.unmodifiableSet(arestasCoRequisitos.get(pai));
+    public List<CompCurricular> getPreRequisitos(CompCurricular componente) {
+        validarComponente(componente);
+        return Collections.unmodifiableList(new ArrayList<>(arestasPreRequisitos.get(componente)));
     }
 
-    public Optional<List<CompCurricular>> buscarCaminhoPreRequisito(CompCurricular origem, CompCurricular destino){
+    public List<CompCurricular> getCoRequisitos(CompCurricular componente) {
+        validarComponente(componente);
+        return Collections.unmodifiableList(new ArrayList<>(arestasCoRequisitos.get(componente)));
+    }
+
+    public Optional<List<CompCurricular>> buscarCaminhoPreRequisito(
+            CompCurricular origem, CompCurricular destino) {
         validarPertencimento(origem, destino);
         Set<CompCurricular> visitados = new HashSet<>();
-        List<CompCurricular> caminhoAtual = new ArrayList<>();
-        if(dfs(origem, destino, visitados, caminhoAtual)){
-            return Optional.of(caminhoAtual);
+        List<CompCurricular> caminho = new ArrayList<>();
+        if (dfs(origem, destino, visitados, caminho)) {
+            return Optional.of(Collections.unmodifiableList(caminho));
         }
         return Optional.empty();
     }
 
-    private boolean dfs(CompCurricular atual, CompCurricular destino, Set<CompCurricular> visitados, List<CompCurricular> caminhoAtual){
+    private boolean dfs(CompCurricular atual, CompCurricular destino,
+            Set<CompCurricular> visitados, List<CompCurricular> caminho) {
         visitados.add(atual);
-        caminhoAtual.add(atual);
-
-        if(atual.equals(destino)){
+        caminho.add(atual);
+        if (atual.equals(destino)) {
             return true;
         }
-
-        for(CompCurricular vizinho : arestasPreRequisitos.getOrDefault(atual, Set.of())){
-            if(!visitados.contains(vizinho) && dfs(vizinho, destino, visitados, caminhoAtual)){
+        for (CompCurricular proximo : arestasPreRequisitos.get(atual)) {
+            if (!visitados.contains(proximo) && dfs(proximo, destino, visitados, caminho)) {
                 return true;
             }
         }
-        caminhoAtual.removeLast();
+        caminho.remove(caminho.size() - 1);
         return false;
     }
 
-    public void validarPertencimento(CompCurricular comp1, CompCurricular comp2)throws IllegalArgumentException{
-        if(!vertices.contains(comp1) || !vertices.contains(comp2)){
-            throw new IllegalArgumentException("Ambos devem pertencer à mesma Matriz");
+    public void validarPertencimento(CompCurricular comp1, CompCurricular comp2) {
+        if (comp1 == null || comp2 == null
+                || !vertices.contains(comp1) || !vertices.contains(comp2)) {
+            throw new IllegalArgumentException("Os dois componentes devem pertencer ao mesmo grafo.");
+        }
+    }
+
+    private void validarComponente(CompCurricular componente) {
+        if (componente == null || !vertices.contains(componente)) {
+            throw new IllegalArgumentException("O componente deve pertencer ao grafo.");
         }
     }
 }

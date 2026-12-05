@@ -3,6 +3,7 @@ package com.ssqm.portal.model.entities;
 import com.ssqm.portal.model.enums.NaturezaDisciplina;
 import com.ssqm.portal.model.enums.Periodicidade;
 import com.ssqm.portal.model.enums.RegimeEnsino;
+import com.ssqm.portal.model.interfaces.Inativavel;
 import com.ssqm.portal.model.valueobjects.CargaHoraria;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
@@ -12,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class MatrizCurricular extends EntidadeRaiz{
+public class MatrizCurricular extends EntidadeRaiz implements Inativavel{
 
     private String cursoId;
     private PeriodoLetivo vigenciaInicial;
@@ -52,18 +53,25 @@ public class MatrizCurricular extends EntidadeRaiz{
         return exigenciaCH;
     }
 
-    public List<CompCurricular> getDisciplinasObrigatorias(){
-        return new ArrayList<CompCurricular>();
+    public List<CompCurricular> getDisciplinasObrigatorias() {
+        List<CompCurricular> disciplinas = new ArrayList<>();
+        
+        for (CompCurricular componente : grafo.getVertices()) {
+            if (componente.getNatureza() == NaturezaDisciplina.OBRIGATORIA) {
+                disciplinas.add(componente);
+            }
+    }
+        return List.copyOf(disciplinas);
     }
 
-    public List<CompCurricular> getPrerequisitos(CompCurricular disciplina){
-        return new ArrayList<>();
+    public List<CompCurricular> getPreRequisitos(CompCurricular disciplina) {
+        return new ArrayList<>(grafo.getPreRequisitos(disciplina));
     }
 
-    public void addComponenete(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo){
+    public void addComponente(String disciplinaId,NaturezaDisciplina natureza,int periodoOtimo) {
         grafo.addComponente(new CompCurricular(disciplinaId, natureza, periodoOtimo));
     }
-
+    
     public void removeComponente(CompCurricular componente){
         grafo.removeComponente(componente);
     }
@@ -82,11 +90,53 @@ public class MatrizCurricular extends EntidadeRaiz{
         grafo.removePreRequisito(pai, requisito);
     }
 
+    public PeriodoLetivo getVigenciaInicial() {
+        return vigenciaInicial;
+    }
+
+    public GrafoDisciplinas getGrafo() {
+        return grafo;
+    }
+
+    public boolean isExigeTCC() {
+        return exigeTCC;
+    }
+
+    public RegimeEnsino getRegime() {
+        return regime;
+    }
+
+    public Periodicidade getPeriodicidade() {
+        return periodicidade;
+    }
+
+    public PrazoIntegralizacao getPrazoMaximo() {
+        return prazoMaximo;
+    }
+
+    public Period getDuracaoPadrao() {
+        return duracaoPadrao;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
     public Optional<CompCurricular> buscarComponente(String disciplinaId){
-        for(CompCurricular comp : grafo.getComponentes()){
+        for(CompCurricular comp : grafo.getVertices()){
             if(comp.getDisciplinaId().equals(disciplinaId)) return Optional.of(comp);
         }
         return Optional.empty();
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
     }
 
 }

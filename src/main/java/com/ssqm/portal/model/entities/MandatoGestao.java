@@ -35,7 +35,6 @@ public class MandatoGestao extends EntidadeRaiz {
                 dataFim,
                 dataEncerramento,
                 false);
-        validarDatas(dataInicio, dataFim, dataEncerramento);
     }
 
     private MandatoGestao(
@@ -63,6 +62,7 @@ public class MandatoGestao extends EntidadeRaiz {
         this.portariaNomeacao = portariaNomeacao.trim();
         this.dataInicio = dataInicio;
         this.dataFim = dataFim;
+        validarDatas(dataInicio, dataFim, dataEncerramento);
         this.dataEncerramento = dataEncerramento;
     }
 

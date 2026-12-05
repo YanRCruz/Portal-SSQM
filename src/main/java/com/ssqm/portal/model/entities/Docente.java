@@ -53,13 +53,13 @@ public class Docente extends Servidor {
             PerfilAcesso perfil,
             boolean restauracao) {
         super(idUsuario, perfil, dataInicioVinculo, siape, situacaoFuncional);
-        if (vinculo == null || titulacao == null || habilitacoes == null) {
-            throw new IllegalArgumentException("Os dados do docente não podem ser nulos.");
+        if (vinculo == null || titulacao == null || habilitacoes == null
+                || departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Os dados do docente e o departamento não podem ser nulos ou vazios.");
         }
         this.vinculo = vinculo;
         this.titulacao = titulacao;
-        this.departamentoId =
-                departamentoId == null || departamentoId.trim().isEmpty() ? null : departamentoId.trim();
+        this.departamentoId = departamentoId.trim();
         this.habilitacoes = new ArrayList<>(habilitacoes);
     }
 
@@ -79,6 +79,7 @@ public class Docente extends Servidor {
                 || situacaoFuncional == null
                 || vinculo == null
                 || titulacao == null
+                || departamentoId == null || departamentoId.trim().isEmpty()
                 || habilitacoes == null
                 || perfil == null) {
             throw new IllegalArgumentException("Os dados não podem ser nulos.");
@@ -158,10 +159,8 @@ public class Docente extends Servidor {
         this.titulacao = titulacao;
     }
 
+    @Override
     public UnidadeReferencia getUnidadeRef() {
-        if (departamentoId == null) {
-            return null;
-        }
         return new UnidadeReferencia(EscopoGestao.DEPARTAMENTO, departamentoId);
     }
 }
