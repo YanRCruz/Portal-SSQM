@@ -7,21 +7,11 @@ import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DiscenteShellController extends ShellController {
-    private final NavegadorTelas navegador;
     private final NavegadorSubTelas navegadorSubTelas;
-    private final ExibidorMensagem exibidor;
 
     public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
-        this.navegador = navegador;
+        super(navegador, exibidor);
         this.navegadorSubTelas = navegadorSubTelas;
-        this.exibidor = exibidor;
-    }
-
-    public void voltar() {
-        if (exibidor.exibirConfirmacao("Deseja mesmo fazer logout, Samantha? \uD83D\uDE14",
-                "Gostamos muito de você em nosso sistema, você parece legal...")) {
-            navegador.voltarTelaAnterior();
-        }
     }
 
     public void acessarBoletim() {

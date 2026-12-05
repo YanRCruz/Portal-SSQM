@@ -13,25 +13,9 @@ import java.util.List;
 public class DiscenteShellView extends ShellView {
     private final DiscenteShellController controller;
 
-    @FXML
-    private Button btnHome;
-    @FXML
-    private Button btnBoletim;
-    @FXML
-    private Button btnHorarios;
-    @FXML
-    private Button btnHistorico;
-    @FXML
-    private Button btnMatricula;
-    @FXML
-    private Button btnProtocolos;
-    @FXML 
-    private Button btnSair;
-    @FXML 
-    private Button btnPerfil;
-
-    @FXML
-    private BorderPane bpaneShellDiscente;
+    @FXML private Button btnHome, btnBoletim, btnHorarios, btnHistorico;
+    @FXML private Button btnMatricula, btnProtocolos, btnSair, btnPerfil;
+    @FXML private BorderPane bpaneShellDiscente;
 
     public DiscenteShellView(DiscenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
         super(registrador);
@@ -40,14 +24,14 @@ public class DiscenteShellView extends ShellView {
 
     @FXML
     public void OnSairButtonClick(ActionEvent event) {
-        if(selecionarBotaoMenu(btnSair)){ 
-        controller.voltar(); 
-    }
+        if (selecionarBotaoMenu(btnSair)){
+            controller.voltar();
+        }
     }
 
     @FXML 
     public void OnProtocolosButtonClick(ActionEvent event){
-        if(selecionarBotaoMenu(btnProtocolos)) {
+        if (selecionarBotaoMenu(btnProtocolos)) {
             controller.acessarProtocolos();
         }
     }
@@ -86,6 +70,7 @@ public class DiscenteShellView extends ShellView {
             controller.acessarMatricula();
         }
     }
+
     @FXML 
     public void OnPerfilButtonClick(ActionEvent event) {
         if (selecionarBotaoMenu(btnPerfil)){

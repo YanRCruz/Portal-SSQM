@@ -38,7 +38,7 @@ public class GerenciadorPalcos implements NavegadorJanelas {
     @Override
     public void fecharJanela(JanelaDestino janela) {
         Stage palco = palcosPorJanela.remove(janela);
-        if (palco != null) {
+        if (palco != null && palco.isShowing()) {
             palco.close();
         }
     }

@@ -1,13 +1,16 @@
 package com.ssqm.portal.view.views.discente;
 
 import com.ssqm.portal.controller.controllers.discente.BoletimController;
+import com.ssqm.portal.controller.navigation.navigators.ControllerParametrizado;
+import com.ssqm.portal.controller.navigation.parameters.BoletimPeriodoNav;
 import com.ssqm.portal.view.navigation.loaders.CarregadorImagens;
+import com.ssqm.portal.view.navigation.loaders.ViewControllerParametrizado;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
-public class BoletimView {
+public class BoletimView implements ViewControllerParametrizado<BoletimPeriodoNav> {
     private final BoletimController controller;
 
     @FXML private ImageView imgComico;
@@ -26,5 +29,15 @@ public class BoletimView {
         } catch (IllegalStateException e) {
             controller.alertarImpossibilidadeOperacao(e);
         }
+    }
+
+    @Override
+    public BoletimController controladorParametrizado() {
+        return controller;
+    }
+
+    @FXML
+    public void initialize() {
+        controller.redefinirEstado();
     }
 }

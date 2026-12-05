@@ -1,9 +1,8 @@
 package com.ssqm.portal.view.navigation.managers;
 
 import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
-import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.navigators.*;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
 import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
 import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.Scene;
@@ -14,16 +13,21 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 public class GerenciadorCenas implements NavegadorTelas {
-    private Deque<Cena> pilhaCenas = new ArrayDeque<>();
     private final InicializadorIo inicializador;
     private final ExibidorMensagem exibidor;
+    private final RegistradorBorderPaneSubTelas registrador;
+    private final NavegadorJanelas navegadorJanelas;
 
+    private Deque<Cena> pilhaCenas = new ArrayDeque<>();
     private Stage primaryStage;
     private int inicialWidth, inicialHeight;
 
-    public GerenciadorCenas(ExibidorMensagem exibidor, InicializadorIo inicializador, Stage primaryStage, int width, int height, int minWidth, int minHeight) {
+    public GerenciadorCenas(ExibidorMensagem exibidor, InicializadorIo inicializador, RegistradorBorderPaneSubTelas registrador,
+                            NavegadorJanelas navegadorJanelas, Stage primaryStage, int width, int height, int minWidth, int minHeight) {
         this.inicializador = inicializador;
         this.exibidor = exibidor;
+        this.registrador = registrador;
+        this.navegadorJanelas = navegadorJanelas;
         configurarPrimaryStage(primaryStage, width, height, minWidth, minHeight);
     }
 
@@ -84,9 +88,17 @@ public class GerenciadorCenas implements NavegadorTelas {
 
     @Override
     public void reiniciarHistoricoTelas(TelaDestino destino) {
+        reiniciarHistoricoTelas(destino, null);
+    }
+
+    @Override
+    public void reiniciarHistoricoTelas(TelaDestino destino, ParametroNavegacao parametro) {
+        navegadorJanelas.reiniciarHistoricoJanelas();
+        registrador.limparBorderPane();
+
         Deque<Cena> pilhaReserva = new ArrayDeque<>(pilhaCenas);
         pilhaCenas.clear();
-        if (irParaTela(destino)) {
+        if (irParaTela(destino, parametro)) {
             pilhaReserva.clear();
         } else {
             pilhaCenas = new ArrayDeque<>(pilhaReserva);

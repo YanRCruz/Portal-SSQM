@@ -1249,7 +1249,6 @@ package com.ssqm.portal.view.navigation.loaders;
 
 import com.ssqm.portal.controller.navigation.iointerfaces.IoInterface;
 import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
-import com.ssqm.portal.controller.navigation.navigators.ReceptorParametro;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.util.Callback;

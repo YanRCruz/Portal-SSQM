@@ -8,5 +8,7 @@ public interface NavegadorTelas {
 
     boolean voltarTelaAnterior();
     boolean temTelaAnterior();
+
     void reiniciarHistoricoTelas(TelaDestino destino);
+    void reiniciarHistoricoTelas(TelaDestino destino, ParametroNavegacao parametro);
 }

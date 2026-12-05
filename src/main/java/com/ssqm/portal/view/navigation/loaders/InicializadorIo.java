@@ -2,7 +2,6 @@ package com.ssqm.portal.view.navigation.loaders;
 
 import com.ssqm.portal.controller.navigation.iointerfaces.IoInterface;
 import com.ssqm.portal.controller.navigation.navigators.ParametroNavegacao;
-import com.ssqm.portal.controller.navigation.navigators.ReceptorParametro;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.util.Callback;
@@ -46,10 +45,10 @@ public class InicializadorIo {
         }
 
         if (parametro != null) {
-            if (fxmlLoader.getController() instanceof ReceptorParametro receptor) {
-                receptor.receberParametro(parametro);
+            if (fxmlLoader.getController() instanceof ViewControllerParametrizado<?> view) {
+                view.controladorParametrizado().receberParametro(parametro);
             } else {
-                throw new IllegalArgumentException("A tela " + destino.name() + " não aceita parametros (não implementa ReceptorParametro).");
+                throw new IllegalArgumentException("A tela " + destino.name() + " não aceita parâmetros (não implementa ViewControllerParametrizado).");
             }
         }
 

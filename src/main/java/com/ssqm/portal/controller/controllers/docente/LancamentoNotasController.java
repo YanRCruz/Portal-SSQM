@@ -1,15 +1,19 @@
 package com.ssqm.portal.controller.controllers.docente;
 
 import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ControllerParametrizado;
 import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
 import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.parameters.LancamentoNotasNav;
 
 import java.util.Arrays;
 import java.util.List;
 
-public class LancamentoNotasController {
+public class LancamentoNotasController implements ControllerParametrizado<LancamentoNotasNav> {
     private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
+
+    private String turmaId, codigoTurma;
 
     public LancamentoNotasController(NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegadorJanelas = navegadorJanelas;
@@ -42,5 +46,16 @@ public class LancamentoNotasController {
 
     private void encerrar() {
         navegadorJanelas.fecharJanela(JanelaDestino.LANCAMENTO_NOTAS);
+    }
+
+    @Override
+    public Class<LancamentoNotasNav> tipoParametro() {
+        return LancamentoNotasNav.class;
+    }
+
+    @Override
+    public void aoReceberParametro(LancamentoNotasNav parametro) {
+        turmaId = parametro.turmaId();
+        codigoTurma = parametro.codigoTurma();
     }
 }

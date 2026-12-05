@@ -55,17 +55,16 @@ public class Main extends Application {
         Roteador roteador = new Roteador();
         InicializadorIo inicializador = new InicializadorIo(roteador);
         NavegadorTelas navegador;
+        NavegadorJanelas navegadorJanelas = new GerenciadorPalcos(inicializador, mensageiroCentral, stage);
+        GerenciadorSubBorderPane subNavegador = new GerenciadorSubBorderPane(inicializador, mensageiroCentral);
 
         try {
-            navegador = new GerenciadorCenas(mensageiroCentral, inicializador, stage, 1024, 680, 850, 600);
+            navegador = new GerenciadorCenas(mensageiroCentral, inicializador, subNavegador, navegadorJanelas, stage, 1024, 680, 850, 600);
         } catch (IllegalArgumentException e) {
             mensageiroCentral.exibirErro("\nNao foi possivel criar a tela: ", "Contate o suporte.", e);
             Platform.exit();
             return;
         }
-
-        NavegadorJanelas navegadorJanelas = new GerenciadorPalcos(inicializador, mensageiroCentral, stage);
-        GerenciadorSubBorderPane subNavegador = new GerenciadorSubBorderPane(inicializador, mensageiroCentral);
 
         inicializarViewsControllers(navegador, subNavegador, navegadorJanelas, mensageiroCentral, subNavegador, factory);
         inicializador.setControllerInicializador(factory);
@@ -181,6 +180,7 @@ public class Main extends Application {
         CadastroDocenteController cadastroDocenteController = new CadastroDocenteController(navegadorJanelas, exibidor);
         CadastroTAEController cadastroTAEController = new CadastroTAEController(navegadorJanelas, exibidor);
         CadastroDisciplinaController cadastroDisciplinaController = new CadastroDisciplinaController(navegadorJanelas, exibidor);
+        MatrizCurricularController matrizCurricularController = new MatrizCurricularController(navegadorJanelas, exibidor);
         CriarTurmaController criarTurmaController = new CriarTurmaController(navegadorJanelas, exibidor);
 
         ProtocoloController protocoloController = new ProtocoloController(subNavegador, exibidor);
@@ -203,6 +203,7 @@ public class Main extends Application {
         factory.registrar(CadastroDocenteView.class, () -> new CadastroDocenteView(cadastroDocenteController));
         factory.registrar(CadastroTAEView.class, () -> new CadastroTAEView(cadastroTAEController));
         factory.registrar(CadastroDisciplinaView.class, () -> new CadastroDisciplinaView(cadastroDisciplinaController));
+        factory.registrar(MatrizCurricularView.class, () -> new MatrizCurricularView(matrizCurricularController));
         factory.registrar(CriarTurmaView.class, () -> new CriarTurmaView(criarTurmaController));
 
         factory.registrar(ProtocoloView.class, () -> new ProtocoloView(protocoloController));
