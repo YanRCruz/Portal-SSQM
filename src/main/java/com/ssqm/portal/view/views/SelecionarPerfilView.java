@@ -35,30 +35,34 @@ public class SelecionarPerfilView {
     public void initialize() {
     }
 
+    private Button botaoSelecionado = null;
+
     @FXML
     private void onPerfilButtonClick(ActionEvent event) {
         Button botaoClicado = (Button) event.getSource();
 
-        if (botoesSelecionados.contains(botaoClicado)) {
+        if (botaoSelecionado == botaoClicado) {
             aplicarEstilo(botaoClicado, false);
-            botoesSelecionados.remove(botaoClicado);
-        } else {
-            aplicarEstilo(botaoClicado, true);
-            botoesSelecionados.add(botaoClicado);
+            botaoSelecionado = null;
+            return;
         }
+
+        if (botaoSelecionado != null) {
+            aplicarEstilo(botaoSelecionado, false);
+        }
+
+        aplicarEstilo(botaoClicado, true);
+        botaoSelecionado = botaoClicado;
     }
 
     private void aplicarEstilo(Button botao, boolean selecionado) {
         String corFundo = selecionado ? "#555555" : "#f0f0eb";
         String corTextoEIcone = selecionado ? "dodgerblue" : "#000000";
 
-        // 1. Pinta apenas o fundo e a letra do botão clicado
         botao.setStyle(String.format(
-            "-fx-background-color: %s; -fx-text-fill: %s; -fx-background-radius: 8;",
-            corFundo, corTextoEIcone
-        ));
+                "-fx-background-color: %s; -fx-text-fill: %s; -fx-background-radius: 8;",
+                corFundo, corTextoEIcone));
 
-        // 2. Se o FontIcon estiver dentro da propriedade graphic do Button
         if (botao.getGraphic() instanceof FontIcon iconeGraphic) {
             iconeGraphic.setIconColor(Color.web(corTextoEIcone));
         }
