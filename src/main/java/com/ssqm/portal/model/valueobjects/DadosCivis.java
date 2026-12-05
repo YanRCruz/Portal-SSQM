@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.ssqm.portal.model.enums.EstadoCivil;
 import com.ssqm.portal.model.enums.Sexo;
+import com.ssqm.portal.util.TimeUtils;
 
 public record DadosCivis(
         Identidade identidade,
@@ -38,7 +39,7 @@ public record DadosCivis(
             return false;
         }
 
-        LocalDate hoje = LocalDate.now();
+        LocalDate hoje = TimeUtils.hoje();
         int idade = hoje.getYear() - dataNascimento.getYear();
         if (hoje.isBefore(dataNascimento.plusYears(idade))) {
             idade--;

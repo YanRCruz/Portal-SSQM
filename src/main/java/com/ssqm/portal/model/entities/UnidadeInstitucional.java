@@ -38,14 +38,17 @@ public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implement
         this.nome = validarNome(novoNome);
     }
 
+    @Override
     public boolean isAtivo() {
         return ativo;
     }
 
+    @Override
     public void ativar() {
         ativo = true;
     }
 
+    @Override
     public void inativar() {
         ativo = false;
     }

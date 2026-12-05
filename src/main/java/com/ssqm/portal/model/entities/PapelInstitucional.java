@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.interfaces.StatusAtividade;
+import com.ssqm.portal.util.TimeUtils;
 
 public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade {
 
@@ -37,7 +38,7 @@ public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade 
 
     @Override
     public boolean isAtivo() {
-        return !dataInicioVinculo.isAfter(LocalDateTime.now());
+        return !dataInicioVinculo.isAfter(TimeUtils.agora());
     }
 
     private static String validarTexto(String valor, String nome) {

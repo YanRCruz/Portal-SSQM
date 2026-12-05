@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import com.ssqm.portal.model.interfaces.Inativavel;
 import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.util.TimeUtils;
 
 public abstract class HabilitacaoDocente extends Entidade implements Inativavel {
 
@@ -49,6 +50,7 @@ public abstract class HabilitacaoDocente extends Entidade implements Inativavel 
         return nivelPreferencia;
     }
 
+    @Override
     public boolean isAtivo() {
         return ativo;
     }
@@ -68,14 +70,16 @@ public abstract class HabilitacaoDocente extends Entidade implements Inativavel 
         nivelPreferencia = preferencia;
     }
 
+    @Override
     public void ativar() {
         ativo = true;
-        dataAtivacao = LocalDate.now();
+        dataAtivacao = TimeUtils.hoje();
         dataInativacao = null;
     }
 
+    @Override
     public void inativar() {
         ativo = false;
-        dataInativacao = LocalDate.now();
+        dataInativacao = TimeUtils.hoje();
     }
 }

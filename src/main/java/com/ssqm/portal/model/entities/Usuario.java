@@ -162,14 +162,17 @@ public class Usuario implements SenhaAlteravel, Inativavel {
         nomeSocial = novoNome.trim();
     }
 
+    @Override
     public void ativar() {
         ativo = true;
     }
 
+    @Override
     public void inativar() {
         ativo = false;
     }
 
+    @Override
     public void alterarSenha(String novaSenhaHash) {
         if (novaSenhaHash == null) {
             throw new IllegalArgumentException("A nova senha não pode ser nula.");
@@ -177,6 +180,7 @@ public class Usuario implements SenhaAlteravel, Inativavel {
         senhaHash = novaSenhaHash;
     }
 
+    @Override
     public boolean isAtivo() {
         return ativo;
     }

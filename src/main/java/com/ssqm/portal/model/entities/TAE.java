@@ -107,6 +107,7 @@ public class TAE extends Servidor {
         return Optional.ofNullable(cursoVinculadoId);
     }
 
+    @Override
     public UnidadeReferencia getUnidadeRef() {
         return new UnidadeReferencia(EscopoGestao.SETOR, setorId);
     }

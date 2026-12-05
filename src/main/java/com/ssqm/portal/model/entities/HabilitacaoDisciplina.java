@@ -3,6 +3,7 @@ package com.ssqm.portal.model.entities;
 import java.time.LocalDate;
 
 import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.util.TimeUtils;
 
 public final class HabilitacaoDisciplina extends HabilitacaoDocente {
 
@@ -20,7 +21,7 @@ public final class HabilitacaoDisciplina extends HabilitacaoDocente {
                 numeroPortaria,
                 nivelPreferencia,
                 true,
-                LocalDate.now(),
+                TimeUtils.hoje(),
                 null);
         if (disciplinaId == null || disciplinaId.trim().isEmpty()) {
             throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
@@ -60,6 +61,7 @@ public final class HabilitacaoDisciplina extends HabilitacaoDocente {
         return disciplinaId;
     }
 
+    @Override
     public boolean aptoALecionar(Lecionavel alvo) {
         return isAtivo() && alvo != null && disciplinaId.equals(alvo.identificador());
     }

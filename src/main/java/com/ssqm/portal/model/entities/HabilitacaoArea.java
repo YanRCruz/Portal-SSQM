@@ -5,6 +5,7 @@ import java.util.Objects;
 
 import com.ssqm.portal.model.interfaces.Lecionavel;
 import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.util.TimeUtils;
 
 public final class HabilitacaoArea extends HabilitacaoDocente {
 
@@ -22,7 +23,7 @@ public final class HabilitacaoArea extends HabilitacaoDocente {
                 numeroPortaria,
                 nivelPreferencia,
                 true,
-                LocalDate.now(),
+                TimeUtils.hoje(),
                 null);
         this.area = Objects.requireNonNull(area, "A área não pode ser nula.");
     }
@@ -59,6 +60,7 @@ public final class HabilitacaoArea extends HabilitacaoDocente {
         return area;
     }
 
+    @Override
     public boolean aptoALecionar(Lecionavel alvo) {
         return isAtivo() && alvo != null && area.equals(alvo.areaConhecimento());
     }
