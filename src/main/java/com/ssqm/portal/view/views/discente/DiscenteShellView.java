@@ -81,7 +81,7 @@ public class DiscenteShellView extends ShellView {
 
     @FXML
     private void initialize() {
-        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula,btnSair,btnPerfil));
+        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula,btnSair,btnProtocolos,btnPerfil));
         selecionarBotaoMenu(btnHome);
         controller.telaInicial();
     }
