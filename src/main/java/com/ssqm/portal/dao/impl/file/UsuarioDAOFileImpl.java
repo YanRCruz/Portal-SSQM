@@ -65,6 +65,7 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
 
         Usuario usuario = resultado.get();
         usuario.setTrocaSenhaPendente(pendente);
+        atualizar(usuario);
     }
 
     private String normalizarCpf(String cpf) {

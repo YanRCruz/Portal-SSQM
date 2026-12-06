@@ -36,6 +36,15 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
     }
 
     @Override
+    public void alterarTrocaSenhaPendente(String cpf, boolean pendente) {
+        Optional<Usuario> resultado = buscarPorCpf(cpf);
+        if (!resultado.isPresent()) {
+            throw new IllegalArgumentException("Usuario nao encontrado para o CPF informado.");
+        }
+        resultado.get().setTrocaSenhaPendente(pendente);
+    }
+
+    @Override
     public List<Usuario> listarAtivos() {
         List<Usuario> ativos = new ArrayList<>();
         for (Usuario usuario : cacheEmMemoria.values()) {
@@ -44,18 +53,6 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
             }
         }
         return ativos;
-    }
-
-    @Override
-    public void alterarTrocaSenhaPendente(String cpf,boolean pendente) {
-        Optional<Usuario> resultado = buscarPorCpf(cpf);
-
-        if (!resultado.isPresent()) {
-            throw new IllegalArgumentException("Usuário não encontrado: " + cpf);
-        }
-
-        Usuario usuario = resultado.get();
-        usuario.setTrocaSenhaPendente(pendente);
     }
 
     private String normalizarCpf(String cpf) {
