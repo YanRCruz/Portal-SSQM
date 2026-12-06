@@ -48,4 +48,7 @@ public class DocenteShellController extends ShellController {
     public void irParaAvisos(){
         subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.AVISOS);
     }
+    public void irParaPerfilDocente(){
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.PERFIL_DOCENTE);
+    }
 }
