@@ -1,7 +1,6 @@
 package com.ssqm.portal.dao.impl;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -10,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.ssqm.portal.util.CsvUtils;
+import com.ssqm.portal.util.PathUtils;
 
 public class ArquivoCsv {
 
@@ -40,13 +40,9 @@ public class ArquivoCsv {
             }
 
             if (registro.length() > 0) {
-                throw new IOException(
-                    "O CSV terminou com um campo entre aspas não finalizado: "
-                        + arquivo.getFileName()
-                );
+                throw new IOException("O CSV terminou com um campo entre aspas não finalizado: " + arquivo.getFileName());
             }
         }
-
         return registros;
     }
 
@@ -63,20 +59,17 @@ public class ArquivoCsv {
         return dentroDeAspas;
     }
 
-    public static void gravar(Path arquivo, String[] cabecalho, List<String[]> registros)
-        throws IOException {
-        Path pasta = arquivo.getParent();
-        if (pasta != null) {
-            Files.createDirectories(pasta);
+    public static void gravar(Path arquivo, String[] cabecalho, List<String[]> registros) throws IOException {
+        if (arquivo == null || cabecalho == null || registros == null) {
+            throw new IllegalArgumentException("Arquivo, cabeçalho e registros são obrigatórios.");
         }
 
-        try (BufferedWriter escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
-            escritor.write(CsvUtils.montarLinha(cabecalho));
-            escritor.newLine();
-            for (String[] registro : registros) {
-                escritor.write(CsvUtils.montarLinha(registro));
-                escritor.newLine();
-            }
+        List<String> linhasFormatadas = new ArrayList<>();
+        linhasFormatadas.add(CsvUtils.montarLinha(cabecalho));
+        for (String[] registro : registros) {
+            linhasFormatadas.add(CsvUtils.montarLinha(registro));
         }
+
+        PathUtils.escreverLinhasAtomicamente(arquivo, linhasFormatadas);
     }
 }

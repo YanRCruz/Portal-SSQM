@@ -23,6 +23,7 @@ public class Usuario extends EntidadeRaiz implements SenhaAlteravel, Inativavel 
     private final Telefone telefone;
     private final Endereco endereco;
     private boolean ativo;
+    private boolean trocaSenhaPendente;
 
     public Usuario(
             String nomeCompleto,
@@ -55,6 +56,7 @@ public class Usuario extends EntidadeRaiz implements SenhaAlteravel, Inativavel 
         this.endereco = endereco;
         this.dadosCivis = dadosCivis;
         this.ativo = true;
+        this.trocaSenhaPendente = false;
     }
 
     private Usuario(
@@ -79,6 +81,7 @@ public class Usuario extends EntidadeRaiz implements SenhaAlteravel, Inativavel 
             throw new IllegalArgumentException("Os dados não podem ser nulos.");
         }
         this.ativo = ativo;
+        this.trocaSenhaPendente = false;
         this.nomeCompleto = nomeCompleto;
         this.nomeSocial = nomeSocial;
         this.dataNascimento = dataNascimento;
@@ -132,6 +135,14 @@ public class Usuario extends EntidadeRaiz implements SenhaAlteravel, Inativavel 
 
     public String getSenhaHash() {
         return senhaHash;
+    }
+
+    public boolean isTrocaSenhaPendente() {
+        return trocaSenhaPendente;
+    }
+
+    public void setTrocaSenhaPendente(boolean trocaSenhaPendente) {
+        this.trocaSenhaPendente = trocaSenhaPendente;
     }
 
     public DadosCivis getDadosCivis() {

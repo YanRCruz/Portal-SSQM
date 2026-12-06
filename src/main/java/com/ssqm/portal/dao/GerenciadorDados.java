@@ -15,6 +15,7 @@ public final class GerenciadorDados {
 
         if (modo == ModoPersistencia.ARQUIVO_CSV) {
             return new DAOs(
+                new RegrasInstitucionaisDAOFileImpl(),
                 new CampusDAOFileImpl(),
                 new DepartamentoDAOFileImpl(),
                 new CursoDAOFileImpl(),
@@ -34,6 +35,7 @@ public final class GerenciadorDados {
         }
 
         return new DAOs(
+            new RegrasInstitucionaisDAOMemoryImpl(),
             new CampusDAOMemoryImpl(),
             new DepartamentoDAOMemoryImpl(),
             new CursoDAOMemoryImpl(),

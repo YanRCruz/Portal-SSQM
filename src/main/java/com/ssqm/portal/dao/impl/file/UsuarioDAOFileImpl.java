@@ -1,3 +1,4 @@
+
 package com.ssqm.portal.dao.impl.file;
 
 import java.util.ArrayList;
@@ -12,7 +13,7 @@ import com.ssqm.portal.model.valueobjects.CPF;
 public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements UsuarioDAO {
 
     public UsuarioDAOFileImpl() {
-        super("usuarios.csv", UsuarioMapper.CABECALHO, new UsuarioMapper());
+        super("usuarios.csv",UsuarioMapper.CABECALHO,new UsuarioMapper());
         carregarDoArquivo();
     }
 
@@ -28,7 +29,7 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
 
     @Override
     public Optional<Usuario> buscarPorEmail(String email) {
-        if (email == null) {
+        if (email == null || email.trim().isEmpty()) {
             return Optional.empty();
         }
 
@@ -44,16 +45,33 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
     @Override
     public List<Usuario> listarAtivos() {
         List<Usuario> ativos = new ArrayList<>();
+
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.isAtivo()) {
                 ativos.add(usuario);
             }
         }
+
         return ativos;
     }
 
+    @Override
+    public void alterarTrocaSenhaPendente(String cpf,boolean pendente) {
+        Optional<Usuario> resultado = buscarPorCpf(cpf);
+
+        if (!resultado.isPresent()) {
+            throw new IllegalArgumentException("Usuário não encontrado: " + cpf);
+        }
+
+        Usuario usuario = resultado.get();
+        usuario.setTrocaSenhaPendente(pendente);
+    }
+
     private String normalizarCpf(String cpf) {
-        if (cpf == null || cpf.isBlank()) return "";
+        if (cpf == null || cpf.trim().isEmpty()) {
+            return "";
+        }
+
         return new CPF(cpf).numero();
     }
 }

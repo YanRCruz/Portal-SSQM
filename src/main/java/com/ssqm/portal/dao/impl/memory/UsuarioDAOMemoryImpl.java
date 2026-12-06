@@ -46,6 +46,18 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
         return ativos;
     }
 
+    @Override
+    public void alterarTrocaSenhaPendente(String cpf,boolean pendente) {
+        Optional<Usuario> resultado = buscarPorCpf(cpf);
+
+        if (!resultado.isPresent()) {
+            throw new IllegalArgumentException("Usuário não encontrado: " + cpf);
+        }
+
+        Usuario usuario = resultado.get();
+        usuario.setTrocaSenhaPendente(pendente);
+    }
+
     private String normalizarCpf(String cpf) {
         if (cpf == null || cpf.isBlank()) return "";
         return new CPF(cpf).numero();

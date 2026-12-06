@@ -1,23 +1,45 @@
 package com.ssqm.portal;
 
-import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
 import com.ssqm.portal.controller.controllers.LoginController;
+import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
 import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
 import com.ssqm.portal.controller.controllers.VisualizadorDocController;
-import com.ssqm.portal.controller.controllers.discente.*;
-import com.ssqm.portal.controller.controllers.docente.*;
-import com.ssqm.portal.controller.controllers.tae.*;
+import com.ssqm.portal.controller.controllers.discente.BoletimController;
+import com.ssqm.portal.controller.controllers.discente.DiscenteHomeController;
+import com.ssqm.portal.controller.controllers.discente.DiscenteShellController;
+import com.ssqm.portal.controller.controllers.discente.HistoricoController;
+import com.ssqm.portal.controller.controllers.discente.HorariosController;
+import com.ssqm.portal.controller.controllers.discente.MatriculaController;
+import com.ssqm.portal.controller.controllers.discente.PerfilDiscenteController;
+import com.ssqm.portal.controller.controllers.docente.AvisoController;
+import com.ssqm.portal.controller.controllers.docente.ConteudoController;
+import com.ssqm.portal.controller.controllers.docente.DocenteHomeController;
+import com.ssqm.portal.controller.controllers.docente.DocenteShellController;
+import com.ssqm.portal.controller.controllers.docente.LancamentoFrequenciaController;
+import com.ssqm.portal.controller.controllers.docente.LancamentoNotasController;
+import com.ssqm.portal.controller.controllers.docente.TurmasController;
+import com.ssqm.portal.controller.controllers.tae.CadastroDiscenteController;
+import com.ssqm.portal.controller.controllers.tae.CalendarioAcademicoController;
+import com.ssqm.portal.controller.controllers.tae.CriarTurmaController;
+import com.ssqm.portal.controller.controllers.tae.GestaoCursosController;
+import com.ssqm.portal.controller.controllers.tae.GestaoDiscentesController;
+import com.ssqm.portal.controller.controllers.tae.GestaoDocentesController;
+import com.ssqm.portal.controller.controllers.tae.OfertaTurmasController;
+import com.ssqm.portal.controller.controllers.tae.ProtocoloController;
+import com.ssqm.portal.controller.controllers.tae.RelatoriosController;
+import com.ssqm.portal.controller.controllers.tae.TAEHomeController;
+import com.ssqm.portal.controller.controllers.tae.TAEShellController;
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
 import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
 import com.ssqm.portal.controller.session.SessaoUsuario;
 import com.ssqm.portal.dao.DAOs;
-import com.ssqm.portal.dao.impl.file.*;
-import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
+import com.ssqm.portal.dao.GerenciadorDados;
+import com.ssqm.portal.dao.ModoPersistencia;
 import com.ssqm.portal.view.factory.ViewFactory;
-import com.ssqm.portal.view.navigation.*;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
 import com.ssqm.portal.view.navigation.loader.InicializadorIo;
 import com.ssqm.portal.view.navigation.loader.Roteador;
 import com.ssqm.portal.view.navigation.managers.GerenciadorAlerts;
@@ -28,9 +50,32 @@ import com.ssqm.portal.view.views.LoginView;
 import com.ssqm.portal.view.views.RecuperarSenhaView;
 import com.ssqm.portal.view.views.SelecionarPerfilView;
 import com.ssqm.portal.view.views.VisualizadorDocView;
-import com.ssqm.portal.view.views.discente.*;
-import com.ssqm.portal.view.views.docente.*;
-import com.ssqm.portal.view.views.tae.*;
+import com.ssqm.portal.view.views.discente.BoletimView;
+import com.ssqm.portal.view.views.discente.DiscenteHomeView;
+import com.ssqm.portal.view.views.discente.DiscenteShellView;
+import com.ssqm.portal.view.views.discente.HistoricoView;
+import com.ssqm.portal.view.views.discente.HorariosView;
+import com.ssqm.portal.view.views.discente.MatriculaView;
+import com.ssqm.portal.view.views.discente.PerfilDiscenteView;
+import com.ssqm.portal.view.views.docente.AvisoView;
+import com.ssqm.portal.view.views.docente.ConteudoView;
+import com.ssqm.portal.view.views.docente.DocenteHomeView;
+import com.ssqm.portal.view.views.docente.DocenteShellView;
+import com.ssqm.portal.view.views.docente.LancamentoFrequenciaView;
+import com.ssqm.portal.view.views.docente.LancamentoNotasView;
+import com.ssqm.portal.view.views.docente.TurmasView;
+import com.ssqm.portal.view.views.tae.CadastroDiscenteView;
+import com.ssqm.portal.view.views.tae.CalendarioAcademicoView;
+import com.ssqm.portal.view.views.tae.CriarTurmaView;
+import com.ssqm.portal.view.views.tae.GestaoCursosView;
+import com.ssqm.portal.view.views.tae.GestaoDiscentesView;
+import com.ssqm.portal.view.views.tae.GestaoDocentesView;
+import com.ssqm.portal.view.views.tae.OfertaTurmasView;
+import com.ssqm.portal.view.views.tae.ProtocoloView;
+import com.ssqm.portal.view.views.tae.RelatoriosView;
+import com.ssqm.portal.view.views.tae.TAEHomeView;
+import com.ssqm.portal.view.views.tae.TAEShellView;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -41,29 +86,12 @@ public class Main extends Application {
     private DAOs daos;
     private SessaoUsuario sessaoUsuario;
 
+    
     @Override
-    public void init(){
-        try {
-            this.daos = new DAOs(new CampusDAOFileImpl(),
-                    new DepartamentoDAOFileImpl(),
-                    new CursoDAOFileImpl(),
-                    new DisciplinaDAOFileImpl(),
-                    new MatrizCurricularDAOFileImpl(),
-                    new DiarioAvaliacoesDAOFileImpl(),
-                    new TurmaDAOFileImpl(),
-                    new MatriculaDAOFileImpl(),
-                    new UsuarioDAOFileImpl(),
-                    new PapelInstitucionalDAOFileImpl(),
-                    new PresencaDAOFileImpl(),
-                    new SetorDAOFileImpl(),
-                    new MandatoGestaoDAOFileImpl(),
-                    new RegraEquivalenciaDAOFileImpl(),
-                    new AproveitamentoEstudosDAOFileImpl());
-        } catch (Exception e) {
-            erroInicio = true;
-            mensagemErroInicio = e;
-        }
+    public void init() {
+        this.daos = GerenciadorDados.criar(ModoPersistencia.ARQUIVO_CSV);
     }
+
 
     @Override
     public void start(Stage stage){

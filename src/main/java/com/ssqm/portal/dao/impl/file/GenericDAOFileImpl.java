@@ -1,3 +1,4 @@
+
 package com.ssqm.portal.dao.impl.file;
 
 import java.io.IOException;
@@ -22,7 +23,8 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
 
     protected final Map<String, T> cacheEmMemoria = new LinkedHashMap<>();
 
-    protected GenericDAOFileImpl(String nomeArquivo, String[] cabecalho, CsvMapper<T> mapper) {
+    protected GenericDAOFileImpl(String nomeArquivo,String[] cabecalho,CsvMapper<T> mapper) {
+
         this.arquivo = PathUtils.getCaminhoArquivo(nomeArquivo);
         this.cabecalho = cabecalho;
         this.mapper = mapper;
@@ -43,14 +45,14 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
             }
 
             if (!mapper.aceitaCabecalho(registros.get(0), cabecalho)) {
-                throw new IllegalArgumentException("Cabeçalho inválido no arquivo " + arquivo.getFileName());
+                throw new IllegalArgumentException("Cabeçalho inválido no arquivo "+ arquivo.getFileName());
             }
 
             for (int i = 1; i < registros.size(); i++) {
                 String[] colunas = registros.get(i);
 
                 if (colunas.length != cabecalho.length) {
-                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha " + (i + 1));
+                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha "+ (i + 1));
                 }
 
                 T entidade = mapper.deColunas(colunas);
@@ -66,6 +68,7 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
 
                 cacheEmMemoria.put(id, entidade);
             }
+
         } catch (IOException e) {
             throw new IllegalStateException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
         }
