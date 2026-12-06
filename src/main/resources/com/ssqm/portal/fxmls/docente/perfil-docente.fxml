@@ -1,14 +1,295 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="CONTROLLER_NAME"
-            prefHeight="400.0" prefWidth="600.0">
-
-</AnchorPane>
+<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="735.0" spacing="20.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <HBox alignment="CENTER" fillHeight="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" style="-fx-background-color: #c0c0c0;" VBox.vgrow="NEVER">
+         <children>
+            <Label alignment="CENTER" contentDisplay="CENTER" text="Perfil Acadêmico" textFill="#1c1c1c">
+               <font>
+                  <Font name="Tahoma Bold" size="21.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      <TabPane fx:id="tabPanePessoais" prefHeight="352.0" prefWidth="705.0" style="-fx-background-color: transparent;" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="NEVER">
+        <tabs>
+          <Tab text="Dados Pessoais">
+            <content>
+                  <VBox maxHeight="1.7976931348623157E308" prefHeight="600.0" style="-fx-border-color: #c2c0c0;">
+                     <children>
+                        <HBox>
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Nome: [Nome do Aluno]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Pai: [Nome do Pai]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Mãe: [Nome da mãe]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                        <HBox layoutX="10.0" layoutY="10.0">
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="CPF: [000.000.000-00]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Orgão emissor: [XXX]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="UF de emissão: [XX]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                        <HBox layoutX="25.0" layoutY="64.0">
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Título de eleitor: [000000000000]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Data da Expedição do Título: 00/00/0000">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Documento Militar: [XXXXXX]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                        <HBox layoutX="25.0" layoutY="118.0">
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Tipo Documento: [XXXX]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Órgão Expedidor: [XXX]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Data da Expedição: 00/00/0000">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                        <HBox layoutX="25.0" layoutY="172.0">
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Sexo: [X]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Nascimento: 00/00/0000">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Nacionalidade: [nome país]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                        <HBox layoutX="25.0" layoutY="226.0">
+                           <children>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Estado civil: [estado]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Naturalidade: [naturalidade]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                              <Label layoutX="10.0" layoutY="10.0" prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Nº Telefone: [00 0000]">
+                                 <font>
+                                    <Font name="SansSerif Regular" size="17.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                           <VBox.margin>
+                              <Insets left="15.0" />
+                           </VBox.margin>
+                        </HBox>
+                     </children>
+                  </VBox>
+            </content>
+          </Tab>
+            <Tab text="Dados Acadêmicos">
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="151.0" prefWidth="682.0" style="-fx-background-color: transparent; -fx-border-color: #c2c0c0;" vbarPolicy="ALWAYS">
+                     <content>
+                        <VBox maxHeight="1.7976931348623157E308" prefHeight="170.0">
+                           <children>
+                              <HBox>
+                                 <children>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Situação: [situação]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Ttulação: [titulação]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Vínculo: [vinculo]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets left="15.0" />
+                                 </VBox.margin>
+                              </HBox>
+                              <HBox layoutX="10.0" layoutY="10.0">
+                                 <children>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Departamento id: [id]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Habilitações: [habilitações]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Data de Início de Vínculo:[00/00/00]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets left="15.0" />
+                                 </VBox.margin>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </content>
+                  </ScrollPane>
+               </content>
+            </Tab>
+            <Tab text="Endereço">
+               <content>
+                  <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefHeight="151.0" prefWidth="682.0" style="-fx-background-color: transparent; -fx-border-color: #c2c0c0;" vbarPolicy="ALWAYS">
+                     <content>
+                        <VBox maxHeight="1.7976931348623157E308" prefHeight="170.0">
+                           <children>
+                              <HBox>
+                                 <children>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Logradouro: [endereço]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="CEP: [00000-000]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Nº Imóvel: [000]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets left="15.0" />
+                                 </VBox.margin>
+                              </HBox>
+                              <HBox layoutX="25.0" layoutY="10.0">
+                                 <children>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Complemento: [complemento]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Bairro: [bairro]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="UF: [XX]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets left="15.0" />
+                                 </VBox.margin>
+                              </HBox>
+                              <HBox layoutX="25.0" layoutY="64.0">
+                                 <children>
+                                    <Label prefHeight="54.0" prefWidth="684.0" style="-fx-font-size: 12; -fx-font-family: SansSerif;" text="Cidade: [cidade]">
+                                       <font>
+                                          <Font name="SansSerif Regular" size="17.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                                 <VBox.margin>
+                                    <Insets left="15.0" />
+                                 </VBox.margin>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </content>
+                  </ScrollPane>
+               </content>
+            </Tab>
+        </tabs>
+      </TabPane>
+   </children>
+   <padding>
+      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+   </padding>
+</VBox>

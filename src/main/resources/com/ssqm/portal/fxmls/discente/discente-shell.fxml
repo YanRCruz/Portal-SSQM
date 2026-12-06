@@ -12,19 +12,13 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<BorderPane fx:id="bpaneShellDiscente" maxHeight="1.7976931348623157E308"
-   maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0"
-   prefWidth="1024.0" style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/21"
-   xmlns:fx="http://javafx.com/fxml/1"
-   fx:controller="com.ssqm.portal.view.views.discente.DiscenteShellView">
+<BorderPane fx:id="bpaneShellDiscente" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.discente.DiscenteShellView">
    <left>
-      <VBox prefWidth="289.0" spacing="40.0" style="-fx-background-color: #1C1C1C;"
-         BorderPane.alignment="CENTER">
+      <VBox prefWidth="289.0" spacing="40.0" style="-fx-background-color: #1C1C1C;" BorderPane.alignment="CENTER">
          <children>
             <HBox alignment="CENTER" prefHeight="41.0" prefWidth="269.0" spacing="10.0">
                <children>
-                  <Arc fill="#1e90ff" length="270.0" radiusX="20.0" radiusY="18.0" startAngle="45.0"
-                     stroke="BLACK" strokeType="INSIDE" type="ROUND" />
+                  <Arc fill="#1e90ff" length="270.0" radiusX="20.0" radiusY="18.0" startAngle="45.0" stroke="BLACK" strokeType="INSIDE" type="ROUND" />
                   <Label style="-fx-text-fill: #f0f0eb;" text="Portal Alunos" textFill="RED">
                      <font>
                         <Font name="Tahoma Bold" size="27.0" />
@@ -43,14 +37,10 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
-                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnPerfilButtonClick" prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;"
-                           text="Usuário" textFill="#f0f0eb">
+                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="46.0" prefWidth="269.0" spacing="10.0">
@@ -59,8 +49,7 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-search" iconSize="15" />
-                        <TextField prefHeight="28.0" promptText="Buscar Item de Menu"
-                           style="-fx-border-color: #f0f0eb;" HBox.hgrow="ALWAYS" />
+                        <TextField prefHeight="28.0" promptText="Buscar Item de Menu" style="-fx-border-color: #f0f0eb;" HBox.hgrow="ALWAYS" />
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -68,17 +57,11 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-home" iconSize="20"
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnHome" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;"
-                           text="Início" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-home" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Início" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -86,18 +69,11 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-newspaper" iconSize="20"
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnBoletim" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnBoletimButtonClick"
-                           prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;"
-                           text="Boletim" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-newspaper" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnBoletim" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnBoletimButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Boletim" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -105,18 +81,11 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-clock" iconSize="20" text=""
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnHorarios" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnHorariosButtonClick"
-                           prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;"
-                           text="Horários" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-clock" iconSize="20" text="" wrappingWidth="25.0" />
+                        <Button fx:id="btnHorarios" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHorariosButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Horários" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -124,18 +93,11 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-address-book" iconSize="20"
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnHistorico" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnHistoricoButtonClick"
-                           prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;"
-                           text="Histórico" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-address-book" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnHistorico" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHistoricoButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Histórico" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
@@ -143,21 +105,14 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-folder-open" iconSize="20"
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnMatricula" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnMatriculaButtonClick"
-                           prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;"
-                           text="Matrícula" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="far-folder-open" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnMatricula" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnMatriculaButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Matrícula" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="378.0" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
                      <padding>
                         <Insets left="25.0" />
                      </padding>
@@ -175,17 +130,11 @@
                         <Insets left="25.0" />
                      </padding>
                      <children>
-                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-sign-out-alt" iconSize="20"
-                           wrappingWidth="25.0" />
-                        <Button fx:id="btnSair" alignment="CENTER_LEFT"
-                           maxWidth="1.7976931348623157E308" minWidth="-Infinity"
-                           mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="45.0"
-                           style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;"
-                           text="Sair" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <FontIcon iconColor="#f0f0eb" iconLiteral="fas-sign-out-alt" iconSize="20" wrappingWidth="25.0" />
+                        <Button fx:id="btnSair" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Sair" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                </children>
