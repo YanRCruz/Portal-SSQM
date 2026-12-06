@@ -4,11 +4,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class CsvUtils {
+    private static final char DELIMITADOR_COLUNA = ';';
+    private static final char DELIMITADOR_INTERNO = '|';
+    private static final char ASPAS = '"';
+    private static final char ESCAPE_INTERNO = '\\';
 
     private CsvUtils() {
     }
 
-    public static String montarLinha(String[] colunas) {
+    public static String montarLinha(String... colunas) {
+        if (colunas == null || colunas.length == 0) {
+            return "";
+        }
+
         StringBuilder linha = new StringBuilder();
 
         for (int i = 0; i < colunas.length; i++) {
@@ -39,6 +47,17 @@ public final class CsvUtils {
     }
 
     public static String[] separarLinha(String linha) {
+        if (linha == null || linha.isEmpty()) {
+            return new String[0];
+        }
+
+        if (linha.charAt(0) == '\uFEFF') {
+            linha = linha.substring(1);
+            if (linha.isEmpty()) {
+                return new String[0];
+            }
+        }
+
         List<String> colunas = new ArrayList<>();
         StringBuilder campo = new StringBuilder();
         boolean dentroDeAspas = false;
@@ -65,7 +84,7 @@ public final class CsvUtils {
         return colunas.toArray(new String[0]);
     }
 
-    public static String juntarCamposInternos(String[] campos) {
+    public static String juntarCamposInternos(String... campos) {
         StringBuilder resultado = new StringBuilder();
 
         for (int i = 0; i < campos.length; i++) {

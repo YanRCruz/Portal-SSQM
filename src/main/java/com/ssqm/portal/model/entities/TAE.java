@@ -10,7 +10,7 @@ import com.ssqm.portal.model.enums.SituacaoFuncional;
 import com.ssqm.portal.model.valueobjects.Siape;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
-public class TAE extends Servidor {
+public non-sealed class TAE extends Servidor {
 
     private final Cargo cargo;
     private final String setorId;

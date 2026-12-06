@@ -13,7 +13,7 @@ import com.ssqm.portal.model.interfaces.Lecionavel;
 import com.ssqm.portal.model.valueobjects.Siape;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
-public class Docente extends Servidor {
+public non-sealed class Docente extends Servidor {
 
     private final List<HabilitacaoDocente> habilitacoes;
     private String departamentoId;

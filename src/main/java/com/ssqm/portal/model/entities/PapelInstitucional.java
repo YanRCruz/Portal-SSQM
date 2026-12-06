@@ -7,7 +7,7 @@ import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.interfaces.StatusAtividade;
 import com.ssqm.portal.util.TimeUtils;
 
-public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade {
+public sealed class PapelInstitucional extends EntidadeRaiz implements StatusAtividade permits Discente, Servidor {
 
     private final String idUsuario;
     private PerfilAcesso perfil;

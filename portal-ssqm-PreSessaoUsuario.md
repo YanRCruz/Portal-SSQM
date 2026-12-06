@@ -1,0 +1,12922 @@
+﻿
+## Arquivo: src\main\java\module-info.java
+```java
+module com.ssqm.portal {
+    requires javafx.controls;
+    requires javafx.fxml;
+
+    exports com.ssqm.portal to javafx.graphics;
+
+    opens com.ssqm.portal.view.views to javafx.fxml;
+    opens com.ssqm.portal.view.views.discente to javafx.fxml;
+    opens com.ssqm.portal.view.views.docente to javafx.fxml;
+    opens com.ssqm.portal.view.views.tae to javafx.fxml;
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\Launcher.java
+```java
+package com.ssqm.portal;
+
+import javafx.application.Application;
+
+public class Launcher {
+    public static void main(String[] args) {
+        Application.launch(Main.class, args);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\Main.java
+```java
+package com.ssqm.portal;
+
+import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
+import com.ssqm.portal.controller.controllers.LoginController;
+import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
+import com.ssqm.portal.controller.controllers.VisualizadorDocController;
+import com.ssqm.portal.controller.controllers.discente.*;
+import com.ssqm.portal.controller.controllers.docente.*;
+import com.ssqm.portal.controller.controllers.tae.*;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.view.factory.ViewFactory;
+import com.ssqm.portal.view.navigation.*;
+import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import com.ssqm.portal.view.navigation.loader.Roteador;
+import com.ssqm.portal.view.navigation.managers.GerenciadorAlerts;
+import com.ssqm.portal.view.navigation.managers.GerenciadorCenas;
+import com.ssqm.portal.view.navigation.managers.GerenciadorPalcos;
+import com.ssqm.portal.view.navigation.managers.GerenciadorSubBorderPane;
+import com.ssqm.portal.view.views.LoginView;
+import com.ssqm.portal.view.views.RecuperarSenhaView;
+import com.ssqm.portal.view.views.SelecionarPerfilView;
+import com.ssqm.portal.view.views.VisualizadorDocView;
+import com.ssqm.portal.view.views.discente.*;
+import com.ssqm.portal.view.views.docente.*;
+import com.ssqm.portal.view.views.tae.*;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
+public class Main extends Application {
+    boolean erroInicio = false;
+    Exception mensagemErroInicio = null;
+
+    @Override
+    public void init(){
+        try {
+            // Inicialização dos leitores de dados do DAO
+        } catch (Exception e) {
+            // Como Alert não funciona aqui, avisa para start() não iniciar a aplicação.
+            erroInicio = true;
+            mensagemErroInicio = e;
+        }
+    }
+
+    @Override
+    public void start(Stage stage){
+        ViewFactory factory = new ViewFactory();
+        GerenciadorAlerts mensageiroCentral = new GerenciadorAlerts(stage);
+
+        if (erroInicio) {
+            mensageiroCentral.exibirErro("Erro na inicializacao dos dados!",
+                    "Não foi possivel carregar os dados, o programa sera encerrado.", mensagemErroInicio);
+            Platform.exit();
+            return;
+        }
+
+        Roteador roteador = new Roteador();
+        InicializadorIo inicializador = new InicializadorIo(roteador);
+        NavegadorTelas navegador;
+
+        try {
+            navegador = new GerenciadorCenas(mensageiroCentral, inicializador, stage, 1024, 680, 850, 600);
+        } catch (IllegalArgumentException e) {
+            mensageiroCentral.exibirErro("\nNao foi possivel criar a tela: ", "Contate o suporte.", e);
+            Platform.exit();
+            return;
+        }
+
+        NavegadorJanelas navegadorJanelas = new GerenciadorPalcos(inicializador, mensageiroCentral, stage);
+        GerenciadorSubBorderPane subNavegador = new GerenciadorSubBorderPane(inicializador, mensageiroCentral);
+
+        inicializarViewsControllers(navegador, subNavegador, navegadorJanelas, mensageiroCentral, subNavegador, factory);
+        inicializador.setControllerInicializador(factory);
+
+        if (!navegador.irParaTela(TelaDestino.LOGIN)) {
+            Platform.exit();
+        }
+
+        stage.setOnCloseRequest(event -> {
+            if (mensageiroCentral.exibirConfirmacao("Deseja mesmo sair?",
+                    "Clique no botão ok para confirmar sua saida")) {
+                Platform.exit();
+            } else {
+                event.consume();
+            }
+        });
+    }
+
+    @Override
+    public void stop() {
+        // Se usado, deve possuir try para Exception e.
+    }
+
+    private void inicializarViewsControllers(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
+                                             ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
+
+        LoginController loginController = new LoginController(navegador, navegadorJanelas, exibidor);
+        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(navegador, exibidor);
+        VisualizadorDocController visualizadorDocController = new VisualizadorDocController(navegador, exibidor);
+
+        SelecionarPerfilController selecionarPerfilController = new SelecionarPerfilController(navegador, navegadorJanelas, exibidor);
+
+        factory.registrar(LoginView.class, () -> new LoginView(loginController));
+        factory.registrar(RecuperarSenhaView.class, () -> new RecuperarSenhaView(recuperarSenhaController));
+        factory.registrar(VisualizadorDocView.class, () -> new VisualizadorDocView(visualizadorDocController));
+
+        factory.registrar(SelecionarPerfilView.class, () -> new SelecionarPerfilView(selecionarPerfilController));
+
+        inicializarPortalDiscente(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
+        inicializarPortalDocente(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
+        inicializarPortalTAE(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
+    }
+
+    private void inicializarPortalDiscente(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
+                                           ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
+        // O controller abaixo só tem navegadorJanelas para ilustrar como usar o sistema, devendo ser removido depois.
+        DiscenteShellController discenteShellController = new DiscenteShellController(navegador, subNavegador, navegadorJanelas, exibidor);
+        DiscenteHomeController discenteHomeController = new DiscenteHomeController(subNavegador, exibidor);
+        BoletimController boletimController = new BoletimController(subNavegador, exibidor);
+        HistoricoController historicoController = new HistoricoController(subNavegador, exibidor);
+        HorariosController horariosController = new HorariosController(subNavegador, exibidor);
+        MatriculaController matriculaController = new MatriculaController(subNavegador, exibidor);
+        PerfilDiscenteController perfilDiscenteController = new PerfilDiscenteController(subNavegador, exibidor);
+
+        factory.registrar(DiscenteShellView.class, () -> new DiscenteShellView(discenteShellController, registrador));
+        factory.registrar(DiscenteHomeView.class, () -> new DiscenteHomeView(discenteHomeController));
+        factory.registrar(BoletimView.class, () -> new BoletimView(boletimController));
+        factory.registrar(HistoricoView.class, () -> new HistoricoView(historicoController));
+        factory.registrar(HorariosView.class, () -> new HorariosView(horariosController));
+        factory.registrar(MatriculaView.class, () -> new MatriculaView(matriculaController));
+        factory.registrar(PerfilDiscenteView.class, () -> new PerfilDiscenteView(perfilDiscenteController));
+    }
+
+    private void inicializarPortalDocente(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
+                                          ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
+        // O docente acessa as janelas diretamente do shell
+        DocenteShellController docenteShellController = new DocenteShellController(navegador, subNavegador, navegadorJanelas, exibidor);
+        DocenteHomeController docenteHomeController = new DocenteHomeController(subNavegador, exibidor);
+        AvisoController avisoController = new AvisoController(subNavegador, exibidor);
+        ConteudoController conteudoController = new ConteudoController(subNavegador, exibidor);
+        LancamentoFrequenciaController lancamentoFrequenciaController = new LancamentoFrequenciaController(navegadorJanelas, exibidor);
+        LancamentoNotasController lancamentoNotasController = new LancamentoNotasController(navegadorJanelas, exibidor);
+        TurmasController turmasController = new TurmasController(subNavegador, exibidor);
+
+        factory.registrar(DocenteShellView.class, () -> new DocenteShellView(docenteShellController, registrador));
+        factory.registrar(DocenteHomeView.class, () -> new DocenteHomeView(docenteHomeController));
+        factory.registrar(AvisoView.class, () -> new AvisoView(avisoController));
+        factory.registrar(ConteudoView.class, () -> new ConteudoView(conteudoController));
+        factory.registrar(LancamentoFrequenciaView.class, () -> new LancamentoFrequenciaView(lancamentoFrequenciaController));
+        factory.registrar(LancamentoNotasView.class, () -> new LancamentoNotasView(lancamentoNotasController));
+        factory.registrar(TurmasView.class, () -> new TurmasView(turmasController));
+    }
+
+    private void inicializarPortalTAE(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
+                                      ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
+        TAEShellController taeShellController = new TAEShellController(navegador, subNavegador, exibidor);
+        TAEHomeController taeHomeController = new TAEHomeController(subNavegador, exibidor);
+        CalendarioAcademicoController calendarioAcademicoController = new CalendarioAcademicoController(subNavegador, exibidor);
+        GestaoCursosController gestaoCursosController = new GestaoCursosController(subNavegador, exibidor);
+        GestaoDiscentesController gestaoDiscentesController = new GestaoDiscentesController(subNavegador, navegadorJanelas, exibidor);
+        CadastroDiscenteController cadastroDiscenteController = new CadastroDiscenteController(navegadorJanelas, exibidor);
+        GestaoDocentesController gestaoDocentesController = new GestaoDocentesController(subNavegador, exibidor);
+        OfertaTurmasController ofertaTurmasController = new OfertaTurmasController(subNavegador, navegadorJanelas, exibidor);
+        CriarTurmaController criarTurmaController = new CriarTurmaController(navegadorJanelas, exibidor);
+        ProtocoloController protocoloController = new ProtocoloController(subNavegador, exibidor);
+        RelatoriosController relatoriosController = new RelatoriosController(subNavegador, exibidor);
+
+        factory.registrar(TAEShellView.class, () -> new TAEShellView(taeShellController, registrador));
+        factory.registrar(TAEHomeView.class, () -> new TAEHomeView(taeHomeController));
+        factory.registrar(CalendarioAcademicoView.class, () -> new CalendarioAcademicoView(calendarioAcademicoController));
+        factory.registrar(GestaoCursosView.class, () -> new GestaoCursosView(gestaoCursosController));
+        factory.registrar(GestaoDiscentesView.class, () -> new GestaoDiscentesView(gestaoDiscentesController));
+        factory.registrar(CadastroDiscenteView.class, () -> new CadastroDiscenteView(cadastroDiscenteController));
+        factory.registrar(GestaoDocentesView.class, () -> new GestaoDocentesView(gestaoDocentesController));
+        factory.registrar(OfertaTurmasView.class, () -> new OfertaTurmasView(ofertaTurmasController));
+        factory.registrar(CriarTurmaView.class, () -> new CriarTurmaView(criarTurmaController));
+        factory.registrar(ProtocoloView.class, () -> new ProtocoloView(protocoloController));
+        factory.registrar(RelatoriosView.class, () -> new RelatoriosView(relatoriosController));
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\LoginController.java
+```java
+package com.ssqm.portal.controller.controllers;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class LoginController {
+    private final NavegadorTelas navegador;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public LoginController(NavegadorTelas navegador, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+
+    public void fazerLogin() {
+        navegadorJanelas.abrirJanela(JanelaDestino.SELECIONAR_PERFIL, true);
+    }
+
+    // Autenticação vai aqui
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\RecuperarSenhaController.java
+```java
+package com.ssqm.portal.controller.controllers;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class RecuperarSenhaController {
+
+    private final NavegadorTelas navegador;
+    private final ExibidorMensagem exibidor;
+
+    public RecuperarSenhaController(NavegadorTelas navegador, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\SelecionarPerfilController.java
+```java
+package com.ssqm.portal.controller.controllers;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class SelecionarPerfilController {
+
+    private final NavegadorTelas navegador;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public SelecionarPerfilController(NavegadorTelas navegador, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+
+    public void entrarDiscente() {
+        navegador.irParaTela(TelaDestino.DISCENTE_SHELL);
+        encerrar();
+    }
+
+    public void encerrar() {
+        navegadorJanelas.fecharJanela(JanelaDestino.SELECIONAR_PERFIL);
+    }
+
+    public void informarIndisponibilidade() {
+        exibidor.exibirInfo("Querida Samantha, perdoe-nos!", "B e C ainda estão desenvolvendo essa área!");
+    }
+
+    public void alertarAusenciaPreenchimento() {
+        exibidor.exibirAviso("Querida Samantha, atenção!", "Antes de clicar em entrar, você deve escolher um perfil!");
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\ShellController.java
+```java
+package com.ssqm.portal.controller.controllers;
+
+public abstract class ShellController {}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\VisualizadorDocController.java
+```java
+package com.ssqm.portal.controller.controllers;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class VisualizadorDocController {
+    private final NavegadorTelas navegador;
+    private final ExibidorMensagem exibidor;
+
+    public VisualizadorDocController(NavegadorTelas navegador, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\BoletimController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class BoletimController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public BoletimController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+
+    public void alertarImpossibilidadeOperacao(IllegalStateException e) {
+        exibidor.exibirErro("Erro ao tentar realizar uma operação!", "Contate o suporte.", e);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\DiscenteHomeController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class DiscenteHomeController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public DiscenteHomeController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\DiscenteShellController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.controllers.ShellController;
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.enums.SubTelaDiscenteDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class DiscenteShellController extends ShellController {
+    private final NavegadorTelas navegador;
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public DiscenteShellController(NavegadorTelas navegador, NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+
+    public void voltar() {
+        if (exibidor.exibirConfirmacao("Deseja mesmo fazer logout, Samantha? \uD83D\uDE14", "Gostamos muito de você em nosso sistema, você parece legal...")) {
+            navegador.voltarTelaAnterior();
+        }
+    }
+
+    public void acessarBoletim() {
+        navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.BOLETIM);
+    }
+
+    public void irParaHome() {
+        exibidor.exibirInfo("Caríssima usuária, não tive tempo hábil de fazer isso", "Se contente em voltar para reacessar, por gentileza \uD83D\uDE07");
+    }
+
+    public void telaInicial() {
+        //Adicionar a navegação para home aqui
+    }
+
+    public void cancelarMatriculaProf() {
+        navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
+    }
+
+    public void lancarNotas() {
+        navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\HistoricoController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class HistoricoController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public HistoricoController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\HorariosController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class HorariosController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public HorariosController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\MatriculaController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class MatriculaController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public MatriculaController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\discente\PerfilDiscenteController.java
+```java
+package com.ssqm.portal.controller.controllers.discente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class PerfilDiscenteController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public PerfilDiscenteController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\AvisoController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class AvisoController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public AvisoController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\ConteudoController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class ConteudoController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public ConteudoController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\DocenteHomeController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class DocenteHomeController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public DocenteHomeController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\DocenteShellController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.controllers.ShellController;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class DocenteShellController extends ShellController {
+    private final NavegadorTelas navegador;
+    private final NavegadorSubTelas subNavegador;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public DocenteShellController(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.subNavegador = subNavegador;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\LancamentoFrequenciaController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+
+public class LancamentoFrequenciaController {
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public LancamentoFrequenciaController(NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\LancamentoNotasController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class LancamentoNotasController {
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public LancamentoNotasController(NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+
+    public List<Object[]> getRelacaoNotas() {
+        return Arrays.asList(
+                new Object[]{"V", 4.6, 1.23, 9.7},
+                new Object[]{"W", 4.7, 5.8, 6.9},
+                new Object[]{"X", 10.0, 9.54, 10.0},
+                new Object[]{"Y", 4.0, 100.0, -3.0},
+                new Object[]{"Z", 0.77, 9.23, -10.0}
+        );
+    }
+
+    public void avisarErroPapel() {
+        exibidor.exibirAviso("Samantha, como que você chegou aqui?", "É só para docentes aqui, sabia decisão em cancelar!!");
+        encerrar();
+    }
+
+    public void avisarDesvioFuncao() {
+        exibidor.exibirAviso("Querida Samantha, isso é um desvio de função!", "Só quem pode lançar notas são docentes, e você não é uma...");
+        encerrar();
+    }
+
+    public void avisarDocenteAusenciaPreenchimento() {
+        exibidor.exibirInfo("Caríssimo(a) docente, deseja mesmo sair sem alterar nada?", "Para isso, basta clicar no botão \"cancelar\" ao lado.");
+    }
+
+    private void encerrar() {
+        navegadorJanelas.fecharJanela(JanelaDestino.LANCAMENTO_NOTAS);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\docente\TurmasController.java
+```java
+package com.ssqm.portal.controller.controllers.docente;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class TurmasController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public TurmasController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CadastroDiscenteController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+
+public class CadastroDiscenteController {
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public CadastroDiscenteController(NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CalendarioAcademicoController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class CalendarioAcademicoController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public CalendarioAcademicoController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\CriarTurmaController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+
+public class CriarTurmaController {
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public CriarTurmaController(NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+
+    public void avisarAusenciaPreenchimento() {
+        exibidor.exibirAviso("Preencha o campo primeiro!", "Isso é necessário para sabermos quem desmatricular...");
+    }
+
+    public boolean validarDesmatricula(String texto) {
+        if (texto.trim().equalsIgnoreCase("Abano") || texto.trim().equalsIgnoreCase("Aleque")) {
+            return true;
+        }
+
+        return false;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoCursosController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class GestaoCursosController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public GestaoCursosController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoDiscentesController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class GestaoDiscentesController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public GestaoDiscentesController(NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\GestaoDocentesController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class GestaoDocentesController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public GestaoDocentesController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\OfertaTurmasController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class OfertaTurmasController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final NavegadorJanelas navegadorJanelas;
+    private final ExibidorMensagem exibidor;
+
+    public OfertaTurmasController(NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.navegadorJanelas = navegadorJanelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\ProtocoloController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class ProtocoloController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public ProtocoloController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\RelatoriosController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class RelatoriosController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public RelatoriosController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\TAEHomeController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+
+public class TAEHomeController {
+    private final NavegadorSubTelas navegadorSubTelas;
+    private final ExibidorMensagem exibidor;
+
+    public TAEHomeController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+        this.navegadorSubTelas = navegadorSubTelas;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\controllers\tae\TAEShellController.java
+```java
+package com.ssqm.portal.controller.controllers.tae;
+
+import com.ssqm.portal.controller.controllers.ShellController;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+
+public class TAEShellController extends ShellController {
+    private final NavegadorTelas navegador;
+    private final NavegadorSubTelas subNavegador;
+    private final ExibidorMensagem exibidor;
+
+    public TAEShellController(NavegadorTelas navegador, NavegadorSubTelas subNavegador, ExibidorMensagem exibidor) {
+        this.navegador = navegador;
+        this.subNavegador = subNavegador;
+        this.exibidor = exibidor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\ComplexidadeJanela.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+public enum ComplexidadeJanela {
+    SIMPLES, INTERMEDIARIO, COMPLEXO
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\JanelaDestino.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+
+public enum JanelaDestino implements IoInterface {
+    SELECIONAR_PERFIL(ComplexidadeJanela.SIMPLES),
+    CADASTRO_DISCENTE(ComplexidadeJanela.INTERMEDIARIO),
+    CRIAR_TURMA(ComplexidadeJanela.INTERMEDIARIO),
+    LANCAMENTO_NOTAS(ComplexidadeJanela.COMPLEXO),
+    LANCAMENTO_FREQUENCIA(ComplexidadeJanela.COMPLEXO);
+
+    private final ComplexidadeJanela dimensao;
+
+    private JanelaDestino(ComplexidadeJanela dimensao) {
+        this.dimensao = dimensao;
+    }
+
+    public ComplexidadeJanela getComplexidade() {
+        return dimensao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaDiscenteDestino.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+
+public enum SubTelaDiscenteDestino implements SubTela {
+    DISCENTE_HOME, BOLETIM, HORARIOS, HISTORICO, MATRICULA, PERFIL_DISCENTE;
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaDocenteDestino.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+
+public enum SubTelaDocenteDestino implements SubTela {
+    DOCENTE_HOME, TURMAS, CONTEUDO, AVISOS
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\SubTelaTAEDestino.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+
+public enum SubTelaTAEDestino implements SubTela {
+    TAE_HOME, GESTAO_DISCENTES, GESTAO_DOCENTES, GESTAO_CURSOS,
+    OFERTA_TURMAS, PROTOCOLO, CALENDARIO_ACADEMICO, RELATORIOS
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\enums\TelaDestino.java
+```java
+package com.ssqm.portal.controller.navigation.enums;
+
+import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+
+public enum TelaDestino implements IoInterface {
+    LOGIN, RECUPERAR_SENHA, VISUALIZADOR_DOC, DISCENTE_SHELL, DOCENTE_SHELL, TAE_SHELL
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ExibidorMensagem.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+public interface ExibidorMensagem {
+    void exibirInfo(String cabecalho, String conteudo);
+    void exibirAviso(String cabecalho, String conteudo);
+    void exibirErro(String cabecalho, String conteudo);
+    void exibirErro(String cabecalho, String conteudo, Throwable excecaoDisparada);
+    boolean exibirConfirmacao(String cabecalho, String conteudo);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\IoInterface.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+public interface IoInterface {
+    String name();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorJanelas.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+
+public interface NavegadorJanelas {
+    boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai);
+    boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro);
+    void fecharJanela(JanelaDestino janela);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorSubTelas.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+public interface NavegadorSubTelas {
+    boolean mudarSubTelaCentral(SubTela destino);
+    boolean mudarSubTelaCentral(SubTela destino, ParametroNavegacao parametro);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\NavegadorTelas.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+
+public interface NavegadorTelas {
+    boolean irParaTela(TelaDestino destino);
+    boolean irParaTela(TelaDestino destino, ParametroNavegacao parametro);
+
+    boolean voltarTelaAnterior();
+    boolean temTelaAnterior();
+    void reiniciarHistoricoTelas(TelaDestino destino);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ParametroNavegacao.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+public interface ParametroNavegacao {}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\ReceptorParametro.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+public interface ReceptorParametro {
+    void receberParametro(ParametroNavegacao parametro);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\interfaces\SubTela.java
+```java
+package com.ssqm.portal.controller.navigation.interfaces;
+
+
+public interface SubTela extends IoInterface {
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\navigation\parameters\EditarDiscente.java
+```java
+package com.ssqm.portal.controller.navigation.parameters;
+
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+
+public record EditarDiscente() implements ParametroNavegacao {
+    // Aguardando a modelagem do model
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\session\EstadoSessao.java
+```java
+package com.ssqm.portal.controller.session;
+
+public enum EstadoSessao {
+    DESLOGADO, AGUARDANDO_SELECAO_PERFIL, ATIVA
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\session\SessaoUsuario.java
+```java
+package com.ssqm.portal.controller.session;
+
+import java.util.List;
+
+public class SessaoUsuario {
+    private EstadoSessao estado;
+    private volatile SnapshotSessao snapshotSessao = new SnapshotSessao(EstadoSessao.DESLOGADO, null, null, false, List.of(), null);
+
+    public synchronized void selecionarContexto() {
+
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\controller\session\SnapshotSessao.java
+```java
+package com.ssqm.portal.controller.session;
+
+import com.ssqm.portal.model.dto.ContextoAcessoDTO;
+
+import java.util.List;
+
+public record SnapshotSessao(
+        EstadoSessao estado, String usuarioId,
+        String nomeUsuario, boolean trocaSenhaPendente,
+        List<ContextoAcessoDTO> contextosDisponiveis,
+        ContextoAcessoDTO contextoAtivo) {}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\DAOs.java
+```java
+package com.ssqm.portal.dao;
+
+import com.ssqm.portal.dao.interfaces.*;
+
+public class DAOs {
+
+    private final CampusDAO campi;
+    private final DepartamentoDAO departamentos;
+    private final CursoDAO cursos;
+    private final DisciplinaDAO disciplinas;
+    private final GrafoDisciplinasDAO grafoDisciplinas;
+    private final MatrizCurricularDAO matrizes;
+    private final DiarioAvaliacoesDAO diarios;
+    private final TurmaDAO turmas;
+    private final MatriculaDAO matriculas;
+    private final UsuarioDAO usuarios;
+    private final PapelInstitucionalDAO papeis;
+    private final PresencaDAO presencas;
+
+    public DAOs(
+        CampusDAO campi,
+        DepartamentoDAO departamentos,
+        CursoDAO cursos,
+        DisciplinaDAO disciplinas,
+        GrafoDisciplinasDAO grafoDisciplinas,
+        MatrizCurricularDAO matrizes,
+        DiarioAvaliacoesDAO diarios,
+        TurmaDAO turmas,
+        MatriculaDAO matriculas,
+        UsuarioDAO usuarios,
+        PapelInstitucionalDAO papeis,
+        PresencaDAO presencas
+    ) {
+        if (campi == null
+                || departamentos == null
+                || cursos == null
+                || disciplinas == null
+                || grafoDisciplinas == null
+                || matrizes == null
+                || diarios == null
+                || turmas == null
+                || matriculas == null
+                || usuarios == null
+                || papeis == null
+                || presencas == null) {
+            throw new IllegalArgumentException("Todos os DAOs devem ser informados.");
+        }
+
+        this.campi = campi;
+        this.departamentos = departamentos;
+        this.cursos = cursos;
+        this.disciplinas = disciplinas;
+        this.grafoDisciplinas = grafoDisciplinas;
+        this.matrizes = matrizes;
+        this.diarios = diarios;
+        this.turmas = turmas;
+        this.matriculas = matriculas;
+        this.usuarios = usuarios;
+        this.papeis = papeis;
+        this.presencas = presencas;
+    }
+
+    public CampusDAO campi() {
+        return campi;
+    }
+
+    public DepartamentoDAO departamentos() {
+        return departamentos;
+    }
+
+    public CursoDAO cursos() {
+        return cursos;
+    }
+
+    public DisciplinaDAO disciplinas() {
+        return disciplinas;
+    }
+
+    public GrafoDisciplinasDAO grafoDisciplinas() {
+        return grafoDisciplinas;
+    }
+
+    public MatrizCurricularDAO matrizes() {
+        return matrizes;
+    }
+
+    public DiarioAvaliacoesDAO diarios() {
+        return diarios;
+    }
+
+    public TurmaDAO turmas() {
+        return turmas;
+    }
+
+    public MatriculaDAO matriculas() {
+        return matriculas;
+    }
+
+    public UsuarioDAO usuarios() {
+        return usuarios;
+    }
+
+    public PapelInstitucionalDAO papeis() {
+        return papeis;
+    }
+
+    public PresencaDAO presencas() {
+        return presencas;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\ArquivoCsv.java
+```java
+package com.ssqm.portal.dao.impl;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.util.CsvUtils;
+
+public class ArquivoCsv {
+
+    public static List<String[]> ler(Path arquivo) throws IOException {
+        List<String[]> registros = new ArrayList<>();
+        if (!Files.exists(arquivo)) {
+            return registros;
+        }
+
+        try (BufferedReader leitor = Files.newBufferedReader(arquivo, StandardCharsets.UTF_8)) {
+            String linha;
+            StringBuilder registro = new StringBuilder();
+            boolean dentroDeAspas = false;
+
+            while ((linha = leitor.readLine()) != null) {
+                if (registro.length() > 0) {
+                    registro.append('\n');
+                }
+                registro.append(linha);
+                dentroDeAspas = atualizarEstadoAspas(linha, dentroDeAspas);
+
+                if (!dentroDeAspas) {
+                    if (!registro.toString().trim().isEmpty()) {
+                        registros.add(CsvUtils.separarLinha(registro.toString()));
+                    }
+                    registro.setLength(0);
+                }
+            }
+
+            if (registro.length() > 0) {
+                throw new IOException(
+                    "O CSV terminou com um campo entre aspas não finalizado: "
+                        + arquivo.getFileName()
+                );
+            }
+        }
+
+        return registros;
+    }
+
+    private static boolean atualizarEstadoAspas(String linha, boolean dentroDeAspas) {
+        for (int i = 0; i < linha.length(); i++) {
+            if (linha.charAt(i) == '"') {
+                if (dentroDeAspas && i + 1 < linha.length() && linha.charAt(i + 1) == '"') {
+                    i++;
+                } else {
+                    dentroDeAspas = !dentroDeAspas;
+                }
+            }
+        }
+        return dentroDeAspas;
+    }
+
+    public static void gravar(Path arquivo, String[] cabecalho, List<String[]> registros)
+        throws IOException {
+        Path pasta = arquivo.getParent();
+        if (pasta != null) {
+            Files.createDirectories(pasta);
+        }
+
+        try (BufferedWriter escritor = Files.newBufferedWriter(arquivo, StandardCharsets.UTF_8)) {
+            escritor.write(CsvUtils.montarLinha(cabecalho));
+            escritor.newLine();
+            for (String[] registro : registros) {
+                escritor.write(CsvUtils.montarLinha(registro));
+                escritor.newLine();
+            }
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\CampusDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.CampusDAO;
+import com.ssqm.portal.dao.mappers.CampusMapper;
+import com.ssqm.portal.model.entities.Campus;
+
+public class CampusDAOFileImpl extends GenericDAOFileImpl<Campus> implements CampusDAO {
+
+    public CampusDAOFileImpl() {
+        super("campi.csv", CampusMapper.CABECALHO, new CampusMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Campus entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\CursoDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.CursoDAO;
+import com.ssqm.portal.dao.mappers.CursoMapper;
+import com.ssqm.portal.model.entities.Curso;
+
+public class CursoDAOFileImpl extends GenericDAOFileImpl<Curso> implements CursoDAO {
+
+    public CursoDAOFileImpl() {
+        super("cursos.csv", CursoMapper.CABECALHO, new CursoMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Curso entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\DepartamentoDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
+import com.ssqm.portal.dao.mappers.DepartamentoMapper;
+import com.ssqm.portal.model.entities.Departamento;
+
+public class DepartamentoDAOFileImpl extends GenericDAOFileImpl<Departamento> implements DepartamentoDAO {
+
+    public DepartamentoDAOFileImpl() {
+        super("departamentos.csv", DepartamentoMapper.CABECALHO, new DepartamentoMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Departamento entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\DiarioAvaliacoesDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.impl.ArquivoCsv;
+import com.ssqm.portal.dao.interfaces.DiarioAvaliacoesDAO;
+import com.ssqm.portal.dao.mappers.DiarioAvaliacoesMapper;
+import com.ssqm.portal.model.entities.DiarioAvaliacoes;
+import com.ssqm.portal.util.PathUtils;
+
+public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
+    private final Path arquivo = PathUtils.getCaminhoArquivo("diarios_avaliacoes.csv");
+    private final Map<String, DiarioAvaliacoes> cache = new HashMap<>();
+    private final DiarioAvaliacoesMapper mapper = new DiarioAvaliacoesMapper();
+
+    public DiarioAvaliacoesDAOFileImpl() {
+        carregar();
+    }
+
+    private void carregar() {
+        if (!Files.exists(arquivo)) return;
+        try {
+            List<String[]> linhas = ArquivoCsv.ler(arquivo);
+            for (int i = 0; i < linhas.size(); i++) {
+                String[] colunas = linhas.get(i);
+                if (i == 0 && colunas.length > 0 && "TURMA_ID".equals(colunas[0])) continue;
+                DiarioAvaliacoes diario = mapper.deColunas(colunas);
+                cache.put(colunas[0], diario);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Não foi possível ler os diários de avaliações.", e);
+        }
+    }
+
+    private void persistir() {
+        List<String[]> linhas = new ArrayList<>();
+        for (Map.Entry<String, DiarioAvaliacoes> entrada : cache.entrySet()) {
+            linhas.add(mapper.paraColunas(entrada.getKey(), entrada.getValue()));
+        }
+        try {
+            ArquivoCsv.gravar(arquivo, DiarioAvaliacoesMapper.CABECALHO, linhas);
+        } catch (IOException e) {
+            throw new IllegalStateException("Não foi possível salvar os diários de avaliações.", e);
+        }
+    }
+
+    @Override
+    public synchronized void salvar(String turmaId, DiarioAvaliacoes diario) {
+        validar(turmaId, diario);
+        if (cache.containsKey(turmaId)) throw new IllegalArgumentException("Já existe diário para a turma: " + turmaId);
+        cache.put(turmaId, diario);
+        persistir();
+    }
+
+    @Override
+    public synchronized Optional<DiarioAvaliacoes> buscarPorTurma(String turmaId) {
+        return Optional.ofNullable(cache.get(turmaId));
+    }
+
+    @Override
+    public synchronized List<DiarioAvaliacoes> listarTodos() {
+        return new ArrayList<>(cache.values());
+    }
+
+    @Override
+    public synchronized void atualizar(String turmaId, DiarioAvaliacoes diario) {
+        validar(turmaId, diario);
+        if (!cache.containsKey(turmaId)) throw new IllegalArgumentException("Diário não encontrado: " + turmaId);
+        cache.put(turmaId, diario);
+        persistir();
+    }
+
+    @Override
+    public synchronized void deletar(String turmaId) {
+        if (cache.remove(turmaId) != null) persistir();
+    }
+
+    private void validar(String turmaId, DiarioAvaliacoes diario) {
+        if (turmaId == null || turmaId.trim().isEmpty() || diario == null) {
+            throw new IllegalArgumentException("Turma e diário são obrigatórios.");
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\DisciplinaDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.dao.mappers.DisciplinaMapper;
+import com.ssqm.portal.model.entities.Disciplina;
+
+public class DisciplinaDAOFileImpl extends GenericDAOFileImpl<Disciplina> implements DisciplinaDAO {
+
+    public DisciplinaDAOFileImpl() {
+        super("disciplinas.csv", DisciplinaMapper.CABECALHO, new DisciplinaMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Disciplina disciplina) {
+        return disciplina.getCodigo();
+    }
+
+    @Override
+    public Optional<Disciplina> buscarPorCodigo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return buscarPorId(codigo.trim().toUpperCase(Locale.ROOT));
+    }
+
+    @Override
+    public List<Disciplina> listarAtivas() {
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.isAtivo()) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Disciplina> listarPorDepartamento(String departamentoId) {
+        if (departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.getDepartamentoId().equals(departamentoId.trim())) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\GenericDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.impl.ArquivoCsv;
+import com.ssqm.portal.dao.interfaces.GenericDAO;
+import com.ssqm.portal.dao.mappers.CsvMapper;
+import com.ssqm.portal.util.PathUtils;
+
+public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
+
+    private final Path arquivo;
+    private final String[] cabecalho;
+    private final CsvMapper<T> mapper;
+
+    protected final Map<String, T> cacheEmMemoria = new LinkedHashMap<>();
+
+    protected GenericDAOFileImpl(String nomeArquivo, String[] cabecalho, CsvMapper<T> mapper) {
+        this.arquivo = PathUtils.getCaminhoArquivo(nomeArquivo);
+        this.cabecalho = cabecalho;
+        this.mapper = mapper;
+    }
+
+    protected abstract String obterIdentificador(T entidade);
+
+    protected void carregarDoArquivo() {
+        if (!Files.exists(arquivo)) {
+            return;
+        }
+
+        try {
+            List<String[]> registros = ArquivoCsv.ler(arquivo);
+
+            if (registros.isEmpty()) {
+                return;
+            }
+
+            if (!mapper.aceitaCabecalho(registros.get(0), cabecalho)) {
+                throw new IllegalArgumentException("Cabeçalho inválido no arquivo " + arquivo.getFileName());
+            }
+
+            for (int i = 1; i < registros.size(); i++) {
+                String[] colunas = registros.get(i);
+
+                if (colunas.length != cabecalho.length) {
+                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha " + (i + 1));
+                }
+
+                T entidade = mapper.deColunas(colunas);
+                String id = obterIdentificador(entidade);
+
+                if (id == null || id.trim().isEmpty()) {
+                    throw new IllegalArgumentException("Registro sem identificador na linha " + (i + 1));
+                }
+
+                if (cacheEmMemoria.containsKey(id)) {
+                    throw new IllegalArgumentException("Identificador duplicado: " + id);
+                }
+
+                cacheEmMemoria.put(id, entidade);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
+        }
+    }
+
+    protected void persistirParaArquivo() {
+        List<String[]> registros = new ArrayList<>();
+
+        for (T entidade : cacheEmMemoria.values()) {
+            registros.add(mapper.paraColunas(entidade));
+        }
+
+        try {
+            ArquivoCsv.gravar(arquivo, cabecalho, registros);
+        } catch (IOException e) {
+            throw new IllegalStateException("Erro ao gravar o arquivo " + arquivo.getFileName(), e);
+        }
+    }
+
+    @Override
+    public void salvar(T entidade) {
+        validar(entidade);
+
+        String id = validarIdentificador(obterIdentificador(entidade));
+
+        if (cacheEmMemoria.containsKey(id)) {
+            throw new IllegalArgumentException("Registro já cadastrado: " + id);
+        }
+
+        cacheEmMemoria.put(id, entidade);
+        persistirParaArquivo();
+    }
+
+    @Override
+    public Optional<T> buscarPorId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(cacheEmMemoria.get(id.trim()));
+    }
+
+    @Override
+    public List<T> listarTodos() {
+        return new ArrayList<>(cacheEmMemoria.values());
+    }
+
+    @Override
+    public void atualizar(T entidade) {
+        validar(entidade);
+
+        String id = validarIdentificador(obterIdentificador(entidade));
+
+        if (!cacheEmMemoria.containsKey(id)) {
+            throw new IllegalArgumentException("Registro não encontrado: " + id);
+        }
+
+        cacheEmMemoria.put(id, entidade);
+        persistirParaArquivo();
+    }
+
+    @Override
+    public void deletar(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return;
+        }
+
+        cacheEmMemoria.remove(id.trim());
+        persistirParaArquivo();
+    }
+
+    private void validar(T entidade) {
+        if (entidade == null) {
+            throw new IllegalArgumentException("A entidade não pode ser nula.");
+        }
+    }
+
+    private String validarIdentificador(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("O identificador não pode ser vazio.");
+        }
+
+        return id.trim();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\GrafoDisciplinasDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import com.ssqm.portal.dao.impl.ArquivoCsv;
+import com.ssqm.portal.dao.interfaces.GrafoDisciplinasDAO;
+import com.ssqm.portal.dao.mappers.GrafoDisciplinasMapper;
+import com.ssqm.portal.model.entities.GrafoDisciplinas;
+import com.ssqm.portal.util.PathUtils;
+
+public class GrafoDisciplinasDAOFileImpl implements GrafoDisciplinasDAO {
+    private final Path arquivo = PathUtils.getCaminhoArquivo("grafo_disciplinas.csv");
+    private final GrafoDisciplinasMapper mapper = new GrafoDisciplinasMapper();
+    private GrafoDisciplinas grafo = new GrafoDisciplinas();
+
+    public GrafoDisciplinasDAOFileImpl() {
+        carregarArquivo();
+    }
+
+    private void carregarArquivo() {
+        if (!Files.exists(arquivo)) return;
+        try {
+            List<String[]> linhas = ArquivoCsv.ler(arquivo);
+            if (!linhas.isEmpty() && "TIPO".equals(linhas.get(0)[0])) {
+                linhas.remove(0);
+            }
+            grafo = mapper.deLinhas(linhas);
+        } catch (IOException e) {
+            throw new IllegalStateException("Não foi possível ler o grafo curricular.", e);
+        }
+    }
+
+    @Override
+    public synchronized GrafoDisciplinas carregar() {
+        return grafo;
+    }
+
+    @Override
+    public synchronized void salvar(GrafoDisciplinas novoGrafo) {
+        if (novoGrafo == null) throw new IllegalArgumentException("O grafo não pode ser nulo.");
+        try {
+            ArquivoCsv.gravar(arquivo, GrafoDisciplinasMapper.CABECALHO, mapper.paraLinhas(novoGrafo));
+            grafo = novoGrafo;
+        } catch (IOException e) {
+            throw new IllegalStateException("Não foi possível salvar o grafo curricular.", e);
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\MatriculaDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.MatriculaDAO;
+import com.ssqm.portal.dao.mappers.MatriculaMapper;
+import com.ssqm.portal.model.entities.MatriculaTurma;
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
+
+public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> implements MatriculaDAO {
+
+    public MatriculaDAOFileImpl() {
+        super("matriculas.csv", MatriculaMapper.CABECALHO, new MatriculaMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(MatriculaTurma matricula) {
+        return matricula.getId();
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorDiscente(String discenteId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorTurma(String turmaId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId)) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorSituacao(SituacaoMatriculaTurma situacao) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getSituacao() == situacao) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarEmCursoPorDiscente(String discenteId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)
+                    && matricula.getSituacao() == SituacaoMatriculaTurma.EM_CURSO) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public Optional<MatriculaTurma> buscarPorDiscenteETurma(String discenteId, String turmaId) {
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)
+                    && matricula.getTurmaId().equals(turmaId)) {
+                return Optional.of(matricula);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public int contarPorTurma(String turmaId) {
+        int quantidade = 0;
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId)) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+
+    @Override
+    public int contarPorTurmaESituacao(String turmaId, SituacaoMatriculaTurma situacao) {
+        int quantidade = 0;
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId) && matricula.getSituacao() == situacao) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\MatrizCurricularDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
+import com.ssqm.portal.dao.mappers.MatrizCurricularMapper;
+import com.ssqm.portal.model.entities.MatrizCurricular;
+
+public class MatrizCurricularDAOFileImpl extends GenericDAOFileImpl<MatrizCurricular> implements MatrizCurricularDAO {
+
+    public MatrizCurricularDAOFileImpl() {
+        super("matrizes_curriculares.csv", MatrizCurricularMapper.CABECALHO, new MatrizCurricularMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(MatrizCurricular entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\PapelInstitucionalDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
+import com.ssqm.portal.dao.mappers.PapelInstitucionalMapper;
+import com.ssqm.portal.model.entities.Discente;
+import com.ssqm.portal.model.entities.Docente;
+import com.ssqm.portal.model.entities.PapelInstitucional;
+import com.ssqm.portal.model.entities.Servidor;
+import com.ssqm.portal.model.entities.TAE;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+
+public class PapelInstitucionalDAOFileImpl
+    extends GenericDAOFileImpl<PapelInstitucional>
+    implements PapelInstitucionalDAO {
+
+    public PapelInstitucionalDAOFileImpl() {
+        super(
+            "papeis_institucionais.csv",
+            PapelInstitucionalMapper.CABECALHO,
+            new PapelInstitucionalMapper()
+        );
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(PapelInstitucional papel) {
+        return papel.getId();
+    }
+
+    @Override
+    public List<PapelInstitucional> listarPorUsuario(String idUsuario) {
+        List<PapelInstitucional> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel.getIdUsuario().equals(idUsuario)) {
+                resultado.add(papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<PapelInstitucional> listarPorPerfil(PerfilAcesso perfil) {
+        List<PapelInstitucional> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel.getPerfilAcesso() == perfil) {
+                resultado.add(papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Discente> listarApenasDiscentes() {
+        List<Discente> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Discente) {
+                resultado.add((Discente) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Docente> listarApenasDocentes() {
+        List<Docente> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Docente) {
+                resultado.add((Docente) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<TAE> listarApenasTAEs() {
+        List<TAE> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof TAE) {
+                resultado.add((TAE) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Servidor> listarServidores() {
+        List<Servidor> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Servidor) {
+                resultado.add((Servidor) papel);
+            }
+        }
+        return resultado;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\PresencaDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.PresencaDAO;
+import com.ssqm.portal.dao.mappers.RegistroAulaMapper;
+import com.ssqm.portal.model.entities.RegistroAula;
+
+public class PresencaDAOFileImpl extends GenericDAOFileImpl<RegistroAula> implements PresencaDAO {
+    public PresencaDAOFileImpl() {
+        super("presencas.csv", RegistroAulaMapper.CABECALHO, new RegistroAulaMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(RegistroAula registro) { return registro.getId(); }
+
+    @Override
+    public List<RegistroAula> listarPorTurma(String turmaId) {
+        List<RegistroAula> resultado = new ArrayList<>();
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getTurmaId().equals(turmaId)) resultado.add(registro);
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<RegistroAula> listarPorMatricula(String matriculaId) {
+        List<RegistroAula> resultado = new ArrayList<>();
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getPresencas().containsKey(matriculaId)) resultado.add(registro);
+        }
+        return resultado;
+    }
+
+    @Override
+    public Optional<RegistroAula> buscarPorTurmaEData(String turmaId, LocalDate data) {
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getTurmaId().equals(turmaId) && registro.getData().equals(data)) return Optional.of(registro);
+        }
+        return Optional.empty();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\TurmaDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.TurmaDAO;
+import com.ssqm.portal.dao.mappers.TurmaMapper;
+import com.ssqm.portal.model.entities.Turma;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public class TurmaDAOFileImpl extends GenericDAOFileImpl<Turma> implements TurmaDAO {
+
+    public TurmaDAOFileImpl() {
+        super("turmas.csv", TurmaMapper.CABECALHO, new TurmaMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Turma turma) {
+        return turma.getId();
+    }
+
+    @Override
+    public Optional<Turma> buscarPorCodigo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getCodigo().equalsIgnoreCase(codigo.trim())) {
+                return Optional.of(turma);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Turma> listarPorDisciplina(String disciplinaId) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getDisciplinaId().equals(disciplinaId)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Turma> listarPorDocente(String docenteId) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getDocentesId().contains(docenteId)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Turma> listarPorPeriodo(PeriodoLetivo periodo) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getPeriodo().equals(periodo)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\UsuarioDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.UsuarioDAO;
+import com.ssqm.portal.dao.mappers.UsuarioMapper;
+import com.ssqm.portal.model.entities.Usuario;
+import com.ssqm.portal.model.valueobjects.CPF;
+
+public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements UsuarioDAO {
+
+    public UsuarioDAOFileImpl() {
+        super("usuarios.csv", UsuarioMapper.CABECALHO, new UsuarioMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Usuario usuario) {
+        return normalizarCpf(usuario.getCpf().numero());
+    }
+
+    @Override
+    public Optional<Usuario> buscarPorCpf(String cpf) {
+        return buscarPorId(normalizarCpf(cpf));
+    }
+
+    @Override
+    public Optional<Usuario> buscarPorEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+
+        for (Usuario usuario : cacheEmMemoria.values()) {
+            if (usuario.getEmail().endereco().equalsIgnoreCase(email.trim())) {
+                return Optional.of(usuario);
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Usuario> listarAtivos() {
+        List<Usuario> ativos = new ArrayList<>();
+        for (Usuario usuario : cacheEmMemoria.values()) {
+            if (usuario.isAtivo()) {
+                ativos.add(usuario);
+            }
+        }
+        return ativos;
+    }
+
+    private String normalizarCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) return "";
+        return new CPF(cpf).numero();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\CampusDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.CampusDAO;
+import com.ssqm.portal.model.entities.Campus;
+
+public class CampusDAOMemoryImpl extends GenericDAOMemoryImpl<Campus> implements CampusDAO {
+    @Override
+    protected String obterIdentificador(Campus entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\CursoDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.CursoDAO;
+import com.ssqm.portal.model.entities.Curso;
+
+public class CursoDAOMemoryImpl extends GenericDAOMemoryImpl<Curso> implements CursoDAO {
+    @Override
+    protected String obterIdentificador(Curso entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\DepartamentoDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
+import com.ssqm.portal.model.entities.Departamento;
+
+public class DepartamentoDAOMemoryImpl extends GenericDAOMemoryImpl<Departamento> implements DepartamentoDAO {
+    @Override
+    protected String obterIdentificador(Departamento entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\DiarioAvaliacoesDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.DiarioAvaliacoesDAO;
+import com.ssqm.portal.model.entities.DiarioAvaliacoes;
+
+public class DiarioAvaliacoesDAOMemoryImpl implements DiarioAvaliacoesDAO {
+    private final Map<String, DiarioAvaliacoes> cache = new HashMap<>();
+
+    @Override
+    public synchronized void salvar(String turmaId, DiarioAvaliacoes diario) {
+        validar(turmaId, diario);
+        if (cache.containsKey(turmaId)) throw new IllegalArgumentException("Já existe diário para a turma: " + turmaId);
+        cache.put(turmaId, diario);
+    }
+
+    @Override
+    public synchronized Optional<DiarioAvaliacoes> buscarPorTurma(String turmaId) {
+        return Optional.ofNullable(cache.get(turmaId));
+    }
+
+    @Override
+    public synchronized List<DiarioAvaliacoes> listarTodos() {
+        return new ArrayList<>(cache.values());
+    }
+
+    @Override
+    public synchronized void atualizar(String turmaId, DiarioAvaliacoes diario) {
+        validar(turmaId, diario);
+        if (!cache.containsKey(turmaId)) throw new IllegalArgumentException("Diário não encontrado: " + turmaId);
+        cache.put(turmaId, diario);
+    }
+
+    @Override
+    public synchronized void deletar(String turmaId) {
+        cache.remove(turmaId);
+    }
+
+    private void validar(String turmaId, DiarioAvaliacoes diario) {
+        if (turmaId == null || turmaId.trim().isEmpty() || diario == null) {
+            throw new IllegalArgumentException("Turma e diário são obrigatórios.");
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\DisciplinaDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.model.entities.Disciplina;
+
+public class DisciplinaDAOMemoryImpl extends GenericDAOMemoryImpl<Disciplina> implements DisciplinaDAO {
+
+    @Override
+    protected String obterIdentificador(Disciplina disciplina) {
+        return disciplina.getCodigo();
+    }
+
+    @Override
+    public Optional<Disciplina> buscarPorCodigo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return buscarPorId(codigo.trim().toUpperCase(Locale.ROOT));
+    }
+
+    @Override
+    public List<Disciplina> listarAtivas() {
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.isAtivo()) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Disciplina> listarPorDepartamento(String departamentoId) {
+        if (departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.getDepartamentoId().equals(departamentoId.trim())) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\GenericDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.GenericDAO;
+
+public abstract class GenericDAOMemoryImpl<T> implements GenericDAO<T, String> {
+
+    protected final Map<String, T> cacheEmMemoria = new LinkedHashMap<>();
+
+    protected abstract String obterIdentificador(T entidade);
+
+    @Override
+    public void salvar(T entidade) {
+        validar(entidade);
+
+        String id = validarIdentificador(obterIdentificador(entidade));
+
+        if (cacheEmMemoria.containsKey(id)) {
+            throw new IllegalArgumentException("Registro já cadastrado: " + id);
+        }
+
+        cacheEmMemoria.put(id, entidade);
+    }
+
+    @Override
+    public Optional<T> buscarPorId(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            return Optional.empty();
+        }
+
+        return Optional.ofNullable(cacheEmMemoria.get(id.trim()));
+    }
+
+    @Override
+    public List<T> listarTodos() {
+        return new ArrayList<>(cacheEmMemoria.values());
+    }
+
+    @Override
+    public void atualizar(T entidade) {
+        validar(entidade);
+
+        String id = validarIdentificador(obterIdentificador(entidade));
+
+        if (!cacheEmMemoria.containsKey(id)) {
+            throw new IllegalArgumentException("Registro não encontrado: " + id);
+        }
+
+        cacheEmMemoria.put(id, entidade);
+    }
+
+    @Override
+    public void deletar(String id) {
+        if (id != null && !id.trim().isEmpty()) {
+            cacheEmMemoria.remove(id.trim());
+        }
+    }
+
+    private void validar(T entidade) {
+        if (entidade == null) {
+            throw new IllegalArgumentException("A entidade não pode ser nula.");
+        }
+    }
+
+    private String validarIdentificador(String id) {
+        if (id == null || id.trim().isEmpty()) {
+            throw new IllegalArgumentException("O identificador não pode ser vazio.");
+        }
+
+        return id.trim();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\GrafoDisciplinasDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.GrafoDisciplinasDAO;
+import com.ssqm.portal.model.entities.GrafoDisciplinas;
+
+public class GrafoDisciplinasDAOMemoryImpl implements GrafoDisciplinasDAO {
+    private GrafoDisciplinas grafo = new GrafoDisciplinas();
+
+    @Override
+    public GrafoDisciplinas carregar() {
+        return grafo;
+    }
+
+    @Override
+    public void salvar(GrafoDisciplinas novoGrafo) {
+        if (novoGrafo == null) {
+            throw new IllegalArgumentException("O grafo não pode ser nulo.");
+        }
+        grafo = novoGrafo;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\MatriculaDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.MatriculaDAO;
+import com.ssqm.portal.model.entities.MatriculaTurma;
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
+
+public class MatriculaDAOMemoryImpl extends GenericDAOMemoryImpl<MatriculaTurma> implements MatriculaDAO {
+
+    @Override
+    protected String obterIdentificador(MatriculaTurma matricula) {
+        return matricula.getId();
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorDiscente(String discenteId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorTurma(String turmaId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId)) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarPorSituacao(SituacaoMatriculaTurma situacao) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getSituacao() == situacao) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<MatriculaTurma> listarEmCursoPorDiscente(String discenteId) {
+        List<MatriculaTurma> resultado = new ArrayList<>();
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)
+                    && matricula.getSituacao() == SituacaoMatriculaTurma.EM_CURSO) {
+                resultado.add(matricula);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public Optional<MatriculaTurma> buscarPorDiscenteETurma(String discenteId, String turmaId) {
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getDiscenteId().equals(discenteId)
+                    && matricula.getTurmaId().equals(turmaId)) {
+                return Optional.of(matricula);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public int contarPorTurma(String turmaId) {
+        int quantidade = 0;
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId)) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+
+    @Override
+    public int contarPorTurmaESituacao(String turmaId, SituacaoMatriculaTurma situacao) {
+        int quantidade = 0;
+        for (MatriculaTurma matricula : cacheEmMemoria.values()) {
+            if (matricula.getTurmaId().equals(turmaId) && matricula.getSituacao() == situacao) {
+                quantidade++;
+            }
+        }
+        return quantidade;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\MatrizCurricularDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
+import com.ssqm.portal.model.entities.MatrizCurricular;
+
+public class MatrizCurricularDAOMemoryImpl extends GenericDAOMemoryImpl<MatrizCurricular> implements MatrizCurricularDAO {
+    @Override
+    protected String obterIdentificador(MatrizCurricular entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\PapelInstitucionalDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
+import com.ssqm.portal.model.entities.Discente;
+import com.ssqm.portal.model.entities.Docente;
+import com.ssqm.portal.model.entities.PapelInstitucional;
+import com.ssqm.portal.model.entities.Servidor;
+import com.ssqm.portal.model.entities.TAE;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+
+public class PapelInstitucionalDAOMemoryImpl
+        extends GenericDAOMemoryImpl<PapelInstitucional>
+        implements PapelInstitucionalDAO {
+
+    @Override
+    protected String obterIdentificador(PapelInstitucional papel) {
+        return papel.getId();
+    }
+
+    @Override
+    public List<PapelInstitucional> listarPorUsuario(String idUsuario) {
+        List<PapelInstitucional> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel.getIdUsuario().equals(idUsuario)) {
+                resultado.add(papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<PapelInstitucional> listarPorPerfil(PerfilAcesso perfil) {
+        List<PapelInstitucional> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel.getPerfilAcesso() == perfil) {
+                resultado.add(papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Discente> listarApenasDiscentes() {
+        List<Discente> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Discente) {
+                resultado.add((Discente) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Docente> listarApenasDocentes() {
+        List<Docente> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Docente) {
+                resultado.add((Docente) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<TAE> listarApenasTAEs() {
+        List<TAE> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof TAE) {
+                resultado.add((TAE) papel);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Servidor> listarServidores() {
+        List<Servidor> resultado = new ArrayList<>();
+        for (PapelInstitucional papel : cacheEmMemoria.values()) {
+            if (papel instanceof Servidor) {
+                resultado.add((Servidor) papel);
+            }
+        }
+        return resultado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\PresencaDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.PresencaDAO;
+import com.ssqm.portal.model.entities.RegistroAula;
+
+public class PresencaDAOMemoryImpl extends GenericDAOMemoryImpl<RegistroAula> implements PresencaDAO {
+    @Override
+    protected String obterIdentificador(RegistroAula registro) { return registro.getId(); }
+
+    @Override
+    public List<RegistroAula> listarPorTurma(String turmaId) {
+        List<RegistroAula> resultado = new ArrayList<>();
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getTurmaId().equals(turmaId)) resultado.add(registro);
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<RegistroAula> listarPorMatricula(String matriculaId) {
+        List<RegistroAula> resultado = new ArrayList<>();
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getPresencas().containsKey(matriculaId)) resultado.add(registro);
+        }
+        return resultado;
+    }
+
+    @Override
+    public Optional<RegistroAula> buscarPorTurmaEData(String turmaId, LocalDate data) {
+        for (RegistroAula registro : cacheEmMemoria.values()) {
+            if (registro.getTurmaId().equals(turmaId) && registro.getData().equals(data)) return Optional.of(registro);
+        }
+        return Optional.empty();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\TurmaDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.TurmaDAO;
+import com.ssqm.portal.model.entities.Turma;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public class TurmaDAOMemoryImpl extends GenericDAOMemoryImpl<Turma> implements TurmaDAO {
+
+    @Override
+    protected String obterIdentificador(Turma turma) {
+        return turma.getId();
+    }
+
+    @Override
+    public Optional<Turma> buscarPorCodigo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getCodigo().equalsIgnoreCase(codigo.trim())) {
+                return Optional.of(turma);
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Turma> listarPorDisciplina(String disciplinaId) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getDisciplinaId().equals(disciplinaId)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Turma> listarPorDocente(String docenteId) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getDocentesId().contains(docenteId)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Turma> listarPorPeriodo(PeriodoLetivo periodo) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : cacheEmMemoria.values()) {
+            if (turma.getPeriodo().equals(periodo)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\UsuarioDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.UsuarioDAO;
+import com.ssqm.portal.model.entities.Usuario;
+import com.ssqm.portal.model.valueobjects.CPF;
+
+public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implements UsuarioDAO {
+
+    @Override
+    protected String obterIdentificador(Usuario usuario) {
+        return normalizarCpf(usuario.getCpf().numero());
+    }
+
+    @Override
+    public Optional<Usuario> buscarPorCpf(String cpf) {
+        return buscarPorId(normalizarCpf(cpf));
+    }
+
+    @Override
+    public Optional<Usuario> buscarPorEmail(String email) {
+        if (email == null) {
+            return Optional.empty();
+        }
+
+        for (Usuario usuario : cacheEmMemoria.values()) {
+            if (usuario.getEmail().endereco().equalsIgnoreCase(email.trim())) {
+                return Optional.of(usuario);
+            }
+        }
+
+        return Optional.empty();
+    }
+
+    @Override
+    public List<Usuario> listarAtivos() {
+        List<Usuario> ativos = new ArrayList<>();
+        for (Usuario usuario : cacheEmMemoria.values()) {
+            if (usuario.isAtivo()) {
+                ativos.add(usuario);
+            }
+        }
+        return ativos;
+    }
+
+    private String normalizarCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) return "";
+        return new CPF(cpf).numero();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\CampusDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.Campus;
+
+public interface CampusDAO extends GenericDAO<Campus, String> {
+
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\CursoDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.Curso;
+
+public interface CursoDAO extends GenericDAO<Curso, String> {
+
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\DepartamentoDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.Departamento;
+
+public interface DepartamentoDAO extends GenericDAO<Departamento, String> {
+
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\DiarioAvaliacoesDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.entities.DiarioAvaliacoes;
+
+public interface DiarioAvaliacoesDAO {
+
+    void salvar(String turmaId, DiarioAvaliacoes diario);
+
+    Optional<DiarioAvaliacoes> buscarPorTurma(String turmaId);
+
+    List<DiarioAvaliacoes> listarTodos();
+
+    void atualizar(String turmaId, DiarioAvaliacoes diario);
+
+    void deletar(String turmaId);
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\DisciplinaDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.Disciplina;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface DisciplinaDAO extends GenericDAO<Disciplina, String> {
+    Optional<Disciplina> buscarPorCodigo(String codigo);
+    
+    List<Disciplina> listarAtivas();
+    List<Disciplina> listarPorDepartamento(String departamentoId);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\GenericDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface GenericDAO<T, ID> {
+
+    void salvar(T entidade);
+
+    Optional<T> buscarPorId(ID id);
+
+    List<T> listarTodos();
+
+    void atualizar(T entidade);
+
+    void deletar(ID id);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\GrafoDisciplinasDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.GrafoDisciplinas;
+
+public interface GrafoDisciplinasDAO {
+    GrafoDisciplinas carregar();
+    
+    void salvar(GrafoDisciplinas grafo);
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\MatriculaDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.entities.MatriculaTurma;
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
+
+public interface MatriculaDAO extends GenericDAO<MatriculaTurma, String> {
+
+    List<MatriculaTurma> listarPorDiscente(String discenteId);
+
+    List<MatriculaTurma> listarPorTurma(String turmaId);
+
+    List<MatriculaTurma> listarPorSituacao(SituacaoMatriculaTurma situacao);
+
+    List<MatriculaTurma> listarEmCursoPorDiscente(String discenteId);
+
+    Optional<MatriculaTurma> buscarPorDiscenteETurma(String discenteId, String turmaId);
+
+    int contarPorTurma(String turmaId);
+
+    int contarPorTurmaESituacao(String turmaId, SituacaoMatriculaTurma situacao);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\MatrizCurricularDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.MatrizCurricular;
+
+public interface MatrizCurricularDAO extends GenericDAO<MatrizCurricular, String> {
+
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\PapelInstitucionalDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+
+import com.ssqm.portal.model.entities.Discente;
+import com.ssqm.portal.model.entities.Docente;
+import com.ssqm.portal.model.entities.PapelInstitucional;
+import com.ssqm.portal.model.entities.Servidor;
+import com.ssqm.portal.model.entities.TAE;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+
+public interface PapelInstitucionalDAO extends GenericDAO<PapelInstitucional, String> {
+
+    List<PapelInstitucional> listarPorUsuario(String idUsuario);
+
+    List<PapelInstitucional> listarPorPerfil(PerfilAcesso perfil);
+
+    List<Discente> listarApenasDiscentes();
+
+    List<Docente> listarApenasDocentes();
+
+    List<TAE> listarApenasTAEs();
+
+    List<Servidor> listarServidores();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\PresencaDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.entities.RegistroAula;
+
+public interface PresencaDAO extends GenericDAO<RegistroAula, String> {
+
+    List<RegistroAula> listarPorTurma(String turmaId);
+
+    List<RegistroAula> listarPorMatricula(String matriculaTurmaId);
+
+    Optional<RegistroAula> buscarPorTurmaEData(String turmaId, LocalDate data);
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\TurmaDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.entities.Turma;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public interface TurmaDAO extends GenericDAO<Turma, String> {
+
+    Optional<Turma> buscarPorCodigo(String codigo);
+
+    List<Turma> listarPorDisciplina(String disciplinaId);
+
+    List<Turma> listarPorDocente(String docenteId);
+
+    List<Turma> listarPorPeriodo(PeriodoLetivo periodo);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\UsuarioDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.entities.Usuario;
+
+public interface UsuarioDAO extends GenericDAO<Usuario, String> {
+
+    Optional<Usuario> buscarPorCpf(String cpf);
+
+    Optional<Usuario> buscarPorEmail(String email);
+
+    List<Usuario> listarAtivos();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\CampusMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import com.ssqm.portal.model.entities.Campus;
+import com.ssqm.portal.model.enums.TipoCampus;
+import com.ssqm.portal.model.enums.UF;
+import com.ssqm.portal.model.valueobjects.Endereco;
+
+public class CampusMapper implements CsvMapper<Campus> {
+
+    public static final String[] CABECALHO = {
+        "ID",            
+        "CODIGO",        
+        "NOME",          
+        "TIPO",          
+        "CAMPUS_PAI_ID", 
+        "CEP",           
+        "LOGRADOURO",   
+        "NUMERO",        
+        "COMPLEMENTO",   
+        "CIDADE",        
+        "BAIRRO",        
+        "UF",            
+        "ATIVO"          
+    };
+
+    @Override
+    public String[] paraColunas(Campus campus) {
+        Endereco endereco = campus.getEndereco();
+        return new String[] {
+            campus.getId(),
+            campus.getCodigo(),
+            campus.getNome(),
+            campus.getTipo().name(),
+            campus.getCampusPaiId().orElse(""),
+            endereco.cep(),
+            endereco.logradouro(),
+            endereco.numero(),
+            textoOuVazio(endereco.complementoValor()),
+            endereco.cidade(),
+            endereco.bairro(),
+            endereco.uf().name(),
+            String.valueOf(campus.isAtivo())
+        };
+    }
+
+    @Override
+    public Campus deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de campus inválido.");
+        }
+
+        if (!colunas[0].equals(colunas[1].trim().toUpperCase())) {
+            throw new IllegalArgumentException("O ID do campus deve ser igual ao código.");
+        }
+
+        Endereco endereco = new Endereco(
+            colunas[5],
+            colunas[6],
+            colunas[7],
+            vazioOuNulo(colunas[8]),
+            colunas[9],
+            colunas[10],
+            UF.valueOf(colunas[11])
+        );
+
+        return Campus.recriar(
+            colunas[0],
+            colunas[1],
+            colunas[2],
+            TipoCampus.valueOf(colunas[3]),
+            vazioOuNulo(colunas[4]),
+            endereco,
+            Boolean.parseBoolean(colunas[12])
+        );
+    }
+
+    private String textoOuVazio(String valor) {
+        return valor == null ? "" : valor;
+    }
+
+    private String vazioOuNulo(String valor) {
+        return valor == null || valor.isEmpty() ? null : valor;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\CsvMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+public interface CsvMapper<T> {
+    String[] paraColunas(T entidade);
+    T deColunas(String[] colunas);
+
+    default boolean aceitaCabecalho(String[] cabecalhoLido, String[] cabecalhoAtual) {
+        return java.util.Arrays.equals(cabecalhoLido, cabecalhoAtual);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\CursoMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import com.ssqm.portal.model.entities.Curso;
+import com.ssqm.portal.model.enums.ModalidadeCurso;
+import com.ssqm.portal.model.enums.NivelEnsino;
+import com.ssqm.portal.model.enums.Turno;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public class CursoMapper implements CsvMapper<Curso> {
+
+    public static final String[] CABECALHO = {
+        "ID",              
+        "CODIGO",          
+        "NOME",            
+        "TURNO",           
+        "ENSINO",          
+        "PERIODO_INICIAL", 
+        "MODALIDADE",      
+        "CAMPUS_ID",       
+        "DEPARTAMENTO_ID", 
+        "ATIVO"            
+    };
+
+    @Override
+    public String[] paraColunas(Curso curso) {
+        String periodo = curso.getPeriodoInicial().getAno()
+            + "-"
+            + curso.getPeriodoInicial().getSemestre().getCodigo();
+
+        return new String[] {
+            curso.getId(),
+            curso.getCodigo(),
+            curso.getNome(),
+            curso.getTurno().name(),
+            curso.getEnsino().name(),
+            periodo,
+            curso.getModalidade().name(),
+            curso.getCampusId(),
+            curso.getDepartamentoId().orElse(""),
+            String.valueOf(curso.isAtivo())
+        };
+    }
+
+    @Override
+    public Curso deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de curso inválido.");
+        }
+
+        String idEsperado = colunas[7].trim().toUpperCase()
+            + "_Curso_"
+            + colunas[1].trim().toUpperCase();
+
+        if (!colunas[0].equals(idEsperado)) {
+            throw new IllegalArgumentException("ID de curso incompatível com campus e código.");
+        }
+
+        return Curso.recriar(
+            colunas[0],
+            colunas[1],
+            colunas[2],
+            Turno.valueOf(colunas[3]),
+            NivelEnsino.valueOf(colunas[4]),
+            PeriodoLetivo.parsePeriodo(colunas[5]),
+            ModalidadeCurso.valueOf(colunas[6]),
+            colunas[7],
+            vazioOuNulo(colunas[8]),
+            Boolean.parseBoolean(colunas[9])
+        );
+    }
+
+    private String vazioOuNulo(String valor) {
+        return valor == null || valor.isEmpty() ? null : valor;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\DepartamentoMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.ssqm.portal.model.entities.Departamento;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.util.CsvUtils;
+
+public class DepartamentoMapper implements CsvMapper<Departamento> {
+
+    public static final String[] CABECALHO = {
+        "ID",
+        "CODIGO",
+        "NOME",
+        "CAMPUS_ID",
+        "AREAS",
+        "ATIVO"
+    };
+
+    @Override
+    public String[] paraColunas(Departamento departamento) {
+        String[] areas = new String[departamento.getAreas().size()];
+        int indice = 0;
+
+        for (AreaConhecimento area : departamento.getAreas()) {
+            areas[indice] = CsvUtils.juntarCamposInternos(
+                new String[] { area.getCodigoCapes(), area.getNome() }
+            );
+            indice++;
+        }
+
+        return new String[] {
+            departamento.getId(),
+            departamento.getCodigo(),
+            departamento.getNome(),
+            departamento.getCampusId(),
+            CsvUtils.juntarCamposInternos(areas),
+            String.valueOf(departamento.isAtivo())
+        };
+    }
+
+    @Override
+    public Departamento deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de departamento inválido.");
+        }
+
+        String idEsperado = colunas[3].trim().toUpperCase()
+            + "_Departamento_"
+            + colunas[1].trim().toUpperCase();
+
+        if (!colunas[0].equals(idEsperado)) {
+            throw new IllegalArgumentException("ID de departamento incompatível com campus e código.");
+        }
+
+        Set<AreaConhecimento> areas = new HashSet<>();
+        for (String registro : CsvUtils.separarCamposInternos(colunas[4])) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+            String[] dados = CsvUtils.separarCamposInternos(registro);
+            if (dados.length != 2) {
+                throw new IllegalArgumentException("Área de conhecimento inválida.");
+            }
+            areas.add(new AreaConhecimento(dados[0], dados[1]));
+        }
+
+        return Departamento.recriar(
+            colunas[0],
+            colunas[1],
+            colunas[2],
+            areas,
+            colunas[3],
+            Boolean.parseBoolean(colunas[5])
+        );
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\DiarioAvaliacoesMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.model.entities.Avaliacao;
+import com.ssqm.portal.model.entities.DiarioAvaliacoes;
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.util.CsvUtils;
+
+public class DiarioAvaliacoesMapper {
+
+    public static final String[] CABECALHO = {
+        "TURMA_ID",
+        "SISTEMA_AVALIACAO",
+        "AVALIACOES"
+    };
+
+    public String[] paraColunas(String turmaId, DiarioAvaliacoes diario) {
+        List<String> lista = new ArrayList<>();
+
+        for (Avaliacao a : diario.getAvaliacoes()) {
+            lista.add(
+                CsvUtils.juntarCamposInternos(
+                    new String[] {
+                        a.getId(),
+                        a.getNome(),
+                        a.getPeso().toPlainString(),
+                        a.getTipo().name(),
+                        String.valueOf(a.getUnidade())
+                    }
+                )
+            );
+        }
+
+        return new String[] {
+            turmaId,
+            diario.getSistemaAvaliacao().name(),
+            CsvUtils.juntarCamposInternos(lista.toArray(new String[0]))
+        };
+    }
+
+    public DiarioAvaliacoes deColunas(String[] x) {
+        if (x == null || x.length != 3) {
+            throw new IllegalArgumentException("Registro de diário de avaliações inválido.");
+        }
+
+        List<Avaliacao> avaliacoes = new ArrayList<>();
+
+        for (String registro : CsvUtils.separarCamposInternos(x[2])) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+
+            String[] v = CsvUtils.separarCamposInternos(registro);
+            if (v.length != 5) {
+                throw new IllegalArgumentException(
+                    "Avaliação inválida no diário da turma " + x[0]
+                );
+            }
+
+            avaliacoes.add(
+                Avaliacao.recriar(
+                    v[0],
+                    v[1],
+                    new BigDecimal(v[2]),
+                    TipoAvaliacao.valueOf(v[3]),
+                    Integer.parseInt(v[4])
+                )
+            );
+        }
+
+        return DiarioAvaliacoes.recriar(avaliacoes, TipoSistemaAvaliacao.valueOf(x[1]));
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\DisciplinaMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.model.entities.Disciplina;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.model.valueobjects.Assunto;
+import com.ssqm.portal.util.CsvUtils;
+
+public class DisciplinaMapper implements CsvMapper<Disciplina> {
+
+    public static final String[] CABECALHO = {
+        "CODIGO",
+        "NOME",
+        "DEPARTAMENTO_ID",
+        "AREA_CODIGO_CAPES",
+        "AREA_NOME",
+        "CREDITOS",
+        "CARGA_HORARIA",
+        "EMENTA_RESUMO",
+        "ATIVO",
+        "ASSUNTOS",
+        "SISTEMA_AVALIACAO"
+    };
+
+    @Override
+    public String[] paraColunas(Disciplina disciplina) {
+        List<String> assuntos = new ArrayList<>();
+
+        for (Assunto assunto : disciplina.getAssuntos()) {
+            assuntos.add(
+                CsvUtils.juntarCamposInternos(
+                    new String[] {
+                        Integer.toString(assunto.ordem()),
+                        assunto.titulo(),
+                        assunto.detalhamento(),
+                        assunto.cargaHorariaEstimada().toString()
+                    }
+                )
+            );
+        }
+
+        return new String[] {
+            disciplina.getCodigo(),
+            disciplina.getNome(),
+            disciplina.getDepartamentoId(),
+            disciplina.getArea().codigoCapes(),
+            disciplina.getArea().nome(),
+            Integer.toString(disciplina.getCreditos()),
+            disciplina.getCargaHoraria().toString(),
+            disciplina.getEmentaResumo(),
+            Boolean.toString(disciplina.isAtivo()),
+            CsvUtils.juntarCamposInternos(assuntos.toArray(new String[0])),
+            disciplina.getSistemaAvaliacao().name()
+        };
+    }
+
+    @Override
+    public Disciplina deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException(
+                "Registro de disciplina com quantidade de colunas inválida."
+            );
+        }
+
+        List<Assunto> assuntos = new ArrayList<>();
+
+        for (String registro : CsvUtils.separarCamposInternos(colunas[9])) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+
+            String[] dados = CsvUtils.separarCamposInternos(registro);
+            if (dados.length != 4) {
+                throw new IllegalArgumentException(
+                    "Registro de assunto inválido na disciplina " + colunas[0] + "."
+                );
+            }
+
+            assuntos.add(
+                new Assunto(
+                    Integer.parseInt(dados[0]),
+                    dados[1],
+                    dados[2],
+                    Duration.parse(dados[3])
+                )
+            );
+        }
+
+        return Disciplina.recriar(
+            colunas[0],
+            booleano(colunas[8]),
+            colunas[1],
+            colunas[2],
+            new AreaConhecimento(colunas[3], colunas[4]),
+            Integer.parseInt(colunas[5]),
+            Duration.parse(colunas[6]),
+            colunas[7],
+            assuntos,
+            TipoSistemaAvaliacao.valueOf(colunas[10])
+        );
+    }
+
+    private boolean booleano(String valor) {
+        if ("true".equalsIgnoreCase(valor)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(valor)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Valor booleano inválido: " + valor);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\GrafoDisciplinasMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import com.ssqm.portal.model.entities.CompCurricular;
+import com.ssqm.portal.model.entities.GrafoDisciplinas;
+import com.ssqm.portal.model.enums.NaturezaDisciplina;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class GrafoDisciplinasMapper {
+
+    public static final String[] CABECALHO = {
+        "TIPO",
+        "DISCIPLINA_ID",
+        "NATUREZA",
+        "PERIODO_OTIMO",
+        "RELACIONADA_ID"
+    };
+
+    public List<String[]> paraLinhas(GrafoDisciplinas grafo) {
+        List<String[]> linhas = new ArrayList<>();
+
+        for (CompCurricular componente : grafo.getVertices()) {
+            linhas.add(
+                new String[] {
+                    "VERTICE",
+                    componente.getDisciplinaId(),
+                    componente.getNatureza().name(),
+                    String.valueOf(componente.getPeriodoOtimo()),
+                    ""
+                }
+            );
+        }
+
+        for (CompCurricular componente : grafo.getVertices()) {
+            for (CompCurricular pre : grafo.getPreRequisitos(componente)) {
+                linhas.add(
+                    new String[] {
+                        "PRE",
+                        componente.getDisciplinaId(),
+                        "",
+                        "",
+                        pre.getDisciplinaId()
+                    }
+                );
+            }
+
+            for (CompCurricular co : grafo.getCoRequisitos(componente)) {
+                if (componente.getDisciplinaId().compareTo(co.getDisciplinaId()) < 0) {
+                    linhas.add(
+                        new String[] {
+                            "CO",
+                            componente.getDisciplinaId(),
+                            "",
+                            "",
+                            co.getDisciplinaId()
+                        }
+                    );
+                }
+            }
+        }
+
+        return linhas;
+    }
+
+    public GrafoDisciplinas deLinhas(List<String[]> linhas) {
+        GrafoDisciplinas grafo = new GrafoDisciplinas();
+        Map<String, CompCurricular> componentes = new HashMap<>();
+
+        for (String[] colunas : linhas) {
+            if (colunas.length >= 5 && "VERTICE".equals(colunas[0])) {
+                CompCurricular componente = new CompCurricular(
+                    colunas[1],
+                    NaturezaDisciplina.valueOf(colunas[2]),
+                    Integer.parseInt(colunas[3])
+                );
+                grafo.addComponente(componente);
+                componentes.put(colunas[1], componente);
+            }
+        }
+
+        for (String[] colunas : linhas) {
+            if (colunas.length < 5 || (!"PRE".equals(colunas[0]) && !"CO".equals(colunas[0]))) {
+                continue;
+            }
+
+            CompCurricular origem = componentes.get(colunas[1]);
+            CompCurricular destino = componentes.get(colunas[4]);
+
+            if (origem == null || destino == null) {
+                throw new IllegalArgumentException(
+                    "Aresta referencia componente inexistente no grafo."
+                );
+            }
+
+            if ("PRE".equals(colunas[0])) {
+                grafo.addPreRequisito(origem, destino);
+            } else {
+                grafo.addCoRequisito(origem, destino);
+            }
+        }
+
+        return grafo;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\MatriculaMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import com.ssqm.portal.model.entities.MatriculaTurma;
+import com.ssqm.portal.model.enums.Conceito;
+import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
+import com.ssqm.portal.model.enums.DesfechoMatricula;
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaConceito;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
+import com.ssqm.portal.model.valueobjects.Percentual;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
+import com.ssqm.portal.util.CsvUtils;
+
+public class MatriculaMapper implements CsvMapper<MatriculaTurma> {
+
+    public static final String[] CABECALHO = {
+        "ID",
+        "SITUACAO",
+        "DISCENTE_ID",
+        "TURMA_ID",
+        "SUBTURMA_ID",
+        "SISTEMA_AVALIACAO",
+        "NOTAS",
+        "RESULTADO_DESFECHO",
+        "RESULTADO_CRITERIO",
+        "RESULTADO_NOTA_TIPO",
+        "RESULTADO_NOTA_VALOR",
+        "RESULTADO_FREQUENCIA"
+    };
+
+    @Override
+    public String[] paraColunas(MatriculaTurma matricula) {
+        String[] notas = new String[matricula.getNotas().size() * 3];
+        int indice = 0;
+
+        for (Map.Entry<String, Nota> entrada : matricula.getNotas().entrySet()) {
+            notas[indice] = entrada.getKey();
+            notas[indice + 1] = tipoNota(entrada.getValue());
+            notas[indice + 2] = valorNota(entrada.getValue());
+            indice = indice + 3;
+        }
+
+        ResultadoConclusaoMatricula resultado = matricula.getResultado().orElse(null);
+        Nota notaFinal = null;
+        if (resultado != null) {
+            notaFinal = resultado.notaFinal();
+        }
+
+        String desfecho = "";
+        String criterio = "";
+        String tipo = "";
+        String valor = "";
+        String frequencia = "";
+
+        if (resultado != null) {
+            desfecho = resultado.desfecho().name();
+            criterio = resultado.criterio().name();
+            tipo = tipoNota(notaFinal);
+            valor = valorNota(notaFinal);
+            frequencia = resultado.frequenciaFinal().valor().toPlainString();
+        }
+
+        return new String[] {
+            matricula.getId(),
+            matricula.getSituacao().name(),
+            matricula.getDiscenteId(),
+            matricula.getTurmaId(),
+            matricula.getSubTurmaId().orElse(""),
+            matricula.getTipoSistemaAvaliacao().name(),
+            CsvUtils.juntarCamposInternos(notas),
+            desfecho,
+            criterio,
+            tipo,
+            valor,
+            frequencia
+        };
+    }
+
+    @Override
+    public MatriculaTurma deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de matrícula inválido.");
+        }
+
+        String[] dadosNotas = CsvUtils.separarCamposInternos(colunas[6]);
+        if (dadosNotas.length % 3 != 0) {
+            throw new IllegalArgumentException("Lista de notas inválida.");
+        }
+
+        Map<String, Nota> notas = new LinkedHashMap<>();
+        for (int i = 0; i < dadosNotas.length; i = i + 3) {
+            notas.put(dadosNotas[i], lerNota(dadosNotas[i + 1], dadosNotas[i + 2]));
+        }
+
+        ResultadoConclusaoMatricula resultado = null;
+        boolean temResultado = false;
+        for (int i = 7; i < 12; i++) {
+            if (!colunas[i].isEmpty()) {
+                temResultado = true;
+            }
+        }
+
+        if (temResultado) {
+            for (int i = 7; i < 12; i++) {
+                if (colunas[i].isEmpty()) {
+                    throw new IllegalArgumentException(
+                        "Os campos do resultado da matrícula devem ser preenchidos em conjunto."
+                    );
+                }
+            }
+            resultado = ResultadoConclusaoMatricula.recriar(
+                DesfechoMatricula.valueOf(colunas[7]),
+                CriterioConclusaoMatricula.valueOf(colunas[8]),
+                lerNota(colunas[9], colunas[10]),
+                new Percentual(new BigDecimal(colunas[11]))
+            );
+        }
+
+        String subturmaId = colunas[4].isEmpty() ? null : colunas[4];
+
+        return MatriculaTurma.recriar(
+            colunas[0],
+            SituacaoMatriculaTurma.valueOf(colunas[1]),
+            notas,
+            resultado,
+            colunas[2],
+            colunas[3],
+            subturmaId,
+            TipoSistemaAvaliacao.valueOf(colunas[5])
+        );
+    }
+
+    private String tipoNota(Nota nota) {
+        if (nota instanceof NotaNumerica) {
+            return "NUMERICA";
+        }
+        if (nota instanceof NotaConceito) {
+            return "CONCEITO";
+        }
+        throw new IllegalArgumentException("Tipo de nota não suportado.");
+    }
+
+    private String valorNota(Nota nota) {
+        if (nota instanceof NotaNumerica) {
+            return ((NotaNumerica) nota).valor().toPlainString();
+        }
+        if (nota instanceof NotaConceito) {
+            return ((NotaConceito) nota).conceito().name();
+        }
+        throw new IllegalArgumentException("Nota não suportada.");
+    }
+
+    private Nota lerNota(String tipo, String valor) {
+        if ("NUMERICA".equals(tipo)) {
+            return new NotaNumerica(new BigDecimal(valor));
+        }
+        if ("CONCEITO".equals(tipo)) {
+            return new NotaConceito(Conceito.valueOf(valor));
+        }
+        throw new IllegalArgumentException("Tipo de nota inválido: " + tipo);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\MatrizCurricularMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import com.ssqm.portal.model.entities.CompCurricular;
+import com.ssqm.portal.model.entities.GrafoDisciplinas;
+import com.ssqm.portal.model.entities.MatrizCurricular;
+import com.ssqm.portal.model.enums.NaturezaDisciplina;
+import com.ssqm.portal.model.enums.Periodicidade;
+import com.ssqm.portal.model.enums.RegimeEnsino;
+import com.ssqm.portal.model.valueobjects.CargaHoraria;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.model.valueobjects.PrazoAnos;
+import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
+import com.ssqm.portal.model.valueobjects.PrazoPeriodos;
+import com.ssqm.portal.util.CsvUtils;
+import java.time.Duration;
+import java.time.Period;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
+
+    public static final String[] CABECALHO = {
+        "ID",
+        "ATIVO",
+        "CURSO_ID",
+        "VIGENCIA",
+        "EXIGE_TCC",
+        "REGIME",
+        "PERIODICIDADE",
+        "CH",
+        "PRAZO_TIPO",
+        "PRAZO_VALOR",
+        "DURACAO_PADRAO",
+        "COMPONENTES",
+        "PRE_REQUISITOS",
+        "CO_REQUISITOS"
+    };
+
+    @Override
+    public String[] paraColunas(MatrizCurricular matriz) {
+        List<String> componentes = new ArrayList<>();
+        List<String> preRequisitos = new ArrayList<>();
+        List<String> coRequisitos = new ArrayList<>();
+
+        for (CompCurricular componente : matriz.getGrafo().getVertices()) {
+            componentes.add(
+                CsvUtils.juntarCamposInternos(
+                    new String[] {
+                        componente.getDisciplinaId(),
+                        componente.getNatureza().name(),
+                        String.valueOf(componente.getPeriodoOtimo())
+                    }
+                )
+            );
+        }
+
+        for (CompCurricular componente : matriz.getGrafo().getVertices()) {
+            for (CompCurricular requisito : matriz.getGrafo().getPreRequisitos(componente)) {
+                preRequisitos.add(
+                    componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
+                );
+            }
+
+            for (CompCurricular requisito : matriz.getGrafo().getCoRequisitos(componente)) {
+                if (componente.getDisciplinaId().compareTo(requisito.getDisciplinaId()) < 0) {
+                    coRequisitos.add(
+                        componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
+                    );
+                }
+            }
+        }
+
+        CargaHoraria carga = matriz.getExigenciaCH();
+        PrazoIntegralizacao prazo = matriz.getPrazoMaximo();
+
+        String tipoPrazo = prazo instanceof PrazoAnos ? "ANOS" : "PERIODOS";
+        String valorPrazo = prazo instanceof PrazoAnos
+            ? ((PrazoAnos) prazo).limiteAnos().toString()
+            : String.valueOf(((PrazoPeriodos) prazo).limitePeriodos());
+        String periodo = matriz.getVigenciaInicial().getAno()
+            + "-"
+            + matriz.getVigenciaInicial().getSemestre().getCodigo();
+
+        String[] cargas = {
+            carga.chObrigatoria().toString(),
+            carga.chOptativa().toString(),
+            carga.chEletiva().toString(),
+            carga.chAtividadesComplementares().toString(),
+            carga.chPraticaProfissional().toString(),
+            carga.chEstagioSupervisionado().toString(),
+            carga.chExtensao().toString()
+        };
+
+        return new String[] {
+            matriz.getId(),
+            String.valueOf(matriz.isAtivo()),
+            matriz.getCursoId(),
+            periodo,
+            String.valueOf(matriz.isExigeTCC()),
+            matriz.getRegime().name(),
+            matriz.getPeriodicidade().name(),
+            CsvUtils.juntarCamposInternos(cargas),
+            tipoPrazo,
+            valorPrazo,
+            matriz.getDuracaoPadrao().toString(),
+            CsvUtils.juntarCamposInternos(componentes.toArray(new String[0])),
+            CsvUtils.juntarCamposInternos(preRequisitos.toArray(new String[0])),
+            CsvUtils.juntarCamposInternos(coRequisitos.toArray(new String[0]))
+        };
+    }
+
+    @Override
+    public MatrizCurricular deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de matriz curricular inválido.");
+        }
+
+        String[] valoresCarga = CsvUtils.separarCamposInternos(colunas[7]);
+        if (valoresCarga.length != 7) {
+            throw new IllegalArgumentException("Carga horária da matriz inválida.");
+        }
+
+        CargaHoraria carga = new CargaHoraria(
+            Duration.parse(valoresCarga[0]),
+            Duration.parse(valoresCarga[1]),
+            Duration.parse(valoresCarga[2]),
+            Duration.parse(valoresCarga[3]),
+            Duration.parse(valoresCarga[4]),
+            Duration.parse(valoresCarga[5]),
+            Duration.parse(valoresCarga[6])
+        );
+
+        PrazoIntegralizacao prazo;
+        if ("ANOS".equals(colunas[8])) {
+            prazo = new PrazoAnos(Period.parse(colunas[9]));
+        } else if ("PERIODOS".equals(colunas[8])) {
+            prazo = new PrazoPeriodos(Integer.parseInt(colunas[9]));
+        } else {
+            throw new IllegalArgumentException("Tipo de prazo da matriz inválido.");
+        }
+
+        GrafoDisciplinas grafo = new GrafoDisciplinas();
+        Map<String, CompCurricular> mapa = new HashMap<>();
+
+        for (String item : CsvUtils.separarCamposInternos(colunas[11])) {
+            if (item.isEmpty()) {
+                continue;
+            }
+
+            String[] dados = CsvUtils.separarCamposInternos(item);
+            if (dados.length != 3) {
+                throw new IllegalArgumentException("Componente curricular inválido.");
+            }
+
+            CompCurricular componente = new CompCurricular(
+                dados[0],
+                NaturezaDisciplina.valueOf(dados[1]),
+                Integer.parseInt(dados[2])
+            );
+            grafo.addComponente(componente);
+            mapa.put(dados[0], componente);
+        }
+
+        adicionarArestas(colunas[12], mapa, grafo, true);
+        adicionarArestas(colunas[13], mapa, grafo, false);
+
+        return MatrizCurricular.recriar(
+            colunas[0],
+            Boolean.parseBoolean(colunas[1]),
+            colunas[2],
+            PeriodoLetivo.parsePeriodo(colunas[3]),
+            grafo,
+            Boolean.parseBoolean(colunas[4]),
+            RegimeEnsino.valueOf(colunas[5]),
+            Periodicidade.valueOf(colunas[6]),
+            carga,
+            prazo,
+            Period.parse(colunas[10])
+        );
+    }
+
+    private void adicionarArestas(
+        String texto,
+        Map<String, CompCurricular> mapa,
+        GrafoDisciplinas grafo,
+        boolean preRequisito
+    ) {
+        for (String item : CsvUtils.separarCamposInternos(texto)) {
+            if (item.isEmpty()) {
+                continue;
+            }
+
+            String[] ids = item.split("~", 2);
+            if (ids.length != 2 || mapa.get(ids[0]) == null || mapa.get(ids[1]) == null) {
+                throw new IllegalArgumentException(
+                    "Relação curricular referencia componente inexistente."
+                );
+            }
+
+            if (preRequisito) {
+                grafo.addPreRequisito(mapa.get(ids[0]), mapa.get(ids[1]));
+            } else {
+                grafo.addCoRequisito(mapa.get(ids[0]), mapa.get(ids[1]));
+            }
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\PapelInstitucionalMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.model.entities.Discente;
+import com.ssqm.portal.model.entities.Docente;
+import com.ssqm.portal.model.entities.HabilitacaoArea;
+import com.ssqm.portal.model.entities.HabilitacaoDisciplina;
+import com.ssqm.portal.model.entities.HabilitacaoDocente;
+import com.ssqm.portal.model.entities.PapelInstitucional;
+import com.ssqm.portal.model.entities.TAE;
+import com.ssqm.portal.model.enums.Cargo;
+import com.ssqm.portal.model.enums.FormaIngresso;
+import com.ssqm.portal.model.enums.ModalidadeIngresso;
+import com.ssqm.portal.model.enums.NivelEscolaridade;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoDiscente;
+import com.ssqm.portal.model.enums.SituacaoENADE;
+import com.ssqm.portal.model.enums.SituacaoFuncional;
+import com.ssqm.portal.model.enums.TipoAproveitamentoCH;
+import com.ssqm.portal.model.enums.Titulacao;
+import com.ssqm.portal.model.enums.VinculoDocente;
+import com.ssqm.portal.model.valueobjects.AproveitamentoCH;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.model.valueobjects.Ingresso;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.model.valueobjects.RegistroConclusao;
+import com.ssqm.portal.model.valueobjects.Siape;
+import com.ssqm.portal.util.CsvUtils;
+
+public class PapelInstitucionalMapper implements CsvMapper<PapelInstitucional> {
+
+    public static final String[] CABECALHO = {
+        "TIPO",
+        "ID",
+        "USUARIO_ID",
+        "PERFIL",
+        "DATA_INICIO",
+        "SITUACAO_FUNCIONAL",
+        "SIAPE",
+        "DOCENTE_VINCULO",
+        "DOCENTE_TITULACAO",
+        "DEPARTAMENTO_ID",
+        "HABILITACOES",
+        "TAE_CARGO",
+        "TAE_SETOR_ID",
+        "TAE_CURSO_ID",
+        "DISCENTE_PERIODO_SAIDA",
+        "DISCENTE_ATIVIDADES",
+        "DISCENTE_SITUACAO",
+        "DISCENTE_CONCLUSAO",
+        "INGRESSO_FORMA",
+        "INGRESSO_MODALIDADE",
+        "INGRESSO_PERIODO",
+        "INGRESSO_INSTITUICAO",
+        "INGRESSO_ESCOLARIDADE",
+        "MATRIZ_CURRICULAR_ID"
+    };
+
+    @Override
+    public String[] paraColunas(PapelInstitucional papel) {
+        String[] colunas = new String[CABECALHO.length];
+        for (int i = 0; i < colunas.length; i++) {
+            colunas[i] = "";
+        }
+
+        colunas[1] = papel.getId();
+        colunas[2] = papel.getIdUsuario();
+        colunas[3] = papel.getPerfilAcesso().name();
+        colunas[4] = papel.getDataInicioVinculo().toString();
+
+        if (papel instanceof TAE) {
+            preencherTAE(colunas, (TAE) papel);
+        } else if (papel instanceof Docente) {
+            preencherDocente(colunas, (Docente) papel);
+        } else if (papel instanceof Discente) {
+            preencherDiscente(colunas, (Discente) papel);
+        } else {
+            throw new IllegalArgumentException("Tipo de papel institucional não suportado.");
+        }
+
+        return colunas;
+    }
+
+    private void preencherTAE(String[] colunas, TAE tae) {
+        colunas[0] = "TAE";
+        colunas[5] = tae.getSituacaoFuncional().name();
+        colunas[6] = tae.getMatriculaSiape().valor();
+        colunas[11] = tae.getCargo().name();
+        colunas[12] = tae.getSetorId();
+        colunas[13] = tae.getCursoVinculadoId().orElse("");
+    }
+
+    private void preencherDocente(String[] colunas, Docente docente) {
+        colunas[0] = "DOCENTE";
+        colunas[5] = docente.getSituacaoFuncional().name();
+        colunas[6] = docente.getMatriculaSiape().valor();
+        colunas[7] = docente.getVinculo().name();
+        colunas[8] = docente.getTitulacao().name();
+        colunas[9] = valorOuVazio(docente.getDepartamentoId());
+        colunas[10] = codificarHabilitacoes(docente.getIdUsuario(), docente.getHabilitacoes());
+    }
+
+    private void preencherDiscente(String[] colunas, Discente discente) {
+        colunas[0] = "DISCENTE";
+        if (discente.getPeriodoSaida().isPresent()) {
+            colunas[14] = formatarPeriodo(discente.getPeriodoSaida().get());
+        }
+        colunas[15] = codificarAtividades(discente.getAtividadesExtras());
+        colunas[16] = discente.getSituacao().name();
+        colunas[17] = codificarConclusao(discente.getConclusao().orElse(null));
+
+        Ingresso ingresso = discente.getIngresso();
+        colunas[18] = ingresso.forma().name();
+        colunas[19] = ingresso.modalidadeIngresso().name();
+        colunas[20] = formatarPeriodo(ingresso.periodoIngresso());
+        colunas[21] = valorOuVazio(ingresso.instituicaoOrigem());
+        colunas[22] = ingresso.escolaridadeAnterior().name();
+        colunas[23] = discente.getMatrizCurricularId();
+    }
+
+    @Override
+    public PapelInstitucional deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de papel institucional inválido.");
+        }
+
+        String id = colunas[1];
+        String usuarioId = colunas[2];
+        PerfilAcesso perfil = PerfilAcesso.valueOf(colunas[3]);
+        LocalDateTime inicio = LocalDateTime.parse(colunas[4]);
+
+        if ("TAE".equals(colunas[0])) {
+            if (!id.equals(colunas[6])) {
+                throw new IllegalArgumentException(
+                    "O ID persistido de TAE deve corresponder ao SIAPE."
+                );
+            }
+            return TAE.recriar(
+                usuarioId,
+                inicio,
+                new Siape(colunas[6]),
+                SituacaoFuncional.valueOf(colunas[5]),
+                Cargo.valueOf(colunas[11]),
+                colunas[12],
+                valorOuNulo(colunas[13]),
+                perfil
+            );
+        }
+
+        if ("DOCENTE".equals(colunas[0])) {
+            if (!id.equals(colunas[6])) {
+                throw new IllegalArgumentException(
+                    "O ID persistido de docente deve corresponder ao SIAPE."
+                );
+            }
+            return Docente.recriar(
+                usuarioId,
+                inicio,
+                new Siape(colunas[6]),
+                SituacaoFuncional.valueOf(colunas[5]),
+                VinculoDocente.valueOf(colunas[7]),
+                Titulacao.valueOf(colunas[8]),
+                valorOuNulo(colunas[9]),
+                decodificarHabilitacoes(usuarioId, colunas[10]),
+                perfil
+            );
+        }
+
+        if ("DISCENTE".equals(colunas[0])) {
+            return recriarDiscente(colunas, id, usuarioId, perfil, inicio);
+        }
+
+        throw new IllegalArgumentException("Tipo de papel institucional desconhecido: " + colunas[0]);
+    }
+
+    private Discente recriarDiscente(
+        String[] colunas,
+        String id,
+        String usuarioId,
+        PerfilAcesso perfil,
+        LocalDateTime inicio
+    ) {
+        PeriodoLetivo periodoSaida = null;
+        if (!colunas[14].isEmpty()) {
+            periodoSaida = PeriodoLetivo.parsePeriodo(colunas[14]);
+        }
+
+        Ingresso ingresso = new Ingresso(
+            FormaIngresso.valueOf(colunas[18]),
+            ModalidadeIngresso.valueOf(colunas[19]),
+            PeriodoLetivo.parsePeriodo(colunas[20]),
+            valorOuNulo(colunas[21]),
+            NivelEscolaridade.valueOf(colunas[22])
+        );
+
+        return Discente.recriar(
+            id,
+            usuarioId,
+            perfil,
+            inicio,
+            periodoSaida,
+            decodificarAtividades(colunas[15]),
+            SituacaoDiscente.valueOf(colunas[16]),
+            decodificarConclusao(colunas[17]),
+            ingresso,
+            colunas[23]
+        );
+    }
+
+    private String codificarAtividades(List<AproveitamentoCH> atividades) {
+        List<String> registros = new ArrayList<>();
+        for (AproveitamentoCH atividade : atividades) {
+            String[] dados = {
+                atividade.tipo().name(),
+                atividade.descricao(),
+                atividade.chValidada().toString(),
+                atividade.dataHomologacao().toString()
+            };
+            registros.add(CsvUtils.juntarCamposInternos(dados));
+        }
+        return CsvUtils.juntarCamposInternos(registros.toArray(new String[0]));
+    }
+
+    private List<AproveitamentoCH> decodificarAtividades(String texto) {
+        List<AproveitamentoCH> atividades = new ArrayList<>();
+        String[] registros = CsvUtils.separarCamposInternos(texto);
+
+        for (String registro : registros) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+            String[] dados = CsvUtils.separarCamposInternos(registro);
+            atividades.add(
+                new AproveitamentoCH(
+                    TipoAproveitamentoCH.valueOf(dados[0]),
+                    dados[1],
+                    Duration.parse(dados[2]),
+                    LocalDate.parse(dados[3])
+                )
+            );
+        }
+        return atividades;
+    }
+
+    private String codificarConclusao(RegistroConclusao conclusao) {
+        if (conclusao == null) {
+            return "";
+        }
+        String[] dados = {
+            conclusao.dataConclusao().toString(),
+            data(conclusao.colacaoGrau()),
+            data(conclusao.expedicaoDiploma()),
+            data(conclusao.dataENADE()),
+            conclusao.situacaoENADE().name(),
+            valorOuVazio(conclusao.tituloTCCInformado())
+        };
+        return CsvUtils.juntarCamposInternos(dados);
+    }
+
+    private RegistroConclusao decodificarConclusao(String texto) {
+        if (texto.isEmpty()) {
+            return null;
+        }
+        String[] dados = CsvUtils.separarCamposInternos(texto);
+        return new RegistroConclusao(
+            LocalDate.parse(dados[0]),
+            dataNula(dados[1]),
+            dataNula(dados[2]),
+            dataNula(dados[3]),
+            SituacaoENADE.valueOf(dados[4]),
+            valorOuNulo(dados[5])
+        );
+    }
+
+    private String codificarHabilitacoes(String docenteId, List<HabilitacaoDocente> habilitacoes) {
+        List<String> registros = new ArrayList<>();
+
+        for (HabilitacaoDocente habilitacao : habilitacoes) {
+            String tipo;
+            String alvo;
+
+            if (habilitacao instanceof HabilitacaoArea) {
+                HabilitacaoArea area = (HabilitacaoArea) habilitacao;
+                tipo = "AREA";
+                alvo = CsvUtils.juntarCamposInternos(
+                    new String[] { area.getArea().codigoCapes(), area.getArea().nome() }
+                );
+            } else {
+                HabilitacaoDisciplina disciplina = (HabilitacaoDisciplina) habilitacao;
+                tipo = "DISCIPLINA";
+                alvo = disciplina.getDisciplinaId();
+            }
+
+            String[] dados = {
+                tipo,
+                habilitacao.getId(),
+                habilitacao.getDataAprovacao().toString(),
+                habilitacao.getNumeroPortaria(),
+                Integer.toString(habilitacao.getNivelPreferencia()),
+                Boolean.toString(habilitacao.isAtivo()),
+                data(habilitacao.getDataAtivacao()),
+                data(habilitacao.getDataInativacao()),
+                alvo
+            };
+            registros.add(CsvUtils.juntarCamposInternos(dados));
+        }
+
+        return CsvUtils.juntarCamposInternos(registros.toArray(new String[0]));
+    }
+
+    private List<HabilitacaoDocente> decodificarHabilitacoes(String docenteId, String texto) {
+        List<HabilitacaoDocente> habilitacoes = new ArrayList<>();
+        String[] registros = CsvUtils.separarCamposInternos(texto);
+
+        for (String registro : registros) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+
+            String[] dados = CsvUtils.separarCamposInternos(registro);
+            String id = dados[1];
+            LocalDate aprovacao = LocalDate.parse(dados[2]);
+            String portaria = dados[3];
+            int preferencia = Integer.parseInt(dados[4]);
+            boolean ativo = lerBooleano(dados[5]);
+            LocalDate ativacao = dataNula(dados[6]);
+            LocalDate inativacao = dataNula(dados[7]);
+
+            if ("AREA".equals(dados[0])) {
+                String[] area = CsvUtils.separarCamposInternos(dados[8]);
+                habilitacoes.add(
+                    HabilitacaoArea.recriar(
+                        id,
+                        aprovacao,
+                        portaria,
+                        preferencia,
+                        ativo,
+                        ativacao,
+                        inativacao,
+                        docenteId,
+                        new AreaConhecimento(area[0], area[1])
+                    )
+                );
+            } else {
+                habilitacoes.add(
+                    HabilitacaoDisciplina.recriar(
+                        id,
+                        aprovacao,
+                        portaria,
+                        preferencia,
+                        ativo,
+                        ativacao,
+                        inativacao,
+                        docenteId,
+                        dados[8]
+                    )
+                );
+            }
+        }
+        return habilitacoes;
+    }
+
+    private boolean lerBooleano(String valor) {
+        if ("true".equalsIgnoreCase(valor)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(valor)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Valor booleano inválido no CSV: " + valor);
+    }
+
+    private String formatarPeriodo(PeriodoLetivo periodo) {
+        return periodo.getAno() + "-" + periodo.getSemestre().getCodigo();
+    }
+
+    private String data(LocalDate data) {
+        if (data == null) {
+            return "";
+        }
+        return data.toString();
+    }
+
+    private LocalDate dataNula(String texto) {
+        if (texto == null || texto.isEmpty()) {
+            return null;
+        }
+        return LocalDate.parse(texto);
+    }
+
+    private String valorOuVazio(String valor) {
+        return valor == null ? "" : valor;
+    }
+
+    private String valorOuNulo(String valor) {
+        return valor == null || valor.isEmpty() ? null : valor;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\RegistroAulaMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.ssqm.portal.model.entities.RegistroAula;
+import com.ssqm.portal.model.enums.TipoPresenca;
+import com.ssqm.portal.model.valueobjects.BlocoHorario;
+import com.ssqm.portal.model.valueobjects.RegistroPresenca;
+import com.ssqm.portal.util.CsvUtils;
+
+public class RegistroAulaMapper implements CsvMapper<RegistroAula> {
+
+    public static final String[] CABECALHO = {
+        "ID",
+        "TURMA_ID",
+        "DATA",
+        "BLOCO_CODIGO",
+        "BLOCO_INICIO",
+        "BLOCO_FIM",
+        "BLOCO_QTE_AULAS",
+        "CONTEUDO",
+        "PRESENCAS"
+    };
+
+    @Override
+    public String[] paraColunas(RegistroAula registro) {
+        String[] presencas = new String[registro.getPresencas().size()];
+        int indice = 0;
+
+        for (Map.Entry<String, RegistroPresenca> entrada : registro.getPresencas().entrySet()) {
+            RegistroPresenca presenca = entrada.getValue();
+            presencas[indice] = CsvUtils.juntarCamposInternos(
+                new String[] {
+                    entrada.getKey(),
+                    String.valueOf(presenca.getQuantidadeFaltas()),
+                    presenca.getTipo().name(),
+                    textoOuVazio(presenca.getJustificativa())
+                }
+            );
+            indice++;
+        }
+
+        BlocoHorario bloco = registro.getBlocoHorario();
+
+        return new String[] {
+            registro.getId(),
+            registro.getTurmaId(),
+            registro.getData().toString(),
+            bloco.getCodigo(),
+            bloco.getInicio().toString(),
+            bloco.getFim().toString(),
+            String.valueOf(bloco.getQteAulas()),
+            registro.getConteudo(),
+            CsvUtils.juntarCamposInternos(presencas)
+        };
+    }
+
+    @Override
+    public RegistroAula deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de aula inválido.");
+        }
+
+        Map<String, RegistroPresenca> presencas = new HashMap<>();
+
+        for (String item : CsvUtils.separarCamposInternos(colunas[8])) {
+            if (item.isEmpty()) {
+                continue;
+            }
+
+            String[] dados = CsvUtils.separarCamposInternos(item);
+            if (dados.length != 4) {
+                throw new IllegalArgumentException("Registro de presença inválido.");
+            }
+
+            String justificativa = dados[3].isEmpty() ? null : dados[3];
+            presencas.put(
+                dados[0],
+                RegistroPresenca.recriar(
+                    Integer.parseInt(dados[1]),
+                    justificativa,
+                    TipoPresenca.valueOf(dados[2])
+                )
+            );
+        }
+
+        BlocoHorario bloco = new BlocoHorario(
+            colunas[3],
+            LocalTime.parse(colunas[4]),
+            LocalTime.parse(colunas[5]),
+            Integer.parseInt(colunas[6])
+        );
+
+        return RegistroAula.recriar(
+            colunas[0],
+            presencas,
+            colunas[1],
+            LocalDate.parse(colunas[2]),
+            bloco,
+            colunas[7]
+        );
+    }
+
+    private String textoOuVazio(String valor) {
+        return valor == null ? "" : valor;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\TurmaMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.LocalTime;
+import java.util.HashSet;
+import java.util.Set;
+
+import com.ssqm.portal.model.entities.Turma;
+import com.ssqm.portal.model.enums.DiaSemana;
+import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.enums.StatusTurma;
+import com.ssqm.portal.model.enums.TipoTurma;
+import com.ssqm.portal.model.valueobjects.BlocoHorario;
+import com.ssqm.portal.model.valueobjects.HorarioAula;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.util.CsvUtils;
+
+public class TurmaMapper implements CsvMapper<Turma> {
+
+    public static final String[] CABECALHO = {
+        "ID",
+        "TIPO",
+        "TURMA_PAI_ID",
+        "CODIGO",
+        "DISCIPLINA_ID",
+        "PERIODO",
+        "DOCENTES",
+        "VAGAS_DISPONIVEIS",
+        "VAGAS_TOTAIS",
+        "HORARIOS",
+        "STATUS",
+        "REGRA_RECUPERACAO"
+    };
+
+    @Override
+    public String[] paraColunas(Turma turma) {
+        String[] docentes = turma.getDocentesId().toArray(new String[0]);
+        String docentesTexto = CsvUtils.juntarCamposInternos(docentes);
+
+        String[] horarios = new String[turma.getHorarios().size()];
+        int indice = 0;
+
+        for (HorarioAula horario : turma.getHorarios()) {
+            BlocoHorario bloco = horario.getBlocoHorario();
+            String[] dados = {
+                horario.getDiaSemana().name(),
+                bloco.codigo(),
+                bloco.inicio().toString(),
+                bloco.fim().toString(),
+                Integer.toString(bloco.qteAulas())
+            };
+            horarios[indice] = CsvUtils.juntarCamposInternos(dados);
+            indice++;
+        }
+
+        String regra = "";
+        if (turma.getRegraRecuperacao().isPresent()) {
+            regra = turma.getRegraRecuperacao().get().name();
+        }
+
+        return new String[] {
+            turma.getId(),
+            turma.getTipoTurma().name(),
+            turma.getTurmaPaiId().orElse(""),
+            turma.getCodigo(),
+            turma.getDisciplinaId(),
+            formatarPeriodo(turma.getPeriodo()),
+            docentesTexto,
+            Integer.toString(turma.getVagasDisponiveis()),
+            Integer.toString(turma.getVagasTotais()),
+            CsvUtils.juntarCamposInternos(horarios),
+            turma.getStatus().name(),
+            regra
+        };
+    }
+
+    @Override
+    public Turma deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de turma inválido.");
+        }
+
+        Set<String> docentes = new HashSet<>();
+        String[] listaDocentes = CsvUtils.separarCamposInternos(colunas[6]);
+        for (String docente : listaDocentes) {
+            if (!docente.isEmpty()) {
+                docentes.add(docente);
+            }
+        }
+
+        Set<HorarioAula> horarios = new HashSet<>();
+        String[] listaHorarios = CsvUtils.separarCamposInternos(colunas[9]);
+        for (String registro : listaHorarios) {
+            if (registro.isEmpty()) {
+                continue;
+            }
+
+            String[] dados = CsvUtils.separarCamposInternos(registro);
+            if (dados.length != 5) {
+                throw new IllegalArgumentException("Horário da turma inválido.");
+            }
+
+            BlocoHorario bloco = new BlocoHorario(
+                dados[1],
+                LocalTime.parse(dados[2]),
+                LocalTime.parse(dados[3]),
+                Integer.parseInt(dados[4])
+            );
+            horarios.add(new HorarioAula(bloco, DiaSemana.valueOf(dados[0])));
+        }
+
+        RegraRecuperacao regra = null;
+        if (!colunas[11].isEmpty()) {
+            regra = RegraRecuperacao.valueOf(colunas[11]);
+        }
+
+        String turmaPaiId = colunas[2].isEmpty() ? null : colunas[2];
+
+        return Turma.recriar(
+            colunas[0],
+            turmaPaiId,
+            StatusTurma.valueOf(colunas[10]),
+            Integer.parseInt(colunas[7]),
+            docentes,
+            horarios,
+            regra,
+            TipoTurma.valueOf(colunas[1]),
+            colunas[3],
+            colunas[4],
+            PeriodoLetivo.parsePeriodo(colunas[5]),
+            Integer.parseInt(colunas[8])
+        );
+    }
+
+    private String formatarPeriodo(PeriodoLetivo periodo) {
+        return periodo.getAno() + "-" + periodo.getSemestre().getCodigo();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\UsuarioMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+
+import com.ssqm.portal.model.entities.Usuario;
+import com.ssqm.portal.model.enums.EstadoCivil;
+import com.ssqm.portal.model.enums.Sexo;
+import com.ssqm.portal.model.enums.TipoDocMilitar;
+import com.ssqm.portal.model.enums.UF;
+import com.ssqm.portal.model.valueobjects.CPF;
+import com.ssqm.portal.model.valueobjects.DadosCivis;
+import com.ssqm.portal.model.valueobjects.DocMilitar;
+import com.ssqm.portal.model.valueobjects.Email;
+import com.ssqm.portal.model.valueobjects.Endereco;
+import com.ssqm.portal.model.valueobjects.Identidade;
+import com.ssqm.portal.model.valueobjects.Telefone;
+import com.ssqm.portal.model.valueobjects.TituloEleitor;
+import com.ssqm.portal.util.CsvUtils;
+
+public class UsuarioMapper implements CsvMapper<Usuario> {
+
+    public static final String[] CABECALHO = {
+        "TIPO_DISCRIMINADOR", "CPF", "NOME_COMPLETO", "NOME_SOCIAL", "DATA_NASCIMENTO",
+        "SENHA_HASH", "EMAIL", "ATIVO", "TELEFONE", "TELEFONE_NACIONAL", "CEP",
+        "LOGRADOURO", "NUMERO_ENDERECO", "COMPLEMENTO", "CIDADE", "BAIRRO", "UF_ENDERECO",
+        "IDENTIDADE_VALOR", "IDENTIDADE_ORGAO", "IDENTIDADE_UF", "SEXO", "NOME_PAI",
+        "NOME_MAE", "ESTADO_CIVIL", "NACIONALIDADE", "NATURALIDADE", "TITULO_ELEITOR",
+        "TITULO_DATA_EXPEDICAO", "DOC_MILITAR_NUMERO", "DOC_MILITAR_TIPO",
+        "DOC_MILITAR_ORGAO", "DOC_MILITAR_DATA_EXPEDICAO"
+    };
+
+    private static final String[] CABECALHO_ANTIGO = {
+        "TIPO_DISCRIMINADOR", "CPF", "NOME_COMPLETO", "EMAIL", "SENHA_HASH",
+        "REGISTRO_ESPECIFICO"
+    };
+
+    @Override
+    public boolean aceitaCabecalho(String[] lido, String[] atual) {
+        return Arrays.equals(lido, atual) || Arrays.equals(lido, CABECALHO_ANTIGO);
+    }
+
+    @Override
+    public String[] paraColunas(Usuario usuario) {
+        DadosCivis dados = usuario.getDadosCivis();
+        Identidade identidade = dados.identidade();
+        Endereco endereco = usuario.getEndereco();
+        Telefone telefone = usuario.getTelefone();
+        TituloEleitor titulo = dados.tituloEleitor().orElse(null);
+        DocMilitar militar = dados.docMilitar().orElse(null);
+
+        String numeroTitulo = "";
+        String dataTitulo = "";
+        if (titulo != null) {
+            numeroTitulo = titulo.numero();
+            dataTitulo = titulo.dataExpedicao().toString();
+        }
+
+        String numeroMilitar = "";
+        String tipoMilitar = "";
+        String orgaoMilitar = "";
+        String dataMilitar = "";
+        if (militar != null) {
+            numeroMilitar = militar.numeroRA();
+            tipoMilitar = militar.tipo().name();
+            orgaoMilitar = valorOuVazio(militar.orgaoExpedidor());
+            dataMilitar = militar.dataExpedicao().toString();
+        }
+
+        return new String[] {
+            "USUARIO", usuario.getCpf().numero(), usuario.getNomeCompleto(),
+            usuario.getNomeSocial().orElse(""), usuario.getDataNascimento().toString(),
+            usuario.getSenhaHash(), usuario.getEmail().endereco(),
+            Boolean.toString(usuario.isAtivo()), telefone.numero(),
+            Boolean.toString(telefone.nacional()), endereco.cep(), endereco.logradouro(),
+            endereco.numero(), endereco.complemento().orElse(""), endereco.cidade(),
+            endereco.bairro(), endereco.uf().name(), identidade.valor(),
+            identidade.orgaoExpedidor(), identidade.ufEmissao().name(), dados.sexo().name(),
+            dados.nomePai().orElse(""), dados.nomeMae().orElse(""), dados.estadoCivil().name(),
+            dados.nacionalidade(), dados.naturalidade(), numeroTitulo, dataTitulo,
+            numeroMilitar, tipoMilitar, orgaoMilitar, dataMilitar
+        };
+    }
+
+    @Override
+    public Usuario deColunas(String[] colunas) {
+        if (colunas != null && colunas.length == 6 && "USUARIO".equals(colunas[0])) {
+            return lerFormatoAntigo(colunas);
+        }
+
+        if (colunas == null || colunas.length != CABECALHO.length
+                || !"USUARIO".equals(colunas[0])) {
+            throw new IllegalArgumentException("Registro de usuário inválido.");
+        }
+
+        Endereco endereco = new Endereco(
+            colunas[10], colunas[11], colunas[12], valorOuNulo(colunas[13]),
+            colunas[14], colunas[15], UF.valueOf(colunas[16])
+        );
+        Telefone telefone = new Telefone(colunas[8], lerBooleano(colunas[9]));
+        Identidade identidade = new Identidade(
+            colunas[17], colunas[18], UF.valueOf(colunas[19])
+        );
+
+        TituloEleitor titulo = null;
+        if (!colunas[26].isEmpty()) {
+            titulo = new TituloEleitor(colunas[26], LocalDate.parse(colunas[27]));
+        }
+
+        DocMilitar militar = null;
+        if (!colunas[28].isEmpty()) {
+            militar = new DocMilitar(
+                colunas[28], TipoDocMilitar.valueOf(colunas[29]),
+                valorOuNulo(colunas[30]), LocalDate.parse(colunas[31])
+            );
+        }
+
+        DadosCivis dados = new DadosCivis(
+            identidade, Sexo.valueOf(colunas[20]), valorOuNulo(colunas[21]),
+            valorOuNulo(colunas[22]), EstadoCivil.valueOf(colunas[23]),
+            colunas[24], colunas[25], titulo, militar
+        );
+
+        return Usuario.recriar(
+            lerBooleano(colunas[7]), colunas[2], valorOuNulo(colunas[3]),
+            LocalDate.parse(colunas[4]), colunas[5], new Email(colunas[6]),
+            new CPF(colunas[1]), telefone, endereco, dados
+        );
+    }
+
+    private Usuario lerFormatoAntigo(String[] colunas) {
+        String[] dadosAntigos = CsvUtils.separarCamposInternos(colunas[5]);
+        if (dadosAntigos.length != 27) {
+            throw new IllegalArgumentException("Registro antigo de usuário inválido.");
+        }
+
+        Endereco endereco = new Endereco(
+            dadosAntigos[5], dadosAntigos[6], dadosAntigos[7], valorOuNulo(dadosAntigos[8]),
+            dadosAntigos[9], dadosAntigos[10], UF.valueOf(dadosAntigos[11])
+        );
+        Telefone telefone = new Telefone(dadosAntigos[3], lerBooleano(dadosAntigos[4]));
+        Identidade identidade = new Identidade(
+            dadosAntigos[12], dadosAntigos[13], UF.valueOf(dadosAntigos[14])
+        );
+
+        TituloEleitor titulo = null;
+        if (!dadosAntigos[21].isEmpty()) {
+            titulo = new TituloEleitor(dadosAntigos[21], LocalDate.parse(dadosAntigos[22]));
+        }
+
+        DocMilitar militar = null;
+        if (!dadosAntigos[23].isEmpty()) {
+            militar = new DocMilitar(
+                dadosAntigos[23], TipoDocMilitar.valueOf(dadosAntigos[24]),
+                valorOuNulo(dadosAntigos[25]), LocalDate.parse(dadosAntigos[26])
+            );
+        }
+
+        DadosCivis dados = new DadosCivis(
+            identidade, Sexo.valueOf(dadosAntigos[15]), valorOuNulo(dadosAntigos[16]),
+            valorOuNulo(dadosAntigos[17]), EstadoCivil.valueOf(dadosAntigos[18]),
+            dadosAntigos[19], dadosAntigos[20], titulo, militar
+        );
+
+        return Usuario.recriar(
+            lerBooleano(dadosAntigos[2]), colunas[2], valorOuNulo(dadosAntigos[0]),
+            LocalDate.parse(dadosAntigos[1]), colunas[4], new Email(colunas[3]),
+            new CPF(colunas[1]), telefone, endereco, dados
+        );
+    }
+
+    private boolean lerBooleano(String valor) {
+        if ("true".equalsIgnoreCase(valor)) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(valor)) {
+            return false;
+        }
+        throw new IllegalArgumentException("Valor booleano inválido no CSV: " + valor);
+    }
+
+    private String valorOuVazio(String valor) {
+        return valor == null ? "" : valor;
+    }
+
+    private String valorOuNulo(String valor) {
+        return valor == null || valor.isEmpty() ? null : valor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\AvaliadorResultadoConceito.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import java.math.BigDecimal;
+
+import com.ssqm.portal.model.entities.RegrasInstitucionais;
+import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaConceito;
+import com.ssqm.portal.model.valueobjects.Percentual;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
+
+public class AvaliadorResultadoConceito implements AvaliadorResultadoFinal {
+
+    @Override
+    public ResultadoConclusaoMatricula avaliar(
+            Nota notaDefinitiva,
+            Percentual frequencia,
+            boolean realizouProvaFinal,
+            RegrasInstitucionais regras) {
+
+        if (!(notaDefinitiva instanceof NotaConceito)) {
+            throw new IllegalArgumentException("A nota deve ser um conceito.");
+        }
+
+        if (frequencia == null || regras == null) {
+            throw new IllegalArgumentException("Os dados da avaliação não podem ser nulos.");
+        }
+
+        NotaConceito notaConceito = (NotaConceito) notaDefinitiva;
+        BigDecimal notaNumerica = regras.getConversaoNota().paraNumerico(notaConceito.conceito());
+
+        boolean frequenciaMinima = frequencia.isMaiorOuIgualA(regras.getFrequenciaMinima());
+        BigDecimal minimaNumerica = realizouProvaFinal ? regras.getMediaMinimaFinal() : regras.getMediaAprovacaoDireta();
+
+        boolean notaMinimaNumerica = notaNumerica.compareTo(minimaNumerica) >= 0;
+        boolean notaMinimaConceito = realizouProvaFinal
+                ? notaConceito.conceito().isSuperiorOuIgualA(regras.getConceitoMinimoFinal())
+                : notaConceito.conceito().isSuperiorOuIgualA(regras.getConceitoAprovacaoDireta());
+
+        boolean desempenhoMinimo = notaMinimaNumerica && notaMinimaConceito;
+        CriterioConclusaoMatricula criterio = realizouProvaFinal ? CriterioConclusaoMatricula.PROVA_FINAL : CriterioConclusaoMatricula.MEDIA;
+
+        if (frequenciaMinima && desempenhoMinimo) {
+            return ResultadoConclusaoMatricula.aprovar(criterio, notaDefinitiva, frequencia);
+        }
+
+        if (!frequenciaMinima && !desempenhoMinimo) {
+            return ResultadoConclusaoMatricula.reprovarPorDesempenhoEFalta(notaDefinitiva, frequencia);
+        }
+
+        if (!frequenciaMinima) {
+            return ResultadoConclusaoMatricula.reprovarPorFalta(notaDefinitiva, frequencia);
+        }
+
+        return ResultadoConclusaoMatricula.reprovarPorDesempenho(criterio, notaDefinitiva, frequencia);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\AvaliadorResultadoFinal.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import com.ssqm.portal.model.entities.RegrasInstitucionais;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.Percentual;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
+
+public interface AvaliadorResultadoFinal {
+    ResultadoConclusaoMatricula avaliar(
+            Nota notaDefinitiva,
+            Percentual frequencia,
+            boolean realizouProvaFinal,
+            RegrasInstitucionais regras);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\AvaliadorResultadoNumerico.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import java.math.BigDecimal;
+
+import com.ssqm.portal.model.entities.RegrasInstitucionais;
+import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
+import com.ssqm.portal.model.valueobjects.Percentual;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
+
+public class AvaliadorResultadoNumerico implements AvaliadorResultadoFinal {
+
+    @Override
+    public ResultadoConclusaoMatricula avaliar(Nota notaDefinitiva, Percentual frequencia, boolean realizouProvaFinal, RegrasInstitucionais regras) {
+        if (!(notaDefinitiva instanceof NotaNumerica)) {
+            throw new IllegalArgumentException("A nota deve ser numérica.");
+        }
+
+        if (frequencia == null || regras == null) {
+            throw new IllegalArgumentException("Os dados da avaliação não podem ser nulos.");
+        }
+
+        BigDecimal nota = ((NotaNumerica) notaDefinitiva).valor();
+        boolean frequenciaMinima = frequencia.isMaiorOuIgualA(regras.getFrequenciaMinima());
+        BigDecimal minima = realizouProvaFinal ? regras.getMediaMinimaFinal() : regras.getMediaAprovacaoDireta();
+        boolean notaMinima = nota.compareTo(minima) >= 0;
+
+        CriterioConclusaoMatricula criterio = realizouProvaFinal ? CriterioConclusaoMatricula.PROVA_FINAL : CriterioConclusaoMatricula.MEDIA;
+
+        if (frequenciaMinima && notaMinima) {
+            return ResultadoConclusaoMatricula.aprovar(criterio, notaDefinitiva, frequencia);
+        }
+
+        if (!frequenciaMinima && !notaMinima) {
+            return ResultadoConclusaoMatricula.reprovarPorDesempenhoEFalta(notaDefinitiva, frequencia);
+        }
+
+        if (!frequenciaMinima) {
+            return ResultadoConclusaoMatricula.reprovarPorFalta(notaDefinitiva, frequencia);
+        }
+
+        return ResultadoConclusaoMatricula.reprovarPorDesempenho(criterio, notaDefinitiva, frequencia);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\CalculadoraMedia.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import java.util.List;
+
+import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaAvaliada;
+
+public interface CalculadoraMedia {
+    Nota calcularMediaFinal(List<NotaAvaliada> notas, RegraRecuperacao regra);
+    Nota calcularMediaUnidade(List<NotaAvaliada> notas, int unidade, RegraRecuperacao regra);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\CalculadoraMediaCon.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+
+import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.ConversaoConceitoNum;
+import com.ssqm.portal.model.valueobjects.NotaAvaliada;
+import com.ssqm.portal.model.valueobjects.NotaConceito;
+
+public class CalculadoraMediaCon implements CalculadoraMedia {
+
+    private final ConversaoConceitoNum conversao;
+
+    public CalculadoraMediaCon(ConversaoConceitoNum conversao) {
+        if (conversao == null) {
+            throw new IllegalArgumentException("A conversão não pode ser nula.");
+        }
+        this.conversao = conversao;
+    }
+
+    @Override
+    public Nota calcularMediaFinal(List<NotaAvaliada> notas, RegraRecuperacao regra) {
+        validar(notas, regra);
+        return calcular(notas, regra, -1);
+    }
+
+    @Override
+    public Nota calcularMediaUnidade(List<NotaAvaliada> notas, int unidade, RegraRecuperacao regra) {
+        validar(notas, regra);
+        if (unidade < 0) {
+            throw new IllegalArgumentException("A unidade não pode ser negativa.");
+        }
+        return calcular(notas, regra, unidade);
+    }
+
+    private Nota calcular(List<NotaAvaliada> notas, RegraRecuperacao regra, int unidade) {
+        BigDecimal soma = BigDecimal.ZERO;
+        BigDecimal somaPesos = BigDecimal.ZERO;
+        BigDecimal recuperacao = null;
+
+        for (NotaAvaliada a : notas) {
+            if (!a.isLancada() || (unidade >= 0 && !a.pertenceAUnidade(unidade))) {
+                continue;
+            }
+
+            if (a.tipo() == TipoAvaliacao.REGULAR) {
+                if (!(a.nota() instanceof NotaConceito)) {
+                    throw new IllegalArgumentException("Todas as notas devem ser conceitos.");
+                }
+                BigDecimal valor = conversao.paraNumerico(((NotaConceito) a.nota()).conceito());
+                soma = soma.add(valor.multiply(a.peso()));
+                somaPesos = somaPesos.add(a.peso());
+            } else if (a.tipo() == TipoAvaliacao.RECUPERACAO && a.nota() instanceof NotaConceito) {
+                recuperacao = conversao.paraNumerico(((NotaConceito) a.nota()).conceito());
+            }
+        }
+
+        BigDecimal media = somaPesos.compareTo(BigDecimal.ZERO) == 0 ? BigDecimal.ZERO : soma.divide(somaPesos, 2, RoundingMode.HALF_UP);
+
+        if (recuperacao != null) {
+            media = regra.aplicar(media, recuperacao);
+        }
+
+        return new NotaConceito(conversao.paraConceito(media));
+    }
+
+    private void validar(List<NotaAvaliada> notas, RegraRecuperacao regra) {
+        if (notas == null || regra == null) {
+            throw new IllegalArgumentException("Os dados da média não podem ser nulos.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\CalculadoraMediaNum.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaAvaliada;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CalculadoraMediaNum implements CalculadoraMedia {
+
+    @Override
+    public Nota calcularMediaFinal(List<NotaAvaliada> notas, RegraRecuperacao regra) {
+        validarEntrada(notas, regra);
+        List<NotaAvaliada> regulares = new ArrayList<NotaAvaliada>();
+
+        for (NotaAvaliada nota : notas) {
+            if (nota.isLancada() && nota.tipo().name().equals("REGULAR")) {
+                regulares.add(nota);
+            }
+        }
+
+        if (regulares.isEmpty()) {
+            return new NotaNumerica(BigDecimal.ZERO);
+        }
+
+        return calcularMedia(regulares);
+    }
+
+    @Override
+    public Nota calcularMediaUnidade(List<NotaAvaliada> notas,int unidade,RegraRecuperacao regra){
+        validarEntrada(notas, regra);
+
+        if (unidade < 0) {
+            throw new IllegalArgumentException("A unidade não pode ser negativa.");
+        }
+
+        List<NotaAvaliada> regulares = new ArrayList<NotaAvaliada>();
+        NotaAvaliada recuperacao = null;
+
+        for (NotaAvaliada nota : notas) {
+            if (!nota.pertenceAUnidade(unidade)) {
+                continue;
+            }
+
+            if (!nota.isLancada()) {
+                continue;
+            }
+
+            if (nota.tipo().name().equals("REGULAR")) {
+                regulares.add(nota);
+            } else if (nota.tipo().name().equals("RECUPERACAO")) {
+                recuperacao = nota;
+            }
+        }
+
+        if (regulares.isEmpty()) {
+            return new NotaNumerica(BigDecimal.ZERO);
+        }
+
+        BigDecimal mediaRegular = valorNumerico(calcularMedia(regulares));
+
+        if (recuperacao != null && recuperacao.nota() instanceof NotaNumerica) {
+            BigDecimal notaRecuperacao = ((NotaNumerica) recuperacao.nota()).valor();
+
+            mediaRegular = regra.aplicar(mediaRegular, notaRecuperacao);
+        }
+
+        return new NotaNumerica(mediaRegular);
+    }
+
+    private Nota calcularMedia(List<NotaAvaliada> notas) {
+        BigDecimal somaPesos = BigDecimal.ZERO;
+        BigDecimal soma = BigDecimal.ZERO;
+
+        for (NotaAvaliada nota : notas) {
+            if (!(nota.nota() instanceof NotaNumerica)) {
+                throw new IllegalArgumentException("Todas as notas devem ser numéricas.");
+            }
+
+            BigDecimal valor = ((NotaNumerica) nota.nota()).valor();
+            BigDecimal peso = nota.peso();
+
+            soma = soma.add(valor.multiply(peso));
+            somaPesos = somaPesos.add(peso);
+        }
+
+        if (somaPesos.compareTo(BigDecimal.ZERO) == 0) {
+            return new NotaNumerica(BigDecimal.ZERO);
+        }
+
+        BigDecimal media = soma.divide(somaPesos, 2, RoundingMode.HALF_UP);
+        return new NotaNumerica(media);
+    }
+
+    private BigDecimal valorNumerico(Nota nota) {
+        return ((NotaNumerica) nota).valor();
+    }
+
+    private void validarEntrada(List<NotaAvaliada> notas, RegraRecuperacao regra) {
+        if (notas == null) {
+            throw new IllegalArgumentException("A lista de notas não pode ser nula.");
+        }
+        if (regra == null) {
+            throw new IllegalArgumentException("A regra de recuperação não pode ser nula.");
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\domainservices\ConversorHoraAula.java
+```java
+package com.ssqm.portal.model.domainservices;
+
+import java.time.Duration;
+
+import com.ssqm.portal.model.entities.RegrasInstitucionais;
+
+public class ConversorHoraAula {
+
+    public int paraHoraAula(Duration duracao, RegrasInstitucionais regras) {
+        if (duracao == null || regras == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return (int) (duracao.toMinutes() / regras.getMinutosHoraAula());
+    }
+
+    public Duration paraHoraPadrao(int quantidadeAulas, RegrasInstitucionais regras) {
+        if (quantidadeAulas < 0 || regras == null) {
+            throw new IllegalArgumentException("Os dados não podem ser inválidos.");
+        }
+        return Duration.ofMinutes((long) quantidadeAulas * regras.getMinutosHoraAula());
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\dto\ContextoAcessoDTO.java
+```java
+package com.ssqm.portal.model.dto;
+
+public record ContextoAcessoDTO() {
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\AproveitamentoEstudos.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.Duration;
+import java.util.Objects;
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.StatusAproveitamento;
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.interfaces.OrigemAproveitamento;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public final class AproveitamentoEstudos extends EntidadeRaiz implements Inativavel {
+
+    private final String discenteId;
+    private final String matrizId;
+    private final String disciplinaAlvoId;
+    private final OrigemAproveitamento origem;
+    private final Duration cargaHorariaAproveitada;
+    private StatusAproveitamento status;
+    private Nota notaEquivalente;
+    private PeriodoLetivo periodoDeferimento;
+    private String parecer;
+    private boolean ativo;
+
+    public AproveitamentoEstudos(
+            String id,
+            String discenteId,
+            String matrizId,
+            String disciplinaAlvoId,
+            OrigemAproveitamento origem,
+            Duration carga,
+            String parecer) {
+        this(
+                id,
+                true,
+                discenteId,
+                matrizId,
+                disciplinaAlvoId,
+                origem,
+                StatusAproveitamento.SOLICITADO,
+                carga,
+                null,
+                null,
+                parecer);
+    }
+
+    private AproveitamentoEstudos(
+            String id,
+            boolean ativo,
+            String d,
+            String m,
+            String alvo,
+            OrigemAproveitamento o,
+            StatusAproveitamento s,
+            Duration c,
+            Nota n,
+            PeriodoLetivo p,
+            String parecer) {
+        super(id);
+        if (d == null || d.isBlank() || m == null || m.isBlank() || alvo == null || alvo.isBlank()) {
+            throw new IllegalArgumentException("Identificadores obrigatórios.");
+        }
+        this.origem = Objects.requireNonNull(o);
+        this.status = Objects.requireNonNull(s);
+        this.cargaHorariaAproveitada = Objects.requireNonNull(c);
+        if (c.isNegative() || c.isZero()) {
+            throw new IllegalArgumentException("Carga horária inválida.");
+        }
+        this.discenteId = d;
+        this.matrizId = m;
+        this.disciplinaAlvoId = alvo;
+        this.notaEquivalente = n;
+        this.periodoDeferimento = p;
+        this.parecer = parecer == null ? "" : parecer;
+        this.ativo = ativo;
+    }
+
+    public static AproveitamentoEstudos recriar(
+            String id,
+            boolean ativo,
+            String d,
+            String m,
+            String alvo,
+            OrigemAproveitamento o,
+            StatusAproveitamento s,
+            Duration c,
+            Nota n,
+            PeriodoLetivo p,
+            String parecer) {
+        return new AproveitamentoEstudos(id, ativo, d, m, alvo, o, s, c, n, p, parecer);
+    }
+
+    public void deferir(PeriodoLetivo periodo, Nota nota, String parecer) {
+        validarSolicitado();
+        this.periodoDeferimento = Objects.requireNonNull(periodo);
+        this.notaEquivalente = Objects.requireNonNull(nota);
+        if (parecer == null || parecer.isBlank()) {
+            throw new IllegalArgumentException("Parecer obrigatório.");
+        }
+        this.parecer = parecer.trim();
+        this.status = StatusAproveitamento.DEFERIDO;
+    }
+
+    public void indeferir(String parecer) {
+        validarSolicitado();
+        if (parecer == null || parecer.isBlank()) {
+            throw new IllegalArgumentException("Parecer obrigatório.");
+        }
+        this.parecer = parecer.trim();
+        this.status = StatusAproveitamento.INDEFERIDO;
+    }
+
+    private void validarSolicitado() {
+        if (status != StatusAproveitamento.SOLICITADO) {
+            throw new IllegalStateException("Solicitação já analisada.");
+        }
+    }
+
+    public Optional<Nota> getNotaEquivalente() {
+        return Optional.ofNullable(notaEquivalente);
+    }
+
+    public Optional<PeriodoLetivo> getPeriodoDeferimento() {
+        return Optional.ofNullable(periodoDeferimento);
+    }
+
+    public String getDiscenteId() {
+        return discenteId;
+    }
+
+    public String getMatrizId() {
+        return matrizId;
+    }
+
+    public String getDisciplinaAlvoId() {
+        return disciplinaAlvoId;
+    }
+
+    public OrigemAproveitamento getOrigem() {
+        return origem;
+    }
+
+    public StatusAproveitamento getStatus() {
+        return status;
+    }
+
+    public Duration getCargaHorariaAproveitada() {
+        return cargaHorariaAproveitada;
+    }
+
+    public String getParecer() {
+        return parecer;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Avaliacao.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+
+public class Avaliacao extends Entidade {
+
+    private String nome;
+    private BigDecimal peso;
+    private final TipoAvaliacao tipo;
+    private final int unidade;
+
+    public Avaliacao(String nome, TipoAvaliacao tipo, int unidade) {
+        this(UUID.randomUUID().toString(), nome, BigDecimal.ONE, tipo, unidade, false);
+    }
+
+    Avaliacao(String nome, BigDecimal peso, TipoAvaliacao tipo, int unidade) {
+        this(UUID.randomUUID().toString(), nome, peso, tipo, unidade, false);
+    }
+
+    private Avaliacao(
+            String id,
+            String nome,
+            BigDecimal peso,
+            TipoAvaliacao tipo,
+            int unidade,
+            boolean restauracao) {
+        super(id);
+        validarNome(nome);
+        validarPeso(peso);
+        validarTipo(tipo);
+        validarUnidade(tipo, unidade);
+        this.nome = nome.trim();
+        this.peso = peso;
+        this.tipo = tipo;
+        this.unidade = unidade;
+    }
+
+    public static Avaliacao recriar(
+            String id, String nome, BigDecimal peso, TipoAvaliacao tipo, int unidade) {
+        return new Avaliacao(id, nome, peso, tipo, unidade, true);
+    }
+
+    void alterarNome(String novoNome) {
+        validarNome(novoNome);
+        nome = novoNome.trim();
+    }
+
+    void alterarPeso(BigDecimal novoPeso) {
+        validarPeso(novoPeso);
+        peso = novoPeso;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public BigDecimal getPeso() {
+        return peso;
+    }
+
+    public TipoAvaliacao getTipo() {
+        return tipo;
+    }
+
+    public int getUnidade() {
+        return unidade;
+    }
+
+    private static void validarNome(String nome) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
+        }
+    }
+
+    private static void validarPeso(BigDecimal peso) {
+        if (peso == null || peso.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O peso deve ser maior que zero.");
+        }
+    }
+
+    private static void validarTipo(TipoAvaliacao tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("O tipo não pode ser nulo.");
+        }
+    }
+
+    private static void validarUnidade(TipoAvaliacao tipo, int unidade) {
+        if (tipo == TipoAvaliacao.PROVA_FINAL && unidade != 0) {
+            throw new IllegalArgumentException("A prova final deve pertencer à unidade 0.");
+        }
+        if (tipo != TipoAvaliacao.PROVA_FINAL && unidade < 1) {
+            throw new IllegalArgumentException("A avaliação deve pertencer a uma unidade maior ou igual a 1.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Campus.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.enums.TipoCampus;
+import com.ssqm.portal.model.valueobjects.Endereco;
+
+public final class Campus extends UnidadeInstitucional {
+
+    private final String campusPaiId;
+    private final TipoCampus tipo;
+    private Endereco endereco;
+
+    public Campus(String codigo, String nome, TipoCampus tipo, String campusPaiId, Endereco endereco) {
+        super(normalizarCodigo(codigo), nome, codigo, true);
+        validarTipo(tipo);
+        validarEndereco(endereco);
+        String pai = normalizarPai(campusPaiId);
+        validarRelacaoPai(tipo, pai);
+        this.tipo = tipo;
+        this.campusPaiId = pai;
+        this.endereco = endereco;
+    }
+
+    private Campus(
+            String id,
+            String codigo,
+            String nome,
+            TipoCampus tipo,
+            String campusPaiId,
+            Endereco endereco,
+            boolean ativo,
+            boolean restauracao) {
+        super(id, nome, codigo, ativo);
+        if (tipo == null || endereco == null || (campusPaiId != null && campusPaiId.isBlank())) {
+            throw new IllegalArgumentException("Os dados do campus não podem ser nulos.");
+        }
+        this.tipo = tipo;
+        this.campusPaiId = campusPaiId;
+        this.endereco = endereco;
+    }
+
+    public static Campus recriar(
+            String id,
+            String codigo,
+            String nome,
+            TipoCampus tipo,
+            String campusPaiId,
+            Endereco endereco,
+            boolean ativo) {
+        if (id == null || codigo == null || nome == null || tipo == null || endereco == null) {
+            throw new IllegalArgumentException("Os dados obrigatórios do campus não podem ser nulos.");
+        }
+        return new Campus(id, codigo, nome, tipo, campusPaiId, endereco, ativo, true);
+    }
+
+    public Optional<String> getCampusPaiId() {
+        return Optional.ofNullable(campusPaiId);
+    }
+
+    public boolean isReitoria() {
+        return tipo == TipoCampus.REITORIA;
+    }
+
+    public void atualizarEndereco(Endereco novoEndereco) {
+        if (novoEndereco == null) {
+            throw new IllegalArgumentException("O endereço não pode ser nulo.");
+        }
+        endereco = novoEndereco;
+    }
+
+    public TipoCampus getTipo() {
+        return tipo;
+    }
+
+    public Endereco getEndereco() {
+        return endereco;
+    }
+
+    public EscopoGestao getTipoUnidade() {
+        return EscopoGestao.CAMPUS;
+    }
+
+    public String getCampusId() {
+        return getId();
+    }
+
+    private static void validarTipo(TipoCampus tipo) {
+        if (tipo == null) {
+            throw new IllegalArgumentException("O tipo do campus não pode ser nulo.");
+        }
+    }
+
+    private static void validarEndereco(Endereco endereco) {
+        if (endereco == null) {
+            throw new IllegalArgumentException("O endereço não pode ser nulo.");
+        }
+    }
+
+    private static String normalizarPai(String pai) {
+        return pai == null || pai.trim().isEmpty() ? null : pai.trim();
+    }
+
+    private static void validarRelacaoPai(TipoCampus tipo, String pai) {
+        if (tipo == TipoCampus.AVANCADO && pai == null) {
+            throw new IllegalArgumentException("Campus avançado deve informar o campusPaiId.");
+        }
+        if (tipo != TipoCampus.AVANCADO && pai != null) {
+            throw new IllegalArgumentException("Somente campus avançado pode ter campusPaiId.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\CompCurricular.java
+```java
+package com.ssqm.portal.model.entities;
+
+import com.ssqm.portal.model.enums.NaturezaDisciplina;
+import java.util.Objects;
+
+public final class CompCurricular {
+
+    private final String disciplinaId;
+    private final NaturezaDisciplina natureza;
+    private final int periodoOtimo;
+
+    public CompCurricular(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo) {
+        if (disciplinaId == null || disciplinaId.isBlank()) {
+            throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
+        }
+        Objects.requireNonNull(natureza, "A natureza não pode ser nula.");
+        if (periodoOtimo <= 0) {
+            throw new IllegalArgumentException("O período ótimo deve ser positivo.");
+        }
+
+        this.disciplinaId = disciplinaId.trim();
+        this.natureza = natureza;
+        this.periodoOtimo = periodoOtimo;
+    }
+
+    public String getDisciplinaId() {
+        return disciplinaId;
+    }
+
+    public NaturezaDisciplina getNatureza() {
+        return natureza;
+    }
+
+    public int getPeriodoOtimo() {
+        return periodoOtimo;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof CompCurricular c && disciplinaId.equals(c.disciplinaId));
+    }
+
+    @Override
+    public int hashCode() {
+        return disciplinaId.hashCode();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Curso.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.enums.ModalidadeCurso;
+import com.ssqm.portal.model.enums.NivelEnsino;
+import com.ssqm.portal.model.enums.Turno;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public final class Curso extends UnidadeInstitucional {
+
+    private final Turno turno;
+    private final NivelEnsino ensino;
+    private final PeriodoLetivo periodoInicial;
+    private final ModalidadeCurso modalidade;
+    private final String campusId;
+    private String departamentoId;
+
+    public Curso(
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId) {
+        super(montarIdUnidade(campusId, "Curso", codigo), nome, codigo, true);
+        if (turno == null || ensino == null || periodoInicial == null || modalidade == null) {
+            throw new IllegalArgumentException("Os dados obrigatórios do curso não podem ser nulos.");
+        }
+        if (campusId == null || campusId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O campusId não pode ser vazio.");
+        }
+        this.turno = turno;
+        this.ensino = ensino;
+        this.periodoInicial = periodoInicial;
+        this.modalidade = modalidade;
+        this.campusId = normalizarCodigo(campusId);
+        this.departamentoId = normalizarDepartamentoId(departamentoId);
+    }
+
+    private Curso(
+            String id,
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId,
+            boolean ativo) {
+        super(id, nome, codigo, ativo);
+        if (turno == null || ensino == null || periodoInicial == null || modalidade == null || campusId == null) {
+            throw new IllegalArgumentException("Os dados do curso não podem ser nulos.");
+        }
+        this.turno = turno;
+        this.ensino = ensino;
+        this.periodoInicial = periodoInicial;
+        this.modalidade = modalidade;
+        this.campusId = campusId.trim();
+        this.departamentoId = departamentoId;
+    }
+
+    public static Curso recriar(
+            String id,
+            String codigo,
+            String nome,
+            Turno turno,
+            NivelEnsino ensino,
+            PeriodoLetivo periodoInicial,
+            ModalidadeCurso modalidade,
+            String campusId,
+            String departamentoId,
+            boolean ativo) {
+        if (id == null
+                || codigo == null
+                || nome == null
+                || turno == null
+                || ensino == null
+                || periodoInicial == null
+                || modalidade == null
+                || campusId == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new Curso(
+                id,
+                codigo,
+                nome,
+                turno,
+                ensino,
+                periodoInicial,
+                modalidade,
+                campusId,
+                departamentoId,
+                ativo);
+    }
+
+    public boolean isSuperior() {
+        return ensino == NivelEnsino.SUPERIOR;
+    }
+
+    public Optional<String> getDepartamentoId() {
+        return Optional.ofNullable(departamentoId);
+    }
+
+    public void vincularDepartamento(String departamentoId) {
+        if (departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        this.departamentoId = departamentoId.trim();
+    }
+
+    public void desvincularDepartamento() {
+        departamentoId = null;
+    }
+
+    public Turno getTurno() {
+        return turno;
+    }
+
+    public NivelEnsino getEnsino() {
+        return ensino;
+    }
+
+    public PeriodoLetivo getPeriodoInicial() {
+        return periodoInicial;
+    }
+
+    public ModalidadeCurso getModalidade() {
+        return modalidade;
+    }
+
+    public EscopoGestao getTipoUnidade() {
+        return EscopoGestao.CURSO;
+    }
+
+    public String getCampusId() {
+        return campusId;
+    }
+
+    private static String normalizarDepartamentoId(String id) {
+        return id == null || id.trim().isEmpty() ? null : id.trim();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Departamento.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+
+public final class Departamento extends UnidadeInstitucional {
+
+    private final Set<AreaConhecimento> areas;
+    private final String campusId;
+
+    public Departamento(String codigo, String nome, Set<AreaConhecimento> areas, String campusId) {
+        super(montarIdUnidade(campusId, "Departamento", codigo), nome, codigo, true);
+        if (campusId == null || campusId.trim().isEmpty() || areas == null) {
+            throw new IllegalArgumentException("Os dados do departamento não podem ser nulos.");
+        }
+        this.campusId = normalizarCodigo(campusId);
+        this.areas = new HashSet<>(areas);
+    }
+
+    private Departamento(
+            String id,
+            String codigo,
+            String nome,
+            Set<AreaConhecimento> areas,
+            String campusId,
+            boolean ativo) {
+        super(id, nome, codigo, ativo);
+        if (areas == null || campusId == null) {
+            throw new IllegalArgumentException("Os dados do departamento não podem ser nulos.");
+        }
+        this.areas = new HashSet<>(areas);
+        this.campusId = campusId.trim();
+    }
+
+    public static Departamento recriar(
+            String id,
+            String codigo,
+            String nome,
+            Set<AreaConhecimento> areas,
+            String campusId,
+            boolean ativo) {
+        if (id == null || codigo == null || nome == null || areas == null || campusId == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new Departamento(id, codigo, nome, areas, campusId, ativo);
+    }
+
+    public Set<AreaConhecimento> getAreas() {
+        return Set.copyOf(areas);
+    }
+
+    public void adicionarArea(AreaConhecimento area) {
+        if (area == null) {
+            throw new IllegalArgumentException("A área não pode ser nula.");
+        }
+        areas.add(area);
+    }
+
+    public void removerArea(AreaConhecimento area) {
+        areas.remove(area);
+    }
+
+    public EscopoGestao getTipoUnidade() {
+        return EscopoGestao.DEPARTAMENTO;
+    }
+
+    public String getCampusId() {
+        return campusId;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\DiarioAvaliacoes.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaAvaliada;
+
+public class DiarioAvaliacoes {
+
+    private final List<Avaliacao> avaliacoes;
+    private final TipoSistemaAvaliacao sistemaAvaliacao;
+
+    public DiarioAvaliacoes(List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
+        Objects.requireNonNull(avaliacoes, "As avaliações não podem ser nulas.");
+        Objects.requireNonNull(sistemaAvaliacao, "O sistema de avaliação não pode ser nulo.");
+        this.avaliacoes = new ArrayList<>(avaliacoes);
+        this.sistemaAvaliacao = sistemaAvaliacao;
+    }
+
+    public static DiarioAvaliacoes recriar(List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
+        return new DiarioAvaliacoes(avaliacoes, sistemaAvaliacao);
+    }
+
+    public void adicionarAvaliacaoRegular(String nome, BigDecimal peso, int unidade) {
+        if (!possuiAvaliacoesRegularesUnidade(unidade)) {
+        }
+        Avaliacao a = new Avaliacao(nome, TipoAvaliacao.REGULAR, unidade);
+        if (peso != null && peso.compareTo(BigDecimal.ONE) != 0) {
+            a.alterarPeso(peso);
+        } else if (peso == null) {
+            throw new IllegalArgumentException("O peso não pode ser nulo.");
+        }
+        avaliacoes.add(a);
+    }
+
+    public void removerAvaliacao(String avaliacaoId) {
+        avaliacoes.removeIf(a -> a.getId().equals(avaliacaoId));
+    }
+
+    public List<Avaliacao> getAvaliacoesUnidade(int unidade) {
+        List<Avaliacao> resultado = new ArrayList<>();
+        for (Avaliacao a : avaliacoes) {
+            if (a.getUnidade() == unidade) {
+                resultado.add(a);
+            }
+        }
+        return List.copyOf(resultado);
+    }
+
+    public List<Avaliacao> getAvaliacoes() {
+        return List.copyOf(avaliacoes);
+    }
+
+    public boolean possuiAvaliacoesRegularesUnidade(int unidade) {
+        for (Avaliacao a : avaliacoes) {
+            if (a.getTipo() == TipoAvaliacao.REGULAR && a.getUnidade() == unidade) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void atualizarPesoAvaliacao(String avaliacaoId, BigDecimal novoPeso) {
+        for (Avaliacao a : avaliacoes) {
+            if (a.getId().equals(avaliacaoId)) {
+                a.alterarPeso(novoPeso);
+                return;
+            }
+        }
+    }
+
+    public void atualizarNomeAvaliacao(String avaliacaoId, String novoNome) {
+        for (Avaliacao a : avaliacoes) {
+            if (a.getId().equals(avaliacaoId)) {
+                a.alterarNome(novoNome);
+                return;
+            }
+        }
+    }
+
+    public List<NotaAvaliada> gerarNotasAvaliadas(Map<String, Nota> notasPorAvaliacaoId) {
+        Objects.requireNonNull(notasPorAvaliacaoId, "O mapa de notas não pode ser nulo.");
+        List<NotaAvaliada> resultado = new ArrayList<>();
+        for (Avaliacao a : avaliacoes) {
+            resultado.add(new NotaAvaliada(
+                    notasPorAvaliacaoId.get(a.getId()), a.getPeso(), a.getUnidade(), a.getTipo()));
+        }
+        return List.copyOf(resultado);
+    }
+
+    public boolean possuiAvaliacao(String avaliacaoId) {
+        for (Avaliacao a : avaliacoes) {
+            if (a.getId().equals(avaliacaoId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void adicionarRecuperacao(String nome, int unidade) {
+        avaliacoes.add(new Avaliacao(nome, TipoAvaliacao.RECUPERACAO, unidade));
+    }
+
+    public void adicionarAvaliacaoFinal(String nome) {
+        avaliacoes.add(new Avaliacao(nome, TipoAvaliacao.PROVA_FINAL, 0));
+    }
+
+    public TipoSistemaAvaliacao getSistemaAvaliacao() {
+        return sistemaAvaliacao;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Discente.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoDiscente;
+import com.ssqm.portal.model.valueobjects.AproveitamentoCH;
+import com.ssqm.portal.model.valueobjects.Ingresso;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.model.valueobjects.RegistroConclusao;
+
+public class Discente extends PapelInstitucional {
+
+    private PeriodoLetivo periodoSaida;
+    private final List<AproveitamentoCH> atividadesExtras;
+    private final String matrizCurricularId;
+    private SituacaoDiscente situacao;
+    private final Ingresso ingresso;
+    private RegistroConclusao conclusao;
+
+    public Discente(
+            String numMatricula,
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Ingresso ingresso,
+            String matrizCurricularId) {
+        this(
+                numMatricula,
+                idUsuario,
+                PerfilAcesso.COMUM,
+                dataInicioVinculo,
+                ingresso,
+                matrizCurricularId,
+                null,
+                new ArrayList<>(),
+                SituacaoDiscente.MATRICULADO,
+                null,
+                false);
+    }
+
+    private Discente(
+            String id,
+            String idUsuario,
+            PerfilAcesso perfil,
+            LocalDateTime dataInicioVinculo,
+            Ingresso ingresso,
+            String matrizCurricularId,
+            PeriodoLetivo periodoSaida,
+            List<AproveitamentoCH> atividadesExtras,
+            SituacaoDiscente situacao,
+            RegistroConclusao conclusao,
+            boolean restauracao) {
+        super(id, idUsuario, perfil, dataInicioVinculo);
+        if (ingresso == null
+                || matrizCurricularId == null
+                || matrizCurricularId.trim().isEmpty()
+                || atividadesExtras == null
+                || situacao == null) {
+            throw new IllegalArgumentException("Os dados do discente não podem ser nulos.");
+        }
+        this.ingresso = ingresso;
+        this.matrizCurricularId = matrizCurricularId.trim();
+        this.periodoSaida = periodoSaida;
+        this.atividadesExtras = new ArrayList<>(atividadesExtras);
+        this.situacao = situacao;
+        this.conclusao = conclusao;
+    }
+
+    public static Discente recriar(
+            String id,
+            String idUsuario,
+            PerfilAcesso perfil,
+            LocalDateTime dataInicioVinculo,
+            PeriodoLetivo periodoSaida,
+            List<AproveitamentoCH> atividadesExtras,
+            SituacaoDiscente situacao,
+            RegistroConclusao conclusao,
+            Ingresso ingresso,
+            String matrizCurricularId) {
+        if (id == null
+                || idUsuario == null
+                || perfil == null
+                || dataInicioVinculo == null
+                || atividadesExtras == null
+                || situacao == null
+                || ingresso == null
+                || matrizCurricularId == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new Discente(
+                id,
+                idUsuario,
+                perfil,
+                dataInicioVinculo,
+                ingresso,
+                matrizCurricularId,
+                periodoSaida,
+                atividadesExtras,
+                situacao,
+                conclusao,
+                true);
+    }
+
+    public String getNumMatricula() {
+        return getId();
+    }
+
+    public Optional<PeriodoLetivo> getPeriodoSaida() {
+        return Optional.ofNullable(periodoSaida);
+    }
+
+    public Optional<RegistroConclusao> getConclusao() {
+        return Optional.ofNullable(conclusao);
+    }
+
+    public List<AproveitamentoCH> getAtividadesExtras() {
+        return List.copyOf(atividadesExtras);
+    }
+
+    public String getMatrizCurricularId() {
+        return matrizCurricularId;
+    }
+
+    public SituacaoDiscente getSituacao() {
+        return situacao;
+    }
+
+    public Ingresso getIngresso() {
+        return ingresso;
+    }
+
+    public void registrarConclusao(RegistroConclusao dados, PeriodoLetivo periodo) {
+        if (dados == null || periodo == null) {
+            throw new IllegalArgumentException("Os dados de conclusão não podem ser nulos.");
+        }
+        conclusao = dados;
+        periodoSaida = periodo;
+        situacao = SituacaoDiscente.CONCLUIDO;
+    }
+
+    public void trancarMatricula() {
+        situacao = SituacaoDiscente.TRANCADO;
+    }
+
+    public void desligar(PeriodoLetivo periodo) {
+        if (periodo == null) {
+            throw new IllegalArgumentException("O período não pode ser nulo.");
+        }
+        situacao = SituacaoDiscente.DESLIGADO;
+        periodoSaida = periodo;
+    }
+
+    public void jubilar(PeriodoLetivo periodo) {
+        if (periodo == null) {
+            throw new IllegalArgumentException("O período não pode ser nulo.");
+        }
+        situacao = SituacaoDiscente.JUBILADO;
+        periodoSaida = periodo;
+    }
+
+    public void reativarVinculo() {
+        if (situacao != SituacaoDiscente.TRANCADO) {
+            throw new IllegalArgumentException("Somente um discente trancado pode ser reativado.");
+        }
+        situacao = SituacaoDiscente.MATRICULADO;
+    }
+
+    public void adicionarAproveitamento(AproveitamentoCH ch) {
+        if (ch == null) {
+            throw new IllegalArgumentException("O aproveitamento não pode ser nulo.");
+        }
+        atividadesExtras.add(ch);
+    }
+
+    public void removerAproveitamento(AproveitamentoCH ch) {
+        atividadesExtras.remove(ch);
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return situacao.isVinculoAtivo();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Disciplina.java
+```java
+package com.ssqm.portal.model.entities;
+
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.model.valueobjects.Assunto;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
+
+public final class Disciplina extends EntidadeRaiz implements Inativavel, Lecionavel {
+
+    private final String nome;
+    private final String departamentoId;
+    private final AreaConhecimento area;
+    private final int creditos;
+    private final Duration cargaHoraria;
+    private final String ementaResumo;
+    private boolean ativo;
+    private final List<Assunto> assuntos;
+    private final TipoSistemaAvaliacao sistemaAvaliacao;
+
+    public Disciplina(
+            String codigo,
+            String nome,
+            String departamentoId,
+            AreaConhecimento area,
+            int creditos,
+            Duration cargaHoraria,
+            String ementaResumo,
+            TipoSistemaAvaliacao sistemaAvaliacao
+    ) {
+        this(codigo, nome, departamentoId, area, creditos, cargaHoraria, ementaResumo, true, List.of(), sistemaAvaliacao);
+    }
+
+    private Disciplina(
+            String id,
+            String nome,
+            String departamentoId,
+            AreaConhecimento area,
+            int creditos,
+            Duration cargaHoraria,
+            String ementaResumo,
+            boolean ativo,
+            List<Assunto> assuntos,
+            TipoSistemaAvaliacao sistemaAvaliacao
+    ) {
+        super(normalizarCodigo(id));
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
+        }
+        if (departamentoId == null || departamentoId.isBlank()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        Objects.requireNonNull(area, "A área de conhecimento não pode ser nula.");
+        Objects.requireNonNull(cargaHoraria, "A carga horária não pode ser nula.");
+        Objects.requireNonNull(ementaResumo, "A ementa resumida não pode ser nula.");
+        Objects.requireNonNull(sistemaAvaliacao, "O sistema de avaliação não pode ser nulo.");
+        if (creditos < 0 || cargaHoraria.isNegative() || cargaHoraria.isZero()) {
+            throw new IllegalArgumentException("Créditos e carga horária devem ser válidos.");
+        }
+
+        this.nome = nome.trim();
+        this.departamentoId = departamentoId.trim();
+        this.area = area;
+        this.creditos = creditos;
+        this.cargaHoraria = cargaHoraria;
+        this.ementaResumo = ementaResumo.trim();
+        this.ativo = ativo;
+        this.assuntos = new ArrayList<>(assuntos);
+        this.sistemaAvaliacao = sistemaAvaliacao;
+    }
+
+    public static Disciplina recriar(
+            String id,
+            boolean ativo,
+            String nome,
+            String departamentoId,
+            AreaConhecimento area,
+            int creditos,
+            Duration cargaHoraria,
+            String ementaResumo,
+            List<Assunto> assuntos,
+            TipoSistemaAvaliacao sistemaAvaliacao
+    ) {
+        if (assuntos == null) {
+            throw new IllegalArgumentException("A lista de assuntos não pode ser nula.");
+        }
+
+        List<Assunto> copia = new ArrayList<>(assuntos);
+        copia.sort(Comparator.comparingInt(Assunto::ordem));
+
+        return new Disciplina(
+                id,
+                nome,
+                departamentoId,
+                area,
+                creditos,
+                cargaHoraria,
+                ementaResumo,
+                ativo,
+                copia,
+                sistemaAvaliacao
+        );
+    }
+
+    public void addAssunto(Assunto assunto) {
+        Objects.requireNonNull(assunto, "O assunto não pode ser nulo.");
+        if (assuntos.stream().anyMatch(a -> a.ordem() == assunto.ordem())) {
+            throw new IllegalArgumentException("Já existe assunto com essa ordem.");
+        }
+        assuntos.add(assunto);
+        assuntos.sort(Comparator.comparingInt(Assunto::ordem));
+    }
+
+    public void removeAssunto(int ordem) {
+        boolean removido = assuntos.removeIf(a -> a.ordem() == ordem);
+        if (!removido) {
+            throw new IllegalArgumentException("Não existe assunto com a ordem informada.");
+        }
+    }
+
+    public Duration getCargaHorariaAssuntos() {
+        return assuntos.stream().map(Assunto::cargaHorariaEstimada).reduce(Duration.ZERO, Duration::plus);
+    }
+
+    private static String normalizarCodigo(String codigo) {
+        if (codigo == null) {
+            throw new IllegalArgumentException("O código não pode ser nulo.");
+        }
+        String valor = codigo.trim().toUpperCase();
+        if (!valor.matches("[A-Z0-9]{2,10}")) {
+            throw new IllegalArgumentException("O código deve ter de 2 a 10 caracteres alfanuméricos.");
+        }
+        return valor;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getDepartamentoId() {
+        return departamentoId;
+    }
+
+    public AreaConhecimento getArea() {
+        return area;
+    }
+
+    public int getCreditos() {
+        return creditos;
+    }
+
+    public Duration getCargaHoraria() {
+        return cargaHoraria;
+    }
+
+    public String getEmentaResumo() {
+        return ementaResumo;
+    }
+
+    public List<Assunto> getAssuntos() {
+        return List.copyOf(assuntos);
+    }
+
+    public TipoSistemaAvaliacao getSistemaAvaliacao() {
+        return sistemaAvaliacao;
+    }
+
+    public String getCodigo() {
+        return getId();
+    }
+
+    @Override
+    public String identificador() {
+        return getId();
+    }
+
+    @Override
+    public AreaConhecimento areaConhecimento() {
+        return area;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Docente.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoFuncional;
+import com.ssqm.portal.model.enums.Titulacao;
+import com.ssqm.portal.model.enums.VinculoDocente;
+import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.model.valueobjects.Siape;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public class Docente extends Servidor {
+
+    private final List<HabilitacaoDocente> habilitacoes;
+    private String departamentoId;
+    private final VinculoDocente vinculo;
+    private Titulacao titulacao;
+
+    public Docente(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            VinculoDocente vinculo,
+            Titulacao titulacao,
+            String departamentoId) {
+        this(
+                idUsuario,
+                dataInicioVinculo,
+                siape,
+                situacaoFuncional,
+                vinculo,
+                titulacao,
+                departamentoId,
+                new ArrayList<>(),
+                PerfilAcesso.COMUM,
+                false);
+    }
+
+    private Docente(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            VinculoDocente vinculo,
+            Titulacao titulacao,
+            String departamentoId,
+            List<HabilitacaoDocente> habilitacoes,
+            PerfilAcesso perfil,
+            boolean restauracao) {
+        super(idUsuario, perfil, dataInicioVinculo, siape, situacaoFuncional);
+        if (vinculo == null || titulacao == null || habilitacoes == null) {
+            throw new IllegalArgumentException("Os dados do docente não podem ser nulos.");
+        }
+        this.vinculo = vinculo;
+        this.titulacao = titulacao;
+        this.departamentoId =
+                departamentoId == null || departamentoId.trim().isEmpty() ? null : departamentoId.trim();
+        this.habilitacoes = new ArrayList<>(habilitacoes);
+    }
+
+    public static Docente recriar(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            VinculoDocente vinculo,
+            Titulacao titulacao,
+            String departamentoId,
+            List<HabilitacaoDocente> habilitacoes,
+            PerfilAcesso perfil) {
+        if (idUsuario == null
+                || dataInicioVinculo == null
+                || siape == null
+                || situacaoFuncional == null
+                || vinculo == null
+                || titulacao == null
+                || habilitacoes == null
+                || perfil == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new Docente(
+                idUsuario,
+                dataInicioVinculo,
+                siape,
+                situacaoFuncional,
+                vinculo,
+                titulacao,
+                departamentoId,
+                habilitacoes,
+                perfil,
+                true);
+    }
+
+    public List<HabilitacaoDocente> getHabilitacoes() {
+        return List.copyOf(habilitacoes);
+    }
+
+    public String getDepartamentoId() {
+        return departamentoId;
+    }
+
+    public VinculoDocente getVinculo() {
+        return vinculo;
+    }
+
+    public Titulacao getTitulacao() {
+        return titulacao;
+    }
+
+    public void transferirParaDepartamento(String departamentoId) {
+        if (departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        this.departamentoId = departamentoId.trim();
+    }
+
+    public boolean isHabilitadoPara(Lecionavel lecionavel) {
+        if (lecionavel == null) {
+            return false;
+        }
+        for (HabilitacaoDocente h : habilitacoes) {
+            if (h.isAtivo() && h.aptoALecionar(lecionavel)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isAptoEnsinarStrictoSensu() {
+        return titulacao.isAptoStrictoSensu();
+    }
+
+    public void adicionarHabilitacao(HabilitacaoDocente habilitacao) {
+        if (habilitacao == null) {
+            throw new IllegalArgumentException("A habilitação não pode ser nula.");
+        }
+        habilitacoes.add(habilitacao);
+    }
+
+    public void inativarHabilitacao(HabilitacaoDocente habilitacao) {
+        if (habilitacao != null) {
+            habilitacao.inativar();
+        }
+    }
+
+    public void promoverTitulacao(Titulacao titulacao) {
+        if (titulacao == null) {
+            throw new IllegalArgumentException("A titulação não pode ser nula.");
+        }
+        if (!titulacao.isSuperiorOuIgual(this.titulacao)) {
+            throw new IllegalArgumentException("A nova titulação não pode ser inferior à atual.");
+        }
+        this.titulacao = titulacao;
+    }
+
+    public UnidadeReferencia getUnidadeRef() {
+        if (departamentoId == null) {
+            return null;
+        }
+        return new UnidadeReferencia(EscopoGestao.DEPARTAMENTO, departamentoId);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Entidade.java
+```java
+package com.ssqm.portal.model.entities;
+
+public abstract class Entidade {
+    private final String id;
+
+    protected Entidade(String id) {
+        this.id = validarId(id);
+    }
+
+    public final String getId() {
+        return id;
+    }
+
+    @Override
+    public final boolean equals(Object outro) {
+        if (this == outro) {
+            return true;
+        }
+        if (outro == null || getClass() != outro.getClass()) {
+            return false;
+        }
+        Entidade entidade = (Entidade) outro;
+        return id.equals(entidade.id);
+    }
+
+    @Override
+    public final int hashCode() {
+        return id.hashCode();
+    }
+
+    private static String validarId(String id) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("O id não pode ser vazio.");
+        }
+        if (id.contains(";") || id.contains(":")) {
+            throw new IllegalArgumentException("O id não pode conter ';' ou ':'.");
+        }
+        return id.trim();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\EntidadeRaiz.java
+```java
+package com.ssqm.portal.model.entities;
+
+public abstract class EntidadeRaiz extends Entidade {
+
+    protected EntidadeRaiz(String id){
+        super(id);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\GrafoDisciplinas.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.*;
+
+public class GrafoDisciplinas extends Entidade {
+
+    private Set<CompCurricular> vertices;
+    private Map<CompCurricular, Set<CompCurricular>> arestasPreRequisitos;
+    private Map<CompCurricular, Set<CompCurricular>> arestasCoRequisitos;
+
+    public GrafoDisciplinas(String id, Set<CompCurricular> vertices, Map<CompCurricular, Set<CompCurricular>> arestasPreRequisitos, Map<CompCurricular, Set<CompCurricular>> arestasCoRequisitos) {
+        super(id);
+        this.vertices = vertices;
+        this.arestasPreRequisitos = arestasPreRequisitos;
+        this.arestasCoRequisitos = arestasCoRequisitos;
+    }
+
+    public void addComponente(CompCurricular comp) throws IllegalArgumentException {
+        if (comp == null) {
+            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+        }
+        if(vertices.add(comp)) {
+            arestasCoRequisitos.putIfAbsent(comp, new HashSet<>());
+            arestasPreRequisitos.putIfAbsent(comp, new HashSet<>());
+        }
+    }
+
+    public void removeComponente(CompCurricular comp) throws IllegalArgumentException {
+        if (comp == null) {
+            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+        }
+
+        arestasPreRequisitos.values().forEach(set -> set.remove(comp));
+        arestasCoRequisitos.values().forEach(set -> set.remove(comp));
+
+        arestasPreRequisitos.remove(comp);
+        arestasCoRequisitos.remove(comp);
+        vertices.remove(comp);
+    }
+
+    public void addCoRequisito(CompCurricular comp, CompCurricular requisito){
+        if(comp.equals(requisito)) {
+            throw new IllegalArgumentException("UMA DISCIPLINA NAO PODE SER CO-REQUISITO DE SI MESMA");
+        }
+        validarPertencimento(comp, requisito);
+
+        arestasCoRequisitos.get(comp).add(requisito);
+        arestasCoRequisitos.get(requisito).add(comp);
+    }
+
+    public void removeCoRequisito(CompCurricular comp, CompCurricular requisito) throws IllegalArgumentException{
+        if (requisito == null) {
+            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+        }
+        validarPertencimento(comp, requisito);
+
+        if(!arestasCoRequisitos.get(comp).contains(requisito)) {
+            throw new IllegalArgumentException("Componente nao possui tal requisito");
+        }
+        arestasCoRequisitos.get(comp).remove(requisito);
+        arestasCoRequisitos.get(requisito).remove(comp);
+    }
+
+    public void addPreRequisito(CompCurricular pai, CompCurricular requisito){
+        if(pai.equals(requisito)) {
+            throw new IllegalArgumentException("UMA DISCIPLINA NAO PODE SER CO-REQUISITO DE SI MESMA");
+        }
+        validarPertencimento(pai, requisito);
+
+        arestasPreRequisitos.get(pai).add(requisito);
+    }
+
+    public void removePreRequisito(CompCurricular pai, CompCurricular requisito){
+        if (requisito == null) {
+            throw new IllegalArgumentException("COMPONENTE NAO PODE SER NULO");
+        }
+        validarPertencimento(pai, requisito);
+
+        if(!arestasPreRequisitos.get(pai).contains(requisito)) {
+            throw new IllegalArgumentException("Componente nao possui tal requisito");
+        }
+        arestasPreRequisitos.get(pai).remove(requisito);
+    }
+
+    public Set<CompCurricular> getPreRequisitos(CompCurricular pai){
+        if(!vertices.contains(pai));
+        if(pai == null){
+            throw new IllegalArgumentException("NAO PODE SER NULO");
+        }
+        return Collections.unmodifiableSet(arestasPreRequisitos.get(pai));
+    }
+
+    public Set<CompCurricular> getComponentes(){
+        if(!vertices.isEmpty()){
+            return new HashSet<>();
+        }
+        return Collections.unmodifiableSet(vertices);
+    }
+
+    public Set<CompCurricular> getCoRequisitos(CompCurricular pai){
+        if(!vertices.contains(pai));
+        if(pai == null){
+            throw new IllegalArgumentException("NAO PODE SER NULO");
+        }
+        return Collections.unmodifiableSet(arestasCoRequisitos.get(pai));
+    }
+
+    public Optional<List<CompCurricular>> buscarCaminhoPreRequisito(CompCurricular origem, CompCurricular destino){
+        validarPertencimento(origem, destino);
+        Set<CompCurricular> visitados = new HashSet<>();
+        List<CompCurricular> caminhoAtual = new ArrayList<>();
+        if(dfs(origem, destino, visitados, caminhoAtual)){
+            return Optional.of(caminhoAtual);
+        }
+        return Optional.empty();
+    }
+
+    private boolean dfs(CompCurricular atual, CompCurricular destino, Set<CompCurricular> visitados, List<CompCurricular> caminhoAtual){
+        visitados.add(atual);
+        caminhoAtual.add(atual);
+
+        if(atual.equals(destino)){
+            return true;
+        }
+
+        for(CompCurricular vizinho : arestasPreRequisitos.getOrDefault(atual, Set.of())){
+            if(!visitados.contains(vizinho) && dfs(vizinho, destino, visitados, caminhoAtual)){
+                return true;
+            }
+        }
+        caminhoAtual.removeLast();
+        return false;
+    }
+
+    public void validarPertencimento(CompCurricular comp1, CompCurricular comp2)throws IllegalArgumentException{
+        if(!vertices.contains(comp1) || !vertices.contains(comp2)){
+            throw new IllegalArgumentException("Ambos devem pertencer à mesma Matriz");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\HabilitacaoArea.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+import java.util.Objects;
+
+import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+import com.ssqm.portal.util.TimeUtils;
+
+public final class HabilitacaoArea extends HabilitacaoDocente {
+
+    private final AreaConhecimento area;
+
+    public HabilitacaoArea(
+            String docenteId,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            AreaConhecimento area) {
+        super(
+                montarId(docenteId, area),
+                dataAprovacao,
+                numeroPortaria,
+                nivelPreferencia,
+                true,
+                TimeUtils.hoje(),
+                null);
+        this.area = Objects.requireNonNull(area, "A área não pode ser nula.");
+    }
+
+    private static String montarId(String docenteId, AreaConhecimento area) {
+        if (docenteId == null || docenteId.trim().isEmpty() || area == null) {
+            throw new IllegalArgumentException("Os dados da habilitação não podem ser nulos.");
+        }
+        return docenteId.trim() + "_HabilitacaoArea_" + area.codigoCapes();
+    }
+
+    public static HabilitacaoArea recriar(
+            String id,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            boolean ativo,
+            LocalDate dataAtivacao,
+            LocalDate dataInativacao,
+            String docenteId,
+            AreaConhecimento area) {
+        if (id == null || dataAprovacao == null || numeroPortaria == null || docenteId == null || area == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+
+        HabilitacaoArea habilitacao =new HabilitacaoArea(docenteId, dataAprovacao, numeroPortaria, nivelPreferencia, area);
+        if (!ativo) {
+            habilitacao.inativar();
+        }
+        return habilitacao;
+    }
+
+    public AreaConhecimento getArea() {
+        return area;
+    }
+
+    @Override
+    public boolean aptoALecionar(Lecionavel alvo) {
+        return isAtivo() && alvo != null && area.equals(alvo.areaConhecimento());
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\HabilitacaoDisciplina.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+
+import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.util.TimeUtils;
+
+public final class HabilitacaoDisciplina extends HabilitacaoDocente {
+
+    private final String disciplinaId;
+
+    public HabilitacaoDisciplina(
+            String docenteId,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            String disciplinaId) {
+        super(
+                montarId(docenteId, disciplinaId),
+                dataAprovacao,
+                numeroPortaria,
+                nivelPreferencia,
+                true,
+                TimeUtils.hoje(),
+                null);
+        if (disciplinaId == null || disciplinaId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
+        }
+        this.disciplinaId = disciplinaId.trim();
+    }
+
+    private static String montarId(String docenteId, String disciplinaId) {
+        if (docenteId == null || docenteId.trim().isEmpty() || disciplinaId == null || disciplinaId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Os dados da habilitação não podem ser nulos.");
+        }
+        return docenteId.trim() + "_HabilitacaoDisciplina_" + disciplinaId.trim();
+    }
+
+    public static HabilitacaoDisciplina recriar(
+            String id,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            boolean ativo,
+            LocalDate dataAtivacao,
+            LocalDate dataInativacao,
+            String docenteId,
+            String disciplinaId) {
+        if (id == null || dataAprovacao == null || numeroPortaria == null || docenteId == null || disciplinaId == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+
+        HabilitacaoDisciplina habilitacao =new HabilitacaoDisciplina(docenteId, dataAprovacao, numeroPortaria, nivelPreferencia, disciplinaId);
+        if (!ativo) {
+            habilitacao.inativar();
+        }
+        return habilitacao;
+    }
+
+    public String getDisciplinaId() {
+        return disciplinaId;
+    }
+
+    @Override
+    public boolean aptoALecionar(Lecionavel alvo) {
+        return isAtivo() && alvo != null && disciplinaId.equals(alvo.identificador());
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\HabilitacaoDocente.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+import java.util.Objects;
+
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.Lecionavel;
+import com.ssqm.portal.util.TimeUtils;
+
+public abstract class HabilitacaoDocente extends Entidade implements Inativavel {
+
+    private final LocalDate dataAprovacao;
+    private final String numeroPortaria;
+    private int nivelPreferencia;
+    private boolean ativo;
+    private LocalDate dataAtivacao;
+    private LocalDate dataInativacao;
+
+    protected HabilitacaoDocente(
+            String id,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            boolean ativo,
+            LocalDate dataAtivacao,
+            LocalDate dataInativacao) {
+        super(id);
+        this.dataAprovacao = Objects.requireNonNull(dataAprovacao, "A data de aprovação não pode ser nula.");
+        this.numeroPortaria = Objects.requireNonNull(numeroPortaria, "O número da portaria não pode ser nulo.");
+        if (nivelPreferencia < 0) {
+            throw new IllegalArgumentException("O nível de preferência não pode ser negativo.");
+        }
+        this.nivelPreferencia = nivelPreferencia;
+        this.ativo = ativo;
+        this.dataAtivacao = dataAtivacao;
+        this.dataInativacao = dataInativacao;
+    }
+
+    public abstract boolean aptoALecionar(Lecionavel alvo);
+
+    public LocalDate getDataAprovacao() {
+        return dataAprovacao;
+    }
+
+    public String getNumeroPortaria() {
+        return numeroPortaria;
+    }
+
+    public int getNivelPreferencia() {
+        return nivelPreferencia;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public LocalDate getDataAtivacao() {
+        return dataAtivacao;
+    }
+
+    public LocalDate getDataInativacao() {
+        return dataInativacao;
+    }
+
+    public void atualizarPreferencia(int preferencia) {
+        if (preferencia < 0) {
+            throw new IllegalArgumentException("A preferência não pode ser negativa.");
+        }
+        nivelPreferencia = preferencia;
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+        dataAtivacao = TimeUtils.hoje();
+        dataInativacao = null;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+        dataInativacao = TimeUtils.hoje();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\MandatoGestao.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.ssqm.portal.model.enums.FuncaoGestao;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public class MandatoGestao extends EntidadeRaiz {
+
+    private final String servidorId;
+    private final FuncaoGestao funcao;
+    private final UnidadeReferencia unidade;
+    private final String portariaNomeacao;
+    private final LocalDate dataInicio;
+    private LocalDate dataFim;
+    private LocalDate dataEncerramento;
+
+    public MandatoGestao(
+            String servidorId,
+            UnidadeReferencia unidade,
+            FuncaoGestao funcao,
+            String portariaNomeacao,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            LocalDate dataEncerramento) {
+        this(
+                UUID.randomUUID().toString(),
+                servidorId,
+                unidade,
+                funcao,
+                portariaNomeacao,
+                dataInicio,
+                dataFim,
+                dataEncerramento,
+                false);
+        validarDatas(dataInicio, dataFim, dataEncerramento);
+    }
+
+    private MandatoGestao(
+            String id,
+            String servidorId,
+            UnidadeReferencia unidade,
+            FuncaoGestao funcao,
+            String portariaNomeacao,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            LocalDate dataEncerramento,
+            boolean restauracao) {
+        super(id);
+        if (servidorId == null
+                || unidade == null
+                || funcao == null
+                || portariaNomeacao == null
+                || dataInicio == null
+                || dataFim == null) {
+            throw new IllegalArgumentException("Os dados obrigatórios do mandato não podem ser nulos.");
+        }
+        this.servidorId = servidorId.trim();
+        this.unidade = unidade;
+        this.funcao = funcao;
+        this.portariaNomeacao = portariaNomeacao.trim();
+        this.dataInicio = dataInicio;
+        this.dataFim = dataFim;
+        this.dataEncerramento = dataEncerramento;
+    }
+
+    public static MandatoGestao recriar(
+            String id,
+            String servidorId,
+            UnidadeReferencia unidade,
+            FuncaoGestao funcao,
+            String portariaNomeacao,
+            LocalDate dataInicio,
+            LocalDate dataFim,
+            LocalDate dataEncerramento) {
+        if (id == null
+                || servidorId == null
+                || unidade == null
+                || funcao == null
+                || portariaNomeacao == null
+                || dataInicio == null
+                || dataFim == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new MandatoGestao(
+                id,
+                servidorId,
+                unidade,
+                funcao,
+                portariaNomeacao,
+                dataInicio,
+                dataFim,
+                dataEncerramento,
+                true);
+    }
+
+    public boolean isVigente(LocalDate dataConsulta) {
+        if (dataConsulta == null) {
+            throw new IllegalArgumentException("A data de consulta não pode ser nula.");
+        }
+        return !dataConsulta.isBefore(dataInicio) && !dataConsulta.isAfter(dataFim) && dataEncerramento == null;
+    }
+
+    public Optional<LocalDate> getDataEncerramento() {
+        return Optional.ofNullable(dataEncerramento);
+    }
+
+    public String getServidorId() {
+        return servidorId;
+    }
+
+    public FuncaoGestao getFuncao() {
+        return funcao;
+    }
+
+    public UnidadeReferencia getUnidade() {
+        return unidade;
+    }
+
+    public String getPortariaNomeacao() {
+        return portariaNomeacao;
+    }
+
+    public LocalDate getDataInicio() {
+        return dataInicio;
+    }
+
+    public LocalDate getDataFim() {
+        return dataFim;
+    }
+
+    public void prorrogar(LocalDate novaDataFim) {
+        if (novaDataFim == null || novaDataFim.isBefore(dataFim)) {
+            throw new IllegalArgumentException("A nova data fim deve ser posterior à atual.");
+        }
+        dataFim = novaDataFim;
+    }
+
+    public void encerrar(LocalDate dataEncerramento) {
+        if (dataEncerramento == null || dataEncerramento.isBefore(dataInicio) || dataEncerramento.isAfter(dataFim)) {
+            throw new IllegalArgumentException("A data de encerramento deve estar no período do mandato.");
+        }
+        this.dataEncerramento = dataEncerramento;
+    }
+
+    private static void validarDatas(LocalDate inicio, LocalDate fim, LocalDate encerramento) {
+        if (fim.isBefore(inicio)) {
+            throw new IllegalArgumentException("A data fim não pode ser anterior à inicial.");
+        }
+        if (encerramento != null && (encerramento.isBefore(inicio) || encerramento.isAfter(fim))) {
+            throw new IllegalArgumentException("A data de encerramento deve estar no período do mandato.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\MatriculaTurma.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.ssqm.portal.model.enums.SituacaoMatriculaTurma;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
+
+public class MatriculaTurma extends Entidade {
+
+    private SituacaoMatriculaTurma situacao;
+    private ResultadoConclusaoMatricula resultado;
+    private final String discenteId;
+    private final String turmaId;
+    private String subTurmaId;
+    private final TipoSistemaAvaliacao tipoSistemaAvaliacao;
+    private final Map<String, Nota> notas;
+
+    public MatriculaTurma(String discenteId, String turmaId, TipoSistemaAvaliacao tipoSistemaAvaliacao) {
+        this(
+                UUID.randomUUID().toString(),
+                SituacaoMatriculaTurma.RESERVADA,
+                null,
+                discenteId,
+                turmaId,
+                null,
+                tipoSistemaAvaliacao,
+                new HashMap<>(),
+                false);
+    }
+
+    private MatriculaTurma(
+            String id,
+            SituacaoMatriculaTurma situacao,
+            ResultadoConclusaoMatricula resultado,
+            String discenteId,
+            String turmaId,
+            String subTurmaId,
+            TipoSistemaAvaliacao tipoSistemaAvaliacao,
+            Map<String, Nota> notas,
+            boolean restauracao) {
+        super(id);
+        if (situacao == null || discenteId == null || turmaId == null || tipoSistemaAvaliacao == null || notas == null) {
+            throw new IllegalArgumentException("Os dados da matrícula não podem ser nulos.");
+        }
+        this.situacao = situacao;
+        this.resultado = resultado;
+        this.discenteId = discenteId.trim();
+        this.turmaId = turmaId.trim();
+        this.subTurmaId = subTurmaId == null || subTurmaId.trim().isEmpty() ? null : subTurmaId.trim();
+        this.tipoSistemaAvaliacao = tipoSistemaAvaliacao;
+        this.notas = new HashMap<>(notas);
+    }
+
+    public static MatriculaTurma recriar(
+            String id,
+            SituacaoMatriculaTurma situacao,
+            Map<String, Nota> notas,
+            ResultadoConclusaoMatricula resultado,
+            String discenteId,
+            String turmaId,
+            String subTurmaId,
+            TipoSistemaAvaliacao tipoSistemaAvaliacao) {
+        return new MatriculaTurma(id, situacao, resultado, discenteId, turmaId, subTurmaId, tipoSistemaAvaliacao, notas, true);
+    }
+
+    public SituacaoMatriculaTurma getSituacao() {
+        return situacao;
+    }
+
+    public Map<String, Nota> getNotas() {
+        return Map.copyOf(notas);
+    }
+
+    public Optional<ResultadoConclusaoMatricula> getResultado() {
+        return Optional.ofNullable(resultado);
+    }
+
+    public Optional<String> getSubTurmaId() {
+        return Optional.ofNullable(subTurmaId);
+    }
+
+    public String getDiscenteId() {
+        return discenteId;
+    }
+
+    public String getTurmaId() {
+        return turmaId;
+    }
+
+    public TipoSistemaAvaliacao getTipoSistemaAvaliacao() {
+        return tipoSistemaAvaliacao;
+    }
+
+    public void alterarSubTurma(String novaSubTurmaId) {
+        subTurmaId = novaSubTurmaId == null || novaSubTurmaId.trim().isEmpty() ? null : novaSubTurmaId.trim();
+    }
+
+    public void adicionarNota(String avaliacaoId, Nota nota) {
+        if (avaliacaoId == null || nota == null) {
+            throw new IllegalArgumentException("A avaliação e a nota não podem ser nulas.");
+        }
+        if (!tipoSistemaAvaliacao.compativelCom(nota)) {
+            throw new IllegalArgumentException("A nota não é compatível com o sistema de avaliação.");
+        }
+        notas.put(avaliacaoId, nota);
+    }
+
+    public void removerNota(String avaliacaoId) {
+        notas.remove(avaliacaoId);
+    }
+
+    public void confirmarMatricula() {
+        situacao = SituacaoMatriculaTurma.EM_CURSO;
+    }
+
+    public void trancar() {
+        situacao = SituacaoMatriculaTurma.TRANCADA;
+    }
+
+    public void cancelar() {
+        situacao = SituacaoMatriculaTurma.CANCELADA;
+    }
+
+    public void dispensar() {
+        situacao = SituacaoMatriculaTurma.DISPENSADA;
+    }
+
+    public void concluirMatricula(ResultadoConclusaoMatricula resultado) {
+        if (resultado == null) {
+            throw new IllegalArgumentException("O resultado não pode ser nulo.");
+        }
+        this.resultado = resultado;
+        situacao = SituacaoMatriculaTurma.CONCLUIDA;
+    }
+
+    public boolean ocupaVaga() {
+        return situacao.isOcupaVaga();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\MatrizCurricular.java
+```java
+package com.ssqm.portal.model.entities;
+
+import com.ssqm.portal.model.enums.NaturezaDisciplina;
+import com.ssqm.portal.model.enums.Periodicidade;
+import com.ssqm.portal.model.enums.RegimeEnsino;
+import com.ssqm.portal.model.valueobjects.CargaHoraria;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
+
+import java.time.Period;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class MatrizCurricular extends EntidadeRaiz{
+
+    private String cursoId;
+    private PeriodoLetivo vigenciaInicial;
+    private GrafoDisciplinas grafo;
+    private boolean exigeTCC;
+    private RegimeEnsino regime;
+    private Periodicidade periodicidade;
+    private CargaHoraria exigenciaCH;
+    private PrazoIntegralizacao prazoMaximo;
+    private Period duracaoPadrao;
+    private boolean ativo;
+
+    public MatrizCurricular(String id, String cursoId, PeriodoLetivo vigenciaInicial, GrafoDisciplinas grafo, boolean exigeTCC, RegimeEnsino regime, Periodicidade periodicidade, CargaHoraria exigenciaCH, PrazoIntegralizacao prazoMaximo, Period duracaoPadrao, boolean ativo) {
+        super(id);
+        this.cursoId = cursoId;
+        this.vigenciaInicial = vigenciaInicial;
+        this.grafo = grafo;
+        this.exigeTCC = exigeTCC;
+        this.regime = regime;
+        this.periodicidade = periodicidade;
+        this.exigenciaCH = exigenciaCH;
+        this.prazoMaximo = prazoMaximo;
+        this.duracaoPadrao = duracaoPadrao;
+        this.ativo = ativo;
+    }
+
+    public static MatrizCurricular recriar(String id, String cursoId, PeriodoLetivo vigenciaInicial, GrafoDisciplinas grafo, boolean exigeTCC, RegimeEnsino regime, Periodicidade periodicidade, CargaHoraria exigenciaCH, PrazoIntegralizacao prazoMaximo, Period duracaoPadrao, boolean ativo){
+        MatrizCurricular novaMatriz = new MatrizCurricular(id, cursoId, vigenciaInicial, grafo, exigeTCC, regime, periodicidade, exigenciaCH, prazoMaximo, duracaoPadrao, ativo);
+        return novaMatriz;
+    }
+
+    public String getCursoId() {
+        return cursoId;
+    }
+
+    public CargaHoraria getExigenciaCH() {
+        return exigenciaCH;
+    }
+
+    public List<CompCurricular> getDisciplinasObrigatorias(){
+        return new ArrayList<CompCurricular>();
+    }
+
+    public List<CompCurricular> getPrerequisitos(CompCurricular disciplina){
+        return new ArrayList<>();
+    }
+
+    public void addComponenete(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo){
+        grafo.addComponente(new CompCurricular(disciplinaId, natureza, periodoOtimo));
+    }
+
+    public void removeComponente(CompCurricular componente){
+        grafo.removeComponente(componente);
+    }
+
+    public void addCoRequisito(CompCurricular pai, CompCurricular requisito){
+    grafo.addCoRequisito(pai, requisito);
+    }
+    public void removeCoRequisito(CompCurricular pai, CompCurricular requisito){
+        grafo.removeCoRequisito(pai, requisito);
+    }
+
+    public void addPreRequisito(CompCurricular pai, CompCurricular requisito){
+        grafo.addPreRequisito(pai, requisito);
+    }
+    public void removePreRequisito(CompCurricular pai, CompCurricular requisito){
+        grafo.removePreRequisito(pai, requisito);
+    }
+
+    public Optional<CompCurricular> buscarComponente(String disciplinaId){
+        for(CompCurricular comp : grafo.getComponentes()){
+            if(comp.getDisciplinaId().equals(disciplinaId)) return Optional.of(comp);
+        }
+        return Optional.empty();
+    }
+
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\PapelInstitucional.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.interfaces.StatusAtividade;
+import com.ssqm.portal.util.TimeUtils;
+
+public class PapelInstitucional extends EntidadeRaiz implements StatusAtividade {
+
+    private final String idUsuario;
+    private PerfilAcesso perfil;
+    private final LocalDateTime dataInicioVinculo;
+
+    protected PapelInstitucional(String id, String idUsuario, PerfilAcesso perfil, LocalDateTime dataInicioVinculo) {
+        super(id);
+        this.idUsuario = validarTexto(idUsuario, "idUsuario");
+        this.perfil = Objects.requireNonNull(perfil, "O perfil de acesso não pode ser nulo.");
+        this.dataInicioVinculo = Objects.requireNonNull(dataInicioVinculo, "A data de início do vínculo não pode ser nula.");
+    }
+
+    public String getIdUsuario() {
+        return idUsuario;
+    }
+
+    public LocalDateTime getDataInicioVinculo() {
+        return dataInicioVinculo;
+    }
+
+    public void alterarPerfilAcesso(PerfilAcesso novoPerfil) {
+        perfil = Objects.requireNonNull(novoPerfil, "O perfil não pode ser nulo.");
+    }
+
+    public PerfilAcesso getPerfilAcesso() {
+        return perfil;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return !dataInicioVinculo.isAfter(TimeUtils.agora());
+    }
+
+    private static String validarTexto(String valor, String nome) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException("O " + nome + " não pode ser vazio.");
+        }
+        return valor.trim();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\RegistroAula.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.ssqm.portal.model.enums.DiaSemana;
+import com.ssqm.portal.model.enums.TipoPresenca;
+import com.ssqm.portal.model.valueobjects.BlocoHorario;
+import com.ssqm.portal.model.valueobjects.HorarioAula;
+import com.ssqm.portal.model.valueobjects.RegistroPresenca;
+
+public class RegistroAula extends Entidade {
+
+    private final String turmaId;
+    private LocalDate data;
+    private BlocoHorario blocoHorario;
+    private String conteudo;
+    private final Map<String, RegistroPresenca> presencas;
+
+    public RegistroAula(String turmaId, LocalDate data, BlocoHorario blocoHorario, String conteudo) {
+        super(UUID.randomUUID().toString());
+        validarObrigatorios(turmaId, data, blocoHorario, conteudo);
+        this.turmaId = turmaId.trim();
+        this.data = data;
+        this.blocoHorario = blocoHorario;
+        this.conteudo = conteudo;
+        this.presencas = new HashMap<>();
+    }
+
+    private RegistroAula(
+            String id,
+            Map<String, RegistroPresenca> presencas,
+            String turmaId,
+            LocalDate data,
+            BlocoHorario blocoHorario,
+            String conteudo) {
+        super(id);
+        Objects.requireNonNull(presencas);
+        Objects.requireNonNull(turmaId);
+        Objects.requireNonNull(data);
+        Objects.requireNonNull(blocoHorario);
+        Objects.requireNonNull(conteudo);
+        this.presencas = new HashMap<>(presencas);
+        this.turmaId = turmaId;
+        this.data = data;
+        this.blocoHorario = blocoHorario;
+        this.conteudo = conteudo;
+    }
+
+    public static RegistroAula recriar(
+            String id,
+            Map<String, RegistroPresenca> presencas,
+            String turmaId,
+            LocalDate data,
+            BlocoHorario blocoHorario,
+            String conteudo) {
+        return new RegistroAula(id, presencas, turmaId, data, blocoHorario, conteudo);
+    }
+
+    public int getQtePresencas(String matriculaTurmaId) {
+        return Math.max(0, getQuantidadeAulas() - getQteFaltasComputaveis(matriculaTurmaId));
+    }
+
+    public int getQteFaltasTotais(String matriculaTurmaId) {
+        RegistroPresenca r = presencas.get(matriculaTurmaId);
+        return r == null ? 0 : r.getQuantidadeFaltas();
+    }
+
+    public int getQteFaltasJustificadas(String matriculaTurmaId) {
+        RegistroPresenca r = presencas.get(matriculaTurmaId);
+        return r != null && r.getTipo() == TipoPresenca.FALTA_JUSTIFICADA ? r.getQuantidadeFaltas() : 0;
+    }
+
+    public int getQteFaltasComputaveis(String matriculaTurmaId) {
+        return getQteFaltasTotais(matriculaTurmaId) - getQteFaltasJustificadas(matriculaTurmaId);
+    }
+
+    public int getQuantidadeAulas() {
+        return blocoHorario.getQteAulas();
+    }
+
+    public void alterarBloco(BlocoHorario novoBloco) {
+        Objects.requireNonNull(novoBloco);
+        if (novoBloco.getQteAulas() < getMaiorQuantidadeDeFaltas()) {
+            throw new IllegalArgumentException("O novo bloco não pode ter menos aulas que as faltas já registradas.");
+        }
+        blocoHorario = novoBloco;
+    }
+
+    public void alterarData(LocalDate novaData) {
+        data = Objects.requireNonNull(novaData);
+    }
+
+    public void alterarConteudo(String novoConteudo) {
+        conteudo = Objects.requireNonNull(novoConteudo);
+    }
+
+    public void registrarPresenca(String matriculaTurmaId, RegistroPresenca registro) {
+        if (matriculaTurmaId == null || registro == null) {
+            throw new IllegalArgumentException("Os dados da presença não podem ser nulos.");
+        }
+        presencas.put(matriculaTurmaId, registro);
+    }
+
+    public void adicionarChamada(Map<String, RegistroPresenca> chamada) {
+        Objects.requireNonNull(chamada);
+        presencas.putAll(chamada);
+    }
+
+    public void removerPresenca(String matriculaTurmaId) {
+        presencas.remove(matriculaTurmaId);
+    }
+
+    public BlocoHorario getBlocoHorario() {
+        return blocoHorario;
+    }
+
+    public HorarioAula getHorarioAula() {
+        return new HorarioAula(blocoHorario, DiaSemana.converterDoIngles(data.getDayOfWeek()));
+    }
+
+    public Optional<RegistroPresenca> getRegistroPresenca(String matriculaTurmaId) {
+        return Optional.ofNullable(presencas.get(matriculaTurmaId));
+    }
+
+    public Map<String, RegistroPresenca> getPresencas() {
+        return Map.copyOf(presencas);
+    }
+
+    public String getTurmaId() {
+        return turmaId;
+    }
+
+    public LocalDate getData() {
+        return data;
+    }
+
+    public String getConteudo() {
+        return conteudo;
+    }
+
+    private static void validarObrigatorios(
+            String turmaId, LocalDate data, BlocoHorario blocoHorario, String conteudo) {
+        if (turmaId == null
+                || turmaId.trim().isEmpty()
+                || data == null
+                || blocoHorario == null
+                || conteudo == null) {
+            throw new IllegalArgumentException("Os dados obrigatórios não podem ser nulos.");
+        }
+    }
+
+    private int getMaiorQuantidadeDeFaltas() {
+        int maior = 0;
+        for (RegistroPresenca r : presencas.values()) {
+            if (r.getQuantidadeFaltas() > maior) {
+                maior = r.getQuantidadeFaltas();
+            }
+        }
+        return maior;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\RegraEquivalencia.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.Objects;
+import java.util.Set;
+
+import com.ssqm.portal.model.interfaces.Inativavel;
+
+public final class RegraEquivalencia extends EntidadeRaiz implements Inativavel {
+
+    private String disciplinaAlvoId;
+    private Set<String> conjuntoEquivalenteIds;
+    private boolean bidirecional;
+    private boolean ativo;
+
+    public RegraEquivalencia(String id, String alvo, Set<String> equivalentes, boolean bidirecional) {
+        this(id, alvo, equivalentes, bidirecional, true);
+    }
+
+    private RegraEquivalencia(String id, String alvo, Set<String> eq, boolean bi, boolean ativo) {
+        super(id);
+        validar(alvo, eq, bi);
+        this.disciplinaAlvoId = alvo;
+        this.conjuntoEquivalenteIds = Set.copyOf(eq);
+        this.bidirecional = bi;
+        this.ativo = ativo;
+    }
+
+    public static RegraEquivalencia recriar(String id, boolean ativo, String alvo, Set<String> eq, boolean bi) {
+        return new RegraEquivalencia(id, alvo, eq, bi, ativo);
+    }
+
+    public boolean isSatisfeitaPor(Set<String> ids) {
+        Objects.requireNonNull(ids);
+        if (ids.contains(disciplinaAlvoId)) {
+            return true;
+        }
+        for (String id : conjuntoEquivalenteIds) {
+            if (ids.contains(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void redefinir(String alvo, Set<String> eq, boolean bi) {
+        validar(alvo, eq, bi);
+        disciplinaAlvoId = alvo;
+        conjuntoEquivalenteIds = Set.copyOf(eq);
+        bidirecional = bi;
+    }
+
+    private void validar(String alvo, Set<String> eq, boolean bi) {
+        if (alvo == null || alvo.isBlank() || eq == null || eq.isEmpty() || eq.contains(alvo)) {
+            throw new IllegalArgumentException("Regra de equivalência inválida.");
+        }
+        for (String id : eq) {
+            if (id == null || id.isBlank()) {
+                throw new IllegalArgumentException("Identificador inválido.");
+            }
+        }
+    }
+
+    public String getDisciplinaAlvoId() {
+        return disciplinaAlvoId;
+    }
+
+    public Set<String> getConjuntoEquivalenteIds() {
+        return conjuntoEquivalenteIds;
+    }
+
+    public boolean isBidirecional() {
+        return bidirecional;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\RegrasInstitucionais.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.math.BigDecimal;
+import java.util.Set;
+
+import com.ssqm.portal.model.enums.Conceito;
+import com.ssqm.portal.model.valueobjects.BlocoHorario;
+import com.ssqm.portal.model.valueobjects.ConversaoConceitoNum;
+import com.ssqm.portal.model.valueobjects.Percentual;
+
+public final class RegrasInstitucionais extends Entidade {
+
+    private final Percentual frequenciaMinima;
+    private final BigDecimal notaMaxEscala;
+    private final BigDecimal mediaAprovacaoDireta;
+    private final Conceito conceitoAprovacaoDireta;
+    private final BigDecimal mediaAprovacaoFinal;
+    private final Conceito conceitoAprovacaoFinal;
+    private final BigDecimal mediaMinimaFinal;
+    private final Conceito conceitoMinimoFinal;
+    private final int minutosHoraAula;
+    private final int quantidadeUnidades;
+    private final Set<BlocoHorario> blocosHorario;
+    private final boolean permiteProvaFinalConceito;
+    private final ConversaoConceitoNum conversaoNota;
+    private static RegrasInstitucionais instancia;
+
+    private RegrasInstitucionais(
+            String id,
+            Percentual frequenciaMinima,
+            BigDecimal notaMaxEscala,
+            BigDecimal mediaAprovacaoDireta,
+            Conceito conceitoAprovacaoDireta,
+            BigDecimal mediaAprovacaoFinal,
+            Conceito conceitoAprovacaoFinal,
+            BigDecimal mediaMinimaFinal,
+            Conceito conceitoMinimoFinal,
+            int minutosHoraAula,
+            int quantidadeUnidades,
+            Set<BlocoHorario> blocosHorario,
+            boolean permiteProvaFinalConceito,
+            ConversaoConceitoNum conversaoNota,
+            boolean restauracao) {
+        super(id);
+        if (frequenciaMinima == null
+                || notaMaxEscala == null
+                || mediaAprovacaoDireta == null
+                || conceitoAprovacaoDireta == null
+                || mediaAprovacaoFinal == null
+                || conceitoAprovacaoFinal == null
+                || mediaMinimaFinal == null
+                || conceitoMinimoFinal == null
+                || blocosHorario == null
+                || conversaoNota == null) {
+            throw new IllegalArgumentException("As regras não podem conter dados obrigatórios nulos.");
+        }
+        this.frequenciaMinima = frequenciaMinima;
+        this.notaMaxEscala = notaMaxEscala;
+        this.mediaAprovacaoDireta = mediaAprovacaoDireta;
+        this.conceitoAprovacaoDireta = conceitoAprovacaoDireta;
+        this.mediaAprovacaoFinal = mediaAprovacaoFinal;
+        this.conceitoAprovacaoFinal = conceitoAprovacaoFinal;
+        this.mediaMinimaFinal = mediaMinimaFinal;
+        this.conceitoMinimoFinal = conceitoMinimoFinal;
+        this.minutosHoraAula = minutosHoraAula;
+        this.quantidadeUnidades = quantidadeUnidades;
+        this.blocosHorario = Set.copyOf(blocosHorario);
+        this.permiteProvaFinalConceito = permiteProvaFinalConceito;
+        this.conversaoNota = conversaoNota;
+    }
+
+    public static RegrasInstitucionais recriar(
+            String id,
+            Percentual frequenciaMinima,
+            BigDecimal notaMaxEscala,
+            BigDecimal mediaAprovacaoDireta,
+            Conceito conceitoAprovacaoDireta,
+            BigDecimal mediaAprovacaoFinal,
+            Conceito conceitoAprovacaoFinal,
+            BigDecimal mediaMinimaFinal,
+            Conceito conceitoMinimoFinal,
+            int minutosHoraAula,
+            int quantidadeUnidades,
+            Set<BlocoHorario> blocosHorario,
+            boolean permiteProvaFinalConceito,
+            ConversaoConceitoNum conversaoNota) {
+        if (id == null
+                || frequenciaMinima == null
+                || notaMaxEscala == null
+                || mediaAprovacaoDireta == null
+                || conceitoAprovacaoDireta == null
+                || mediaAprovacaoFinal == null
+                || conceitoAprovacaoFinal == null
+                || mediaMinimaFinal == null
+                || conceitoMinimoFinal == null
+                || blocosHorario == null
+                || conversaoNota == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        instancia = new RegrasInstitucionais(
+                id,
+                frequenciaMinima,
+                notaMaxEscala,
+                mediaAprovacaoDireta,
+                conceitoAprovacaoDireta,
+                mediaAprovacaoFinal,
+                conceitoAprovacaoFinal,
+                mediaMinimaFinal,
+                conceitoMinimoFinal,
+                minutosHoraAula,
+                quantidadeUnidades,
+                blocosHorario,
+                permiteProvaFinalConceito,
+                conversaoNota,
+                true);
+        return instancia;
+    }
+
+    public static RegrasInstitucionais getInstance() {
+        if (instancia == null) {
+            throw new IllegalStateException("As regras institucionais ainda não foram recriadas.");
+        }
+        return instancia;
+    }
+
+    public BlocoHorario getBloco(String codigo) {
+        if (codigo == null) {
+            throw new IllegalArgumentException("O código não pode ser nulo.");
+        }
+        for (BlocoHorario b : blocosHorario) {
+            if (codigo.equals(b.getCodigo())) {
+                return b;
+            }
+        }
+        throw new IllegalArgumentException("Bloco horário não encontrado: " + codigo);
+    }
+
+    public Percentual getFrequenciaMinima() {
+        return frequenciaMinima;
+    }
+
+    public BigDecimal getNotaMaxEscala() {
+        return notaMaxEscala;
+    }
+
+    public BigDecimal getMediaAprovacaoDireta() {
+        return mediaAprovacaoDireta;
+    }
+
+    public Conceito getConceitoAprovacaoDireta() {
+        return conceitoAprovacaoDireta;
+    }
+
+    public BigDecimal getMediaAprovacaoFinal() {
+        return mediaAprovacaoFinal;
+    }
+
+    public Conceito getConceitoAprovacaoFinal() {
+        return conceitoAprovacaoFinal;
+    }
+
+    public BigDecimal getMediaMinimaFinal() {
+        return mediaMinimaFinal;
+    }
+
+    public Conceito getConceitoMinimoFinal() {
+        return conceitoMinimoFinal;
+    }
+
+    public int getMinutosHoraAula() {
+        return minutosHoraAula;
+    }
+
+    public int getQuantidadeUnidades() {
+        return quantidadeUnidades;
+    }
+
+    public Set<BlocoHorario> getBlocosHorario() {
+        return Set.copyOf(blocosHorario);
+    }
+
+    public boolean isPermiteProvaFinalConceito() {
+        return permiteProvaFinalConceito;
+    }
+
+    public ConversaoConceitoNum getConversaoNota() {
+        return conversaoNota;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Servidor.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDateTime;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoFuncional;
+import com.ssqm.portal.model.interfaces.StatusAtividade;
+import com.ssqm.portal.model.valueobjects.Siape;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public abstract class Servidor extends PapelInstitucional implements StatusAtividade {
+
+    private SituacaoFuncional situacao;
+    private final Siape siape;
+
+    protected Servidor(
+            String idUsuario,
+            PerfilAcesso perfil,
+            LocalDateTime dataInicioVinculo,
+            Siape matriculaSiape,
+            SituacaoFuncional situacaoFuncional) {
+        super(matriculaSiape.valor(), idUsuario, perfil, dataInicioVinculo);
+        this.siape = Objects.requireNonNull(matriculaSiape, "O SIAPE não pode ser nulo.");
+        this.situacao = Objects.requireNonNull(situacaoFuncional, "A situação funcional não pode ser nula.");
+    }
+
+    public SituacaoFuncional getSituacaoFuncional() {
+        return situacao;
+    }
+
+    public Siape getMatriculaSiape() {
+        return siape;
+    }
+
+    public abstract UnidadeReferencia getUnidadeRef();
+
+    public void registrarFerias() {
+        situacao = SituacaoFuncional.FERIAS;
+    }
+
+    public void concederLicenca() {
+        situacao = SituacaoFuncional.LICENCA;
+    }
+
+    public void afastar() {
+        situacao = SituacaoFuncional.AFASTADO;
+    }
+
+    public void reativar() {
+        situacao = SituacaoFuncional.ATIVO;
+    }
+
+    public void desligar() {
+        situacao = SituacaoFuncional.DESLIGADO;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return situacao.isVinculoAtivo();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Setor.java
+```java
+package com.ssqm.portal.model.entities;
+
+import com.ssqm.portal.model.enums.TipoSetor;
+
+public class Setor extends EntidadeRaiz {
+
+    private final String campusId;
+    private final TipoSetor tipoSetor;
+
+    public Setor(String codigo, String campusId, TipoSetor tipoSetor) {
+        super(montarId(codigo, campusId, tipoSetor));
+
+        this.campusId = campusId.trim();
+        this.tipoSetor = tipoSetor;
+    }
+
+    public String getCampusId() {
+        return this.campusId;
+    }
+
+    public TipoSetor getTipoSetor() {
+        return this.tipoSetor;
+    }
+
+    private static String montarId(String codigo, String campusId, TipoSetor tipoSetor) {
+        if (codigo == null || campusId == null || campusId.trim().isEmpty() || tipoSetor == null) {
+            throw new IllegalArgumentException("Os dados do setor nao podem ser nulos ou vazios.");
+        }
+
+        String codigoNormalizado = codigo.trim().toUpperCase();
+
+        if (!codigoNormalizado.matches("[A-Z0-9]{2,10}")) {
+            throw new IllegalArgumentException("O codigo deve ter de 2 a 10 caracteres alfanumericos.");
+        }
+
+        return campusId.trim() + "_" + tipoSetor.name() + "_" + codigoNormalizado;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\TAE.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.Cargo;
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.enums.PerfilAcesso;
+import com.ssqm.portal.model.enums.SituacaoFuncional;
+import com.ssqm.portal.model.valueobjects.Siape;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public class TAE extends Servidor {
+
+    private final Cargo cargo;
+    private final String setorId;
+    private String cursoVinculadoId;
+
+    public TAE(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            Cargo cargo,
+            String setorId) {
+        this(
+                idUsuario,
+                dataInicioVinculo,
+                siape,
+                situacaoFuncional,
+                cargo,
+                setorId,
+                null,
+                PerfilAcesso.COMUM,
+                false);
+    }
+
+    private TAE(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            Cargo cargo,
+            String setorId,
+            String cursoVinculadoId,
+            PerfilAcesso perfil,
+            boolean restauracao) {
+        super(idUsuario, perfil, dataInicioVinculo, siape, situacaoFuncional);
+        if (cargo == null || setorId == null || setorId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Os dados do TAE não podem ser nulos.");
+        }
+        this.cargo = cargo;
+        this.setorId = setorId.trim();
+        this.cursoVinculadoId = cursoVinculadoId == null || cursoVinculadoId.trim().isEmpty()? null : cursoVinculadoId.trim();
+    }
+
+    public static TAE recriar(
+            String idUsuario,
+            LocalDateTime dataInicioVinculo,
+            Siape siape,
+            SituacaoFuncional situacaoFuncional,
+            Cargo cargo,
+            String setorId,
+            String cursoVinculadoId,
+            PerfilAcesso perfil) {
+        if (idUsuario == null
+                || dataInicioVinculo == null
+                || siape == null
+                || situacaoFuncional == null
+                || cargo == null
+                || setorId == null
+                || perfil == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        return new TAE(
+                idUsuario,
+                dataInicioVinculo,
+                siape,
+                situacaoFuncional,
+                cargo,
+                setorId,
+                cursoVinculadoId,
+                perfil,
+                true);
+    }
+
+    public void alocarEm(String cursoId) {
+        if (cursoId == null || cursoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O cursoId não pode ser vazio.");
+        }
+        cursoVinculadoId = cursoId.trim();
+    }
+
+    public void desalocar() {
+        cursoVinculadoId = null;
+    }
+
+    public Cargo getCargo() {
+        return cargo;
+    }
+
+    public String getSetorId() {
+        return setorId;
+    }
+
+    public Optional<String> getCursoVinculadoId() {
+        return Optional.ofNullable(cursoVinculadoId);
+    }
+
+    @Override
+    public UnidadeReferencia getUnidadeRef() {
+        return new UnidadeReferencia(EscopoGestao.SETOR, setorId);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Turma.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.enums.StatusTurma;
+import com.ssqm.portal.model.enums.TipoTurma;
+import com.ssqm.portal.model.valueobjects.HorarioAula;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+
+public class Turma extends Entidade {
+
+    private final TipoTurma tipoTurma;
+    private final String turmaPaiId;
+    private final String codigo;
+    private final String disciplinaId;
+    private final PeriodoLetivo periodo;
+    private final Set<String> docentesId;
+    private int vagasDisponiveis;
+    private int vagasTotais;
+    private final Set<HorarioAula> horarios;
+    private StatusTurma status;
+    private final RegraRecuperacao regraRecuperacao;
+
+    private Turma(
+            String id,
+            TipoTurma tipoTurma,
+            String turmaPaiId,
+            String codigo,
+            String disciplinaId,
+            PeriodoLetivo periodo,
+            Set<String> docentesId,
+            int vagasDisponiveis,
+            int vagasTotais,
+            Set<HorarioAula> horarios,
+            StatusTurma status,
+            RegraRecuperacao regraRecuperacao,
+            boolean restauracao) {
+        super(id);
+        if (tipoTurma == null
+                || codigo == null
+                || disciplinaId == null
+                || periodo == null
+                || docentesId == null
+                || horarios == null
+                || status == null) {
+            throw new IllegalArgumentException("Os dados da turma não podem ser nulos.");
+        }
+        this.tipoTurma = tipoTurma;
+        this.turmaPaiId = turmaPaiId;
+        this.codigo = codigo.trim().toUpperCase();
+        this.disciplinaId = disciplinaId.trim();
+        this.periodo = periodo;
+        this.docentesId = new HashSet<>(docentesId);
+        this.vagasDisponiveis = vagasDisponiveis;
+        this.vagasTotais = vagasTotais;
+        this.horarios = new HashSet<>(horarios);
+        this.status = status;
+        this.regraRecuperacao = regraRecuperacao;
+    }
+
+    public static Turma criarPratica(
+            String turmaPaiId,
+            String codigo,
+            String disciplinaId,
+            PeriodoLetivo periodo,
+            Set<String> docentesId,
+            int vagasTotais,
+            Set<HorarioAula> horarios) {
+        if (turmaPaiId == null || turmaPaiId.trim().isEmpty()) {
+            throw new IllegalArgumentException("Turma prática deve informar turmaPaiId.");
+        }
+        validarVagas(vagasTotais);
+        validarCodigo(codigo);
+        return new Turma(
+                UUID.randomUUID().toString(),
+                TipoTurma.PRATICA,
+                turmaPaiId.trim(),
+                codigo,
+                disciplinaId,
+                periodo,
+                docentesId,
+                vagasTotais,
+                vagasTotais,
+                horarios,
+                StatusTurma.ABERTA,
+                null,
+                false);
+    }
+
+    public static Turma criarTeorica(
+            String codigo,
+            String disciplinaId,
+            PeriodoLetivo periodo,
+            Set<String> docentesId,
+            int vagasTotais,
+            Set<HorarioAula> horarios,
+            RegraRecuperacao regraRecuperacao) {
+        validarVagas(vagasTotais);
+        validarCodigo(codigo);
+        if (regraRecuperacao == null) {
+            throw new IllegalArgumentException("Turma teórica deve informar regra de recuperação.");
+        }
+        return new Turma(
+                UUID.randomUUID().toString(),
+                TipoTurma.TEORICA,
+                null,
+                codigo,
+                disciplinaId,
+                periodo,
+                docentesId,
+                vagasTotais,
+                vagasTotais,
+                horarios,
+                StatusTurma.ABERTA,
+                regraRecuperacao,
+                false);
+    }
+
+    public static Turma recriar(
+            String id,
+            String turmaPaiId,
+            StatusTurma status,
+            int vagasDisponiveis,
+            Set<String> docentesId,
+            Set<HorarioAula> horarios,
+            RegraRecuperacao regraRecuperacao,
+            TipoTurma tipoTurma,
+            String codigo,
+            String disciplinaId,
+            PeriodoLetivo periodo,
+            int vagasTotais) {
+        return new Turma(
+                id,
+                tipoTurma,
+                turmaPaiId,
+                codigo,
+                disciplinaId,
+                periodo,
+                docentesId,
+                vagasDisponiveis,
+                vagasTotais,
+                horarios,
+                status,
+                regraRecuperacao,
+                true);
+    }
+
+    public TipoTurma getTipoTurma() {
+        return tipoTurma;
+    }
+
+    public Optional<String> getTurmaPaiId() {
+        return Optional.ofNullable(turmaPaiId);
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public String getDisciplinaId() {
+        return disciplinaId;
+    }
+
+    public PeriodoLetivo getPeriodo() {
+        return periodo;
+    }
+
+    public Set<String> getDocentesId() {
+        return Set.copyOf(docentesId);
+    }
+
+    public int getVagasDisponiveis() {
+        return vagasDisponiveis;
+    }
+
+    public int getVagasTotais() {
+        return vagasTotais;
+    }
+
+    public Set<HorarioAula> getHorarios() {
+        return Set.copyOf(horarios);
+    }
+
+    public StatusTurma getStatus() {
+        return status;
+    }
+
+    public Optional<RegraRecuperacao> getRegraRecuperacao() {
+        return Optional.ofNullable(regraRecuperacao);
+    }
+
+    public void alterarVagasTotais(int novoTotal) {
+        int ocupadas = vagasTotais - vagasDisponiveis;
+        if (novoTotal <= ocupadas) {
+            throw new IllegalArgumentException("O novo total deve ser maior que as vagas ocupadas.");
+        }
+        vagasTotais = novoTotal;
+        vagasDisponiveis = novoTotal - ocupadas;
+    }
+
+    public void removerHorario(HorarioAula horario) {
+        horarios.remove(horario);
+    }
+
+    public void adicionarHorario(HorarioAula horario) {
+        if (horario == null) {
+            throw new IllegalArgumentException("O horário não pode ser nulo.");
+        }
+        horarios.add(horario);
+    }
+
+    public void liberarVaga() {
+        if (vagasDisponiveis < vagasTotais) {
+            vagasDisponiveis++;
+        }
+    }
+
+    public void reservarVaga() {
+        if (!temVaga()) {
+            throw new IllegalStateException("Não há vaga disponível.");
+        }
+        vagasDisponiveis--;
+    }
+
+    public boolean temVaga() {
+        return vagasDisponiveis > 0;
+    }
+
+    public void removerDocente(String docenteId) {
+        docentesId.remove(docenteId);
+    }
+
+    public void adicionarDocente(String docenteId) {
+        if (docenteId == null || docenteId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O docenteId não pode ser vazio.");
+        }
+        docentesId.add(docenteId.trim());
+    }
+
+    public boolean isTurmaPratica() {
+        return tipoTurma == TipoTurma.PRATICA;
+    }
+
+    public void iniciarTurma() {
+        status = StatusTurma.ANDAMENTO;
+    }
+
+    public void cancelarTurma() {
+        status = StatusTurma.CANCELADA;
+    }
+
+    public void encerrarTurma() {
+        status = StatusTurma.CONCLUIDA;
+    }
+
+    private static void validarVagas(int vagas) {
+        if (vagas < 0) {
+            throw new IllegalArgumentException("A quantidade de vagas não pode ser negativa.");
+        }
+    }
+
+    private static void validarCodigo(String codigo) {
+        if (codigo == null || !codigo.trim().toUpperCase().matches("[A-Z0-9]{2,10}")) {
+            throw new IllegalArgumentException("O código da turma deve ter de 2 a 10 caracteres alfanuméricos.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\UnidadeInstitucional.java
+```java
+package com.ssqm.portal.model.entities;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implements Inativavel
+        permits Campus, Departamento, Curso {
+
+    private String nome;
+    private final String codigo;
+    private boolean ativo;
+
+    protected UnidadeInstitucional(String id, String nome, String codigo, boolean ativo) {
+        super(id);
+        this.nome = validarNome(nome);
+        this.codigo = normalizarCodigo(codigo);
+        this.ativo = ativo;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public abstract EscopoGestao getTipoUnidade();
+
+    public abstract String getCampusId();
+
+    public UnidadeReferencia ref() {
+        return new UnidadeReferencia(getTipoUnidade(), getId());
+    }
+
+    public void atualizarNome(String novoNome) {
+        this.nome = validarNome(novoNome);
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+    }
+
+    protected static String normalizarCodigo(String codigo) {
+        if (codigo == null) {
+            throw new IllegalArgumentException("O código não pode ser nulo.");
+        }
+        String normalizado = codigo.trim().toUpperCase();
+        if (!normalizado.matches("[A-Z0-9]{2,10}")) {
+            throw new IllegalArgumentException("O código deve ter de 2 a 10 caracteres alfanuméricos.");
+        }
+        return normalizado;
+    }
+
+    protected static String montarIdUnidade(String campusId, String nomeClasse, String codigo) {
+        if (campusId == null || campusId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O campusId não pode ser vazio.");
+        }
+        return normalizarCodigo(campusId) + "_" + nomeClasse + "_" + normalizarCodigo(codigo);
+    }
+
+    protected static String validarNome(String nome) {
+        if (nome == null || nome.trim().isEmpty()) {
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
+        }
+        return nome.trim();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\entities\Usuario.java
+```java
+package com.ssqm.portal.model.entities;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.SenhaAlteravel;
+import com.ssqm.portal.model.valueobjects.CPF;
+import com.ssqm.portal.model.valueobjects.DadosCivis;
+import com.ssqm.portal.model.valueobjects.Email;
+import com.ssqm.portal.model.valueobjects.Endereco;
+import com.ssqm.portal.model.valueobjects.Telefone;
+
+public class Usuario implements SenhaAlteravel, Inativavel {
+
+    private final String nomeCompleto;
+    private String nomeSocial;
+    private final LocalDate dataNascimento;
+    private String senhaHash;
+    private final DadosCivis dadosCivis;
+    private final CPF cpf;
+    private final Email email;
+    private final Telefone telefone;
+    private final Endereco endereco;
+    private boolean ativo;
+
+    public Usuario(
+            String nomeCompleto,
+            String nomeSocial,
+            LocalDate dataNascimento,
+            String senhaHash,
+            Email email,
+            CPF cpf,
+            Telefone telefone,
+            Endereco endereco,
+            DadosCivis dadosCivis) {
+        validarTexto(nomeCompleto, "nomeCompleto");
+        if (dataNascimento == null
+                || senhaHash == null
+                || email == null
+                || cpf == null
+                || telefone == null
+                || endereco == null
+                || dadosCivis == null) {
+            throw new IllegalArgumentException("Os dados obrigatórios do usuário não podem ser nulos.");
+        }
+        this.nomeCompleto = nomeCompleto.trim();
+        this.nomeSocial = normalizarNomeSocial(nomeSocial);
+        this.dataNascimento = dataNascimento;
+        this.senhaHash = senhaHash;
+        this.email = email;
+        this.cpf = cpf;
+        this.telefone = telefone;
+        this.endereco = endereco;
+        this.dadosCivis = dadosCivis;
+        this.ativo = true;
+    }
+
+    private Usuario(
+            boolean ativo,
+            String nomeCompleto,
+            String nomeSocial,
+            LocalDate dataNascimento,
+            String senhaHash,
+            Email email,
+            CPF cpf,
+            Telefone telefone,
+            Endereco endereco,
+            DadosCivis dadosCivis) {
+        if (nomeCompleto == null
+                || dataNascimento == null
+                || senhaHash == null
+                || email == null
+                || cpf == null
+                || telefone == null
+                || endereco == null
+                || dadosCivis == null) {
+            throw new IllegalArgumentException("Os dados não podem ser nulos.");
+        }
+        this.ativo = ativo;
+        this.nomeCompleto = nomeCompleto;
+        this.nomeSocial = nomeSocial;
+        this.dataNascimento = dataNascimento;
+        this.senhaHash = senhaHash;
+        this.email = email;
+        this.cpf = cpf;
+        this.telefone = telefone;
+        this.endereco = endereco;
+        this.dadosCivis = dadosCivis;
+    }
+
+    public static Usuario recriar(
+            boolean ativo,
+            String nomeCompleto,
+            String nomeSocial,
+            LocalDate dataNascimento,
+            String senhaHash,
+            Email email,
+            CPF cpf,
+            Telefone telefone,
+            Endereco endereco,
+            DadosCivis dadosCivis) {
+        return new Usuario(
+                ativo,
+                nomeCompleto,
+                nomeSocial,
+                dataNascimento,
+                senhaHash,
+                email,
+                cpf,
+                telefone,
+                endereco,
+                dadosCivis);
+    }
+
+    public String getNomeCompleto() {
+        return nomeCompleto;
+    }
+
+    public String getNomeExibir() {
+        return nomeSocial == null ? nomeCompleto : nomeSocial;
+    }
+
+    public Optional<String> getNomeSocial() {
+        return Optional.ofNullable(nomeSocial);
+    }
+
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
+    public DadosCivis getDadosCivis() {
+        return dadosCivis;
+    }
+
+    public CPF getCpf() {
+        return cpf;
+    }
+
+    public Email getEmail() {
+        return email;
+    }
+
+    public Telefone getTelefone() {
+        return telefone;
+    }
+
+    public Endereco getEndereco() {
+        return endereco;
+    }
+
+    public boolean possuiCIN() {
+        return dadosCivis.identidadeCorrespondenteAo(cpf);
+    }
+
+    public void atualizarNomeSocial(String novoNome) {
+        validarTexto(novoNome, "novo nome social");
+        nomeSocial = novoNome.trim();
+    }
+
+    @Override
+    public void ativar() {
+        ativo = true;
+    }
+
+    @Override
+    public void inativar() {
+        ativo = false;
+    }
+
+    @Override
+    public void alterarSenha(String novaSenhaHash) {
+        if (novaSenhaHash == null) {
+            throw new IllegalArgumentException("A nova senha não pode ser nula.");
+        }
+        senhaHash = novaSenhaHash;
+    }
+
+    @Override
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    private static void validarTexto(String valor, String campo) {
+        if (valor == null || valor.trim().isEmpty()) {
+            throw new IllegalArgumentException("O " + campo + " não pode ser vazio.");
+        }
+    }
+
+    private static String normalizarNomeSocial(String valor) {
+        return valor == null || valor.trim().isEmpty() ? null : valor.trim();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Cargo.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Cargo {
+    PSICOLOGO,
+    ASSISTENTE_SOCIAL,
+    AUXILIAR_BIBLIOTECA,
+    ASSISTENTE_ALUNOS,
+    ASSISTENTE_ADMIN,
+    TECNICO_TI,
+    TECNICO_LABORATORIO,
+    ANALISTA_TI,
+    BIBLIOTECARIO,
+    SECRETARIO_EXECUTIVO,
+    PEDAGOGO;
+
+    private final ClassificacaoEscolaridadeTAE nivel;
+
+    Cargo() {
+        this.nivel = null; 
+    }
+
+    public ClassificacaoEscolaridadeTAE getNivel() {
+        return nivel;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\ClassificacaoEscolaridadeTAE.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum ClassificacaoEscolaridadeTAE {
+    A, B, C, D, E;
+
+    private String escolaridadeExigida;
+
+    public String getEscolaridadeExigida() {
+        return escolaridadeExigida;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Conceito.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Conceito {
+    A("Conceito A", 5),
+    B("Conceito B", 4),
+    C("Conceito C", 3),
+    D("Conceito D", 2),
+    E("Conceito E", 1);
+
+    private final String descricao;
+    private final int nivel;
+
+    Conceito(String descricao, int nivel) {
+        this.descricao = descricao;
+        this.nivel = nivel;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public int getNivel() {
+        return nivel;
+    }
+
+    public boolean isSuperiorA(Conceito outro) {
+        if (outro == null) {
+            throw new IllegalArgumentException("O conceito de comparação não pode ser nulo.");
+        }
+        return nivel > outro.nivel;
+    }
+
+    public boolean isSuperiorOuIgualA(Conceito outro) {
+        if (outro == null) {
+            throw new IllegalArgumentException("O conceito de comparação não pode ser nulo.");
+        }
+        return nivel >= outro.nivel;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\CriterioConclusaoMatricula.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum CriterioConclusaoMatricula {
+    MEDIA,
+    PROVA_FINAL,
+    CONCEITO,
+    FALTA,
+    DESEMPENHO_E_FALTA
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\DesfechoMatricula.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum DesfechoMatricula {
+    APROVADO,
+    REPROVADO
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\DiaSemana.java
+```java
+package com.ssqm.portal.model.enums;
+
+import java.time.DayOfWeek;
+
+public enum DiaSemana {
+    SEG("Segunda-feira", DayOfWeek.MONDAY),
+    TER("Terça-feira", DayOfWeek.TUESDAY),
+    QUA("Quarta-feira", DayOfWeek.WEDNESDAY),
+    QUI("Quinta-feira", DayOfWeek.THURSDAY),
+    SEX("Sexta-feira", DayOfWeek.FRIDAY),
+    SAB("Sábado", DayOfWeek.SATURDAY);
+
+    private final String descricao;
+    private final DayOfWeek day;
+
+    DiaSemana(String descricao, DayOfWeek day) {
+        this.descricao = descricao;
+        this.day = day;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public DayOfWeek getDay() {
+        return day;
+    }
+
+    public static DiaSemana converterDoIngles(DayOfWeek day) {
+        if (day == null) {
+            throw new IllegalArgumentException("O dia da semana não pode ser nulo.");
+        }
+
+        for (DiaSemana dia : values()) {
+            if (dia.day == day) {
+                return dia;
+            }
+        }
+
+        throw new IllegalArgumentException("O dia " + day + " não é utilizado nos horários acadêmicos.");
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\EscopoGestao.java
+```java
+package com.ssqm.portal.model.enums;
+
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public enum EscopoGestao {
+    REITORIA("Reitoria"),
+    CAMPUS("Campus"),
+    SETOR("Setor"),
+    DEPARTAMENTO("Departamento"),
+    CURSO("Curso");
+
+    private final String descricao;
+
+    EscopoGestao(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return this.descricao;
+    }
+
+    public boolean isCompativelCom(UnidadeReferencia unidadeRef) {
+        return unidadeRef != null && this == unidadeRef.escopo();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\EstadoCivil.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum EstadoCivil {
+    SOLTEIRO("Solteiro"),
+    CASADO("Casado"),
+    DIVORCIADO("Divorciado"),
+    VIUVO("Viúvo"),
+    UNIAO_ESTAVEL("União estável");
+
+    private final String descricao;
+
+    EstadoCivil(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\FormaIngresso.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum FormaIngresso {
+    SISU("SISU"),
+    VESTIBULAR("Vestibular"),
+    TRANSFERENCIA_EXTERNA("Transferência externa"),
+    TRANSFERENCIA_INTERNA("Transferência interna"),
+    PORTADOR_DIPLOMA("Portador de diploma"),
+    REOPCAO("Reopção"),
+    SORTEIO("Sorteio"),
+    PROCESSO_SELETIVO("Processo seletivo");
+
+    private final String descricao;
+
+    FormaIngresso(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\FuncaoGestao.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum FuncaoGestao {
+    REITOR("Reitor", true, EscopoGestao.REITORIA, true),
+    PRO_REITOR("Pro-Reitor", true, EscopoGestao.REITORIA, false),
+    DIRETOR_GERAL("Diretor-Geral", false, EscopoGestao.CAMPUS, true),
+    DIRETOR_ENSINO("Diretor de Ensino", true, EscopoGestao.CAMPUS, true),
+    CHEFE_SETOR("Chefe de Setor", false, EscopoGestao.SETOR, true),
+    CHEFE_DEPARTAMENTO("Chefe de Departamento", true, EscopoGestao.DEPARTAMENTO, true),
+    COORDENADOR_CURSO("Coordenador de Curso", true, EscopoGestao.CURSO, true),
+    VICE_COORDENADOR_CURSO("Vice-Coordenador de Curso", true, EscopoGestao.CURSO, true);
+
+    private final String descricao;
+    private final boolean somenteDocente;
+    private final EscopoGestao escopo;
+    private final boolean cargoUnico;
+
+    FuncaoGestao(String descricao, boolean somenteDocente, EscopoGestao escopo, boolean cargoUnico) {
+        this.descricao = descricao;
+        this.somenteDocente = somenteDocente;
+        this.escopo = escopo;
+        this.cargoUnico = cargoUnico;
+    }
+
+    public String getDescricao() {
+        return this.descricao;
+    }
+
+    public boolean isSomenteDocente() {
+        return this.somenteDocente;
+    }
+
+    public EscopoGestao getEscopo() {
+        return this.escopo;
+    }
+
+    public boolean isCargoUnico() {
+        return this.cargoUnico;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\ModalidadeCurso.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum ModalidadeCurso {
+    PRESENCIAL("Presencial"),
+    EAD("Educação a distância"),
+    SEMI_PRESENCIAL("Semipresencial");
+
+    private final String descricao;
+
+    ModalidadeCurso(String descricao) { this.descricao = descricao; }
+    public String getDescricao() { return descricao; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\ModalidadeIngresso.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum ModalidadeIngresso {
+    AMPLA_CONCORRENCIA("Ampla concorrência"),
+    ESCOLA_PUBLICA_RENDA("Escola pública - renda"),
+    ESCOLA_PUBLICA_PPI("Escola pública - PPI"),
+    PCD("Pessoa com deficiência"),
+    QUILOMBOLA_INDIGENA("Quilombola/indígena");
+
+    private final String descricao;
+
+    ModalidadeIngresso(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\NaturezaDisciplina.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum NaturezaDisciplina {
+    OBRIGATORIA("Componente de cumprimento obrigatório."),
+    OPTATIVA("Componente escolhido entre opções previstas no currículo."),
+    ELETIVA("Componente escolhido livremente, conforme as regras do curso.");
+
+    private final String descricao;
+    
+    NaturezaDisciplina(String descricao) { this.descricao = descricao; }
+    public String getDescricao() { return descricao; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\NivelEnsino.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum NivelEnsino {
+    TECNICO_INTEGRADO("Técnico integrado", "Ensino fundamental completo"),
+    TECNICO_SUBSEQUENTE("Técnico subsequente", "Ensino médio completo"),
+    SUPERIOR("Superior", "Ensino médio completo"),
+    POS_GRADUACAO("Pós-graduação", "Ensino superior completo");
+
+    private final String descricao;
+    private final String escolaridadeExigida;
+
+    NivelEnsino(String descricao, String escolaridadeExigida) {
+        this.descricao = descricao;
+        this.escolaridadeExigida = escolaridadeExigida;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+    public String getEscolaridadeExigida() {
+        return escolaridadeExigida;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\NivelEscolaridade.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum NivelEscolaridade {
+    FUNDAMENTAL_INCOMPLETO("Ensino fundamental incompleto"),
+    FUNDAMENTAL_COMPLETO("Ensino fundamental completo"),
+    MEDIO_INCOMPLETO("Ensino médio incompleto"),
+    MEDIO_COMPLETO("Ensino médio completo"),
+    SUPERIOR_INCOMPLETO("Ensino superior incompleto"),
+    SUPERIOR_COMPLETO("Ensino superior completo"),
+    POS_GRADUACAO("Pós-graduação");
+
+    private final String descricao;
+
+    NivelEscolaridade(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\PerfilAcesso.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum PerfilAcesso {
+    COMUM, COORDENADOR_CURSO, ADMIN_ACADEMICO, ADMIN_RH, GESTOR_INSTITUCIONAL, SUPER_USUARIO;
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Periodicidade.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Periodicidade {
+    ANUAL("Oferta organizada em ciclos anuais."),
+    SEMESTRAL("Oferta organizada em semestres."),
+    MODULAR("Oferta organizada em módulos.");
+
+    private final String descricao;
+    
+    Periodicidade(String descricao) { this.descricao = descricao; }
+    public String getDescricao() { return descricao; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\RegimeEnsino.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum RegimeEnsino {
+    SERIADO("Organização curricular em séries ou períodos previamente estruturados."),
+    CREDITO("Organização curricular baseada no cumprimento de créditos.");
+
+    private final String descricao;
+    
+    RegimeEnsino(String descricao) { this.descricao = descricao; }
+    public String getDescricao() { return descricao; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\RegraRecuperacao.java
+```java
+package com.ssqm.portal.model.enums;
+
+import java.math.BigDecimal;
+
+public enum RegraRecuperacao {
+    SUBSTITUIR_SE_MAIOR,
+    SUBSTITUIR_SEMPRE,
+    MEDIA_ARITMETICA,
+    NENHUMA;
+
+    public BigDecimal aplicar(BigDecimal notaRegular, BigDecimal notaRecuperacao) {
+        if (notaRegular == null || notaRecuperacao == null) {
+            throw new IllegalArgumentException("As notas não podem ser nulas.");
+        }
+
+        switch (this) {
+            case SUBSTITUIR_SE_MAIOR:
+                return notaRegular.compareTo(notaRecuperacao) >= 0 ? notaRegular : notaRecuperacao;
+            case SUBSTITUIR_SEMPRE:
+                return notaRecuperacao;
+            case MEDIA_ARITMETICA:
+                return notaRegular.add(notaRecuperacao).divide(BigDecimal.valueOf(2));
+            case NENHUMA:
+                return notaRegular;
+            default:
+                throw new IllegalStateException("Regra de recuperação não reconhecida.");
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\SemestreLetivo.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum SemestreLetivo {
+    SEM_1(".1", false, 10),
+    FERIAS_INVERNO(".1F", true, 20),
+    SEM_2(".2", false, 30),
+    FERIAS_VERAO(".2F", true, 40);
+
+    private final String codigo;
+    private final boolean ferias;
+    private final int ordemCronologica;
+
+    SemestreLetivo(String codigo, boolean ferias, int ordemCronologica) {
+        this.codigo = codigo;
+        this.ferias = ferias;
+        this.ordemCronologica = ordemCronologica;
+    }
+
+    public String getCodigo() { return codigo; }
+    public boolean isFerias() { return ferias; }
+    public int getOrdemCronologica() { return ordemCronologica; }
+
+    public static SemestreLetivo parse(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O código do semestre não pode ser vazio.");
+        }
+        String valor = codigo.trim().toUpperCase();
+        if (!valor.startsWith(".")) {
+            valor = "." + valor;
+        }
+        for (SemestreLetivo semestre : values()) {
+            if (semestre.codigo.equals(valor)) {
+                return semestre;
+            }
+        }
+        throw new IllegalArgumentException("Código de semestre inválido: " + codigo);
+    }
+
+    public SemestreLetivo proximoRegular() {
+        if (this == SEM_1 || this == FERIAS_INVERNO) {
+            return SEM_2;
+        }
+        return SEM_1;
+    }
+
+    public SemestreLetivo proximo() {
+        return values()[(ordinal() + 1) % values().length];
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Sexo.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Sexo {
+    FEMININO('F', "Feminino"),
+    MASCULINO('M', "Masculino");
+
+    private final char siglaMEC;
+    private final String descricao;
+
+    Sexo(char siglaMEC, String descricao) {
+        this.siglaMEC = siglaMEC;
+        this.descricao = descricao;
+    }
+
+    public char getSiglaMEC() {
+        return siglaMEC;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\SituacaoDiscente.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum SituacaoDiscente {
+    MATRICULADO(true, true), TRANCADO(false, true),
+    JUBILADO(false, false), CONCLUIDO(false, false),
+    DESLIGADO(false, false);
+
+    public final boolean podeMatricular;
+    public final boolean vinculoAtivo;
+
+    SituacaoDiscente(boolean podeMatricular, boolean vinculoAtivo) {
+        this.podeMatricular = podeMatricular;
+        this.vinculoAtivo = vinculoAtivo;
+    }
+
+    public boolean isPodeMatricular() {
+        return podeMatricular;
+    }
+
+    public boolean isVinculoAtivo() {
+        return vinculoAtivo;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\SituacaoENADE.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum SituacaoENADE {
+    REGULAR("Regular", true),
+    DISPENSADO("Dispensado", true),
+    IRREGULAR("Irregular", false);
+
+    private final String descricao;
+    private final boolean aptoConcluir;
+
+    SituacaoENADE(String descricao, boolean aptoConcluir) {
+        this.descricao = descricao;
+        this.aptoConcluir = aptoConcluir;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public boolean isAptoConcluir() {
+        return aptoConcluir;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\SituacaoFuncional.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum SituacaoFuncional {
+    ATIVO(true, true),
+    FERIAS(false, true),
+    LICENCA(false, true),
+    AFASTADO(false, true),
+    DESLIGADO(false, false);
+
+    private final boolean emExercicio;
+    private final boolean vinculoAtivo;
+
+    SituacaoFuncional(boolean emExercicio, boolean vinculoAtivo) {
+        this.emExercicio = emExercicio;
+        this.vinculoAtivo = vinculoAtivo;
+    }
+
+    public boolean isEmExercicio() { return emExercicio; }
+    public boolean isVinculoAtivo() { return vinculoAtivo; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\SituacaoMatriculaTurma.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum SituacaoMatriculaTurma {
+    RESERVADA("RES", "Reservada", true, false),
+    EM_CURSO("CUR", "Em curso", true, true),
+    TRANCADA("TRA", "Trancada", false, false),
+    CANCELADA("CAN", "Cancelada", false, false),
+    DISPENSADA("DIS", "Dispensada", false, false),
+    CONCLUIDA("CON", "Concluída", false, false);
+
+    private final String sigla;
+    private final String descricao;
+    private final boolean ocupaVaga;
+    private final boolean permiteLancamento;
+
+    SituacaoMatriculaTurma(String sigla, String descricao, boolean ocupaVaga, boolean permiteLancamento) {
+        this.sigla = sigla;
+        this.descricao = descricao;
+        this.ocupaVaga = ocupaVaga;
+        this.permiteLancamento = permiteLancamento;
+    }
+
+    public String getSigla() {
+        return sigla;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public boolean isOcupaVaga() {
+        return ocupaVaga;
+    }
+
+    public boolean isPermiteLancamento() {
+        return permiteLancamento;
+    }
+
+    public boolean isFinalizada() {
+        return this != RESERVADA && this != EM_CURSO;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\StatusAproveitamento.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum StatusAproveitamento {
+    SOLICITADO,
+    DEFERIDO,
+    INDEFERIDO
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\StatusTurma.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum StatusTurma {
+    ABERTA("Aberta"),
+    ANDAMENTO("Em andamento"),
+    CONCLUIDA("Concluída"),
+    CANCELADA("Cancelada");
+
+    private final String descricao;
+
+    StatusTurma(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoAproveitamentoCH.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoAproveitamentoCH {
+    ATIVIDADE_COMPLEMENTAR("Atividade complementar"),
+    PRATICA_PROFISSIONAL("Prática profissional"),
+    ESTAGIO_SUPERVISIONADO("Estágio supervisionado"),
+    EXTENSAO("Extensão");
+
+    private final String descricao;
+
+    TipoAproveitamentoCH(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoAvaliacao.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoAvaliacao {
+    REGULAR,
+    RECUPERACAO,
+    PROVA_FINAL
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoCampus.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoCampus {
+    REITORIA,
+    TRADICIONAL,
+    AVANCADO
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoDocMilitar.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoDocMilitar {
+    CAM(false),
+    CDI(true),
+    RESERVISTA(true),
+    ISENCAO(true);
+
+    private final boolean quitacaoDefinitiva;
+
+    TipoDocMilitar(boolean quitacaoDefinitiva) {
+        this.quitacaoDefinitiva = quitacaoDefinitiva;
+    }
+
+    public boolean isQuitacaoDefinitiva() {
+        return quitacaoDefinitiva;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoPresenca.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoPresenca {
+    PRESENCA,
+    FALTA,
+    FALTA_JUSTIFICADA
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoSetor.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoSetor {
+    SECRETARIA_GERAL("Secretaria Geral"),
+    RECURSOS_HUMANOS("Recursos Humanos"),
+    SECRETARIA_DE_CURSO("Secretaria de Curso"),
+    BIBLIOTECA("Biblioteca"),
+    ASSISTENCIA_ESTUDANTIL("Assistencia Estudantil"),
+    LABORATORIOS("Laboratorios"),
+    INFORMATICA("Informatica");
+
+    private final String nomeOficial;
+
+    TipoSetor(String nomeOficial) {
+        this.nomeOficial = nomeOficial;
+    }
+
+    public String getNomeOficial() {
+        return this.nomeOficial;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoSistemaAvaliacao.java
+```java
+package com.ssqm.portal.model.enums;
+
+import com.ssqm.portal.model.domainservices.AvaliadorResultadoFinal;
+import com.ssqm.portal.model.domainservices.CalculadoraMedia;
+import com.ssqm.portal.model.interfaces.Nota;
+
+public enum TipoSistemaAvaliacao {
+    NUMERICO(null, null),
+    CONCEITO(null, null);
+
+    private final CalculadoraMedia calculadoraCorrelata;
+    private final AvaliadorResultadoFinal avaliadorCorrelato;
+
+    TipoSistemaAvaliacao(CalculadoraMedia calculadoraCorrelata, AvaliadorResultadoFinal avaliadorCorrelato) {
+        this.calculadoraCorrelata = calculadoraCorrelata;
+        this.avaliadorCorrelato = avaliadorCorrelato;
+    }
+
+    public CalculadoraMedia getCalculadoraCorrelata() {
+        return calculadoraCorrelata;
+    }
+
+    public AvaliadorResultadoFinal getAvaliadorCorrelato() {
+        return avaliadorCorrelato;
+    }
+
+    public boolean compativelCom(Nota nota) {
+        return nota != null && nota.getSistema() == this;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\TipoTurma.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum TipoTurma {
+    TEORICA,
+    PRATICA
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Titulacao.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Titulacao {
+    GRADUADO("Graduado", 1, false),
+    ESPECIALISTA("Especialista", 2, false),
+    MESTRE("Mestre", 3, true),
+    DOUTOR("Doutor", 4, true),
+    POS_DOUTOR("Pós-doutor", 5, true);
+
+    private final String descricao;
+    private final int nivelHierarquia;
+    private final boolean aptoStrictoSensu;
+
+    Titulacao(String descricao, int nivelHierarquia, boolean aptoStrictoSensu) {
+        this.descricao = descricao;
+        this.nivelHierarquia = nivelHierarquia;
+        this.aptoStrictoSensu = aptoStrictoSensu;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public int getNivelHierarquia() {
+        return nivelHierarquia;
+    }
+
+    public boolean isAptoStrictoSensu() {
+        return aptoStrictoSensu;
+    }
+
+    public boolean isSuperiorOuIgual(Titulacao outra) {
+        if (outra == null) return false;
+        return nivelHierarquia >= outra.nivelHierarquia;
+    }
+}
+
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\Turno.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum Turno {
+    MATUTINO("Matutino"),
+    VESPERTINO("Vespertino"),
+    NOTURNO("Noturno"),
+    INTEGRAL("Integral");
+
+    private final String descricao;
+
+    Turno(String descricao) { this.descricao = descricao; }
+    public String getDescricao() { return descricao; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\UF.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum UF {
+    AC(true), AL(true), AP(true), AM(true), BA(true), CE(true), DF(true),
+    ES(true), GO(true), MA(true), MT(true), MS(true), MG(true), PA(true),
+    PB(true), PR(true), PE(true), PI(true), RJ(true), RN(true), RS(true),
+    RO(true), RR(true), SC(true), SP(true), SE(true), TO(true), EX(false);
+
+    public final boolean nacional;
+
+    UF(boolean nacional) {
+        this.nacional = nacional;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\enums\VinculoDocente.java
+```java
+package com.ssqm.portal.model.enums;
+
+public enum VinculoDocente {
+    EFETIVO(true),
+    SUBSTITUTO(false),
+    VISITANTE(false);
+
+    private final boolean aptoCoordenacao;
+
+    VinculoDocente(boolean aptoCoordenacao) {
+        this.aptoCoordenacao = aptoCoordenacao;
+    }
+
+    public boolean isAptoCoordenacao() {
+        return aptoCoordenacao;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\Inativavel.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+public interface Inativavel extends StatusAtividade {
+    void ativar();
+    void inativar();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\Lecionavel.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+import com.ssqm.portal.model.valueobjects.AreaConhecimento;
+
+public interface Lecionavel {
+    String identificador();
+    AreaConhecimento areaConhecimento();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\Nota.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.valueobjects.NotaConceito;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
+
+public sealed interface Nota permits NotaNumerica, NotaConceito {
+    TipoSistemaAvaliacao getSistema();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\OrigemAproveitamento.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+import com.ssqm.portal.model.valueobjects.OrigemExterna;
+import com.ssqm.portal.model.valueobjects.OrigemInterna;
+
+public sealed interface OrigemAproveitamento permits OrigemInterna, OrigemExterna {
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\SenhaAlteravel.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+public interface SenhaAlteravel {
+    void alterarSenha(String novaSenhaHash);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\interfaces\StatusAtividade.java
+```java
+package com.ssqm.portal.model.interfaces;
+
+public interface StatusAtividade {
+    boolean isAtivo();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\AproveitamentoCH.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Duration;
+import java.time.LocalDate;
+
+import com.ssqm.portal.model.enums.TipoAproveitamentoCH;
+
+public record AproveitamentoCH(TipoAproveitamentoCH tipo,String descricao, Duration chValidada, LocalDate dataHomologacao) {
+
+    public AproveitamentoCH {
+        if (tipo == null || descricao == null || chValidada == null || dataHomologacao == null) {
+            throw new IllegalArgumentException("Preencha os dados do aproveitamento.");
+        }
+    }
+
+    public Duration getChValidada() {
+        return chValidada;
+    }
+
+    @Override
+    public String toString() {
+        return "AproveitamentoCH[ dados do aproveitamento ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\AreaConhecimento.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.interfaces.Lecionavel;
+
+public record AreaConhecimento(String codigoCapes, String nome) implements Lecionavel {
+    public AreaConhecimento {
+        Objects.requireNonNull(codigoCapes, "O código CAPES não pode ser nulo.");
+        Objects.requireNonNull(nome, "O nome não pode ser nulo.");
+        codigoCapes = codigoCapes.trim();
+        nome = nome.trim();
+        if (!codigoCapes.matches("[A-Z0-9]\\.[A-Z0-9]{2}\\.[A-Z0-9]{2}\\.[A-Z0-9]{2}-[A-Z0-9]")) {
+            throw new IllegalArgumentException("O código CAPES deve seguir o formato X.XX.XX.XX-X.");
+        }
+        if (nome.isEmpty()) {
+            throw new IllegalArgumentException("O nome não pode ser vazio.");
+        }
+    }
+
+    public String getCodigoCapes() { return codigoCapes; }
+    public String getNome() { return nome; }
+
+    @Override
+    public String identificador() { return codigoCapes; }
+
+    @Override
+    public AreaConhecimento areaConhecimento() { return this; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Assunto.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Duration;
+import java.util.Objects;
+
+public record Assunto(int ordem, String titulo, String detalhamento, Duration cargaHorariaEstimada) {
+    public Assunto {
+        if (ordem <= 0) throw new IllegalArgumentException("A ordem deve ser positiva.");
+        
+        if (titulo == null || titulo.isBlank()) throw new IllegalArgumentException("O título não pode ser vazio.");
+
+        Objects.requireNonNull(detalhamento, "O detalhamento não pode ser nulo.");
+        Objects.requireNonNull(cargaHorariaEstimada, "A carga horária estimada não pode ser nula.");
+
+        if (cargaHorariaEstimada.isNegative()) throw new IllegalArgumentException("A carga horária não pode ser negativa.");
+
+        titulo = titulo.trim();
+        detalhamento = detalhamento.trim();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\BlocoHorario.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Duration;
+import java.time.LocalTime;
+import java.util.Objects;
+
+public record BlocoHorario(String codigo, LocalTime inicio, LocalTime fim, int qteAulas) {
+
+    public BlocoHorario {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O código do bloco não pode ser vazio.");
+        }
+        Objects.requireNonNull(inicio, "O início do bloco não pode ser nulo.");
+        Objects.requireNonNull(fim, "O fim do bloco não pode ser nulo.");
+        if (!fim.isAfter(inicio)) {
+            throw new IllegalArgumentException("O fim deve ser posterior ao início.");
+        }
+        if (qteAulas <= 0) {
+            throw new IllegalArgumentException("A quantidade de aulas deve ser positiva.");
+        }
+    }
+
+    public boolean isConflitante(BlocoHorario outro) {
+        Objects.requireNonNull(outro, "O outro bloco não pode ser nulo.");
+        return inicio.isBefore(outro.fim) && outro.inicio.isBefore(fim);
+    }
+
+    public Duration getDuracao() {
+        return Duration.between(inicio, fim);
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public LocalTime getInicio() {
+        return inicio;
+    }
+
+    public LocalTime getFim() {
+        return fim;
+    }
+
+    public int getQteAulas() {
+        return qteAulas;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\CargaHoraria.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Duration;
+import java.util.Objects;
+
+public record CargaHoraria(
+        Duration chObrigatoria,
+        Duration chOptativa,
+        Duration chEletiva,
+        Duration chAtividadesComplementares,
+        Duration chPraticaProfissional,
+        Duration chEstagioSupervisionado,
+        Duration chExtensao
+) {
+    public CargaHoraria {
+        Objects.requireNonNull(chObrigatoria, "A carga obrigatória não pode ser nula.");
+        Objects.requireNonNull(chOptativa, "A carga optativa não pode ser nula.");
+        Objects.requireNonNull(chEletiva, "A carga eletiva não pode ser nula.");
+        Objects.requireNonNull(chAtividadesComplementares, "A carga de atividades complementares não pode ser nula.");
+        Objects.requireNonNull(chPraticaProfissional, "A carga de prática profissional não pode ser nula.");
+        Objects.requireNonNull(chEstagioSupervisionado, "A carga de estágio não pode ser nula.");
+        Objects.requireNonNull(chExtensao, "A carga de extensão não pode ser nula.");
+
+        if (chObrigatoria.isNegative()
+                || chOptativa.isNegative()
+                || chEletiva.isNegative()
+                || chAtividadesComplementares.isNegative()
+                || chPraticaProfissional.isNegative()
+                || chEstagioSupervisionado.isNegative()
+                || chExtensao.isNegative()) {
+            throw new IllegalArgumentException("As cargas horárias não podem ser negativas.");
+        }
+    }
+
+    public Duration getTotal() {
+        return chObrigatoria
+                .plus(chOptativa)
+                .plus(chEletiva)
+                .plus(chAtividadesComplementares)
+                .plus(chPraticaProfissional)
+                .plus(chEstagioSupervisionado)
+                .plus(chExtensao);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\ConversaoConceitoNum.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.Conceito;
+
+public record ConversaoConceitoNum(List<FaixaConceito> faixas, BigDecimal notaMax) {
+
+    public ConversaoConceitoNum {
+        Objects.requireNonNull(faixas, "As faixas não podem ser nulas.");
+        Objects.requireNonNull(notaMax, "A nota máxima não pode ser nula.");
+        if (notaMax.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("A nota máxima deve ser positiva.");
+        }
+        faixas = List.copyOf(faixas);
+        if (faixas.isEmpty()) {
+            throw new IllegalArgumentException("É necessário informar ao menos uma faixa.");
+        }
+        for (FaixaConceito faixa : faixas) {
+            Objects.requireNonNull(faixa, "A lista não pode conter faixas nulas.");
+            if (faixa.notaMinima().compareTo(notaMax) > 0 || faixa.valorEquivalente().compareTo(notaMax) > 0) {
+                throw new IllegalArgumentException("Uma faixa não pode ultrapassar a nota máxima.");
+            }
+        }
+    }
+
+    public ConversaoConceitoNum(BigDecimal notaMax, List<FaixaConceito> faixas) {
+        this(faixas, notaMax);
+    }
+
+    public BigDecimal paraNumerico(Conceito conceito) {
+        Objects.requireNonNull(conceito, "O conceito não pode ser nulo.");
+        for (FaixaConceito faixa : faixas) {
+            if (faixa.conceito() == conceito) {
+                return faixa.valorEquivalente();
+            }
+        }
+        throw new IllegalArgumentException("Não existe faixa para o conceito " + conceito + ".");
+    }
+
+    public Conceito paraConceito(BigDecimal nota) {
+        Objects.requireNonNull(nota, "A nota não pode ser nula.");
+        if (nota.compareTo(BigDecimal.ZERO) < 0 || nota.compareTo(notaMax) > 0) {
+            throw new IllegalArgumentException("A nota está fora da escala configurada.");
+        }
+
+        FaixaConceito faixaEscolhida = null;
+        for (FaixaConceito faixa : faixas) {
+            if (nota.compareTo(faixa.notaMinima()) >= 0) {
+                if (faixaEscolhida == null || faixa.notaMinima().compareTo(faixaEscolhida.notaMinima()) > 0) {
+                    faixaEscolhida = faixa;
+                }
+            }
+        }
+
+        if (faixaEscolhida == null) {
+            throw new IllegalArgumentException("Nenhum conceito corresponde à nota informada.");
+        }
+        return faixaEscolhida.conceito();
+    }
+
+    public List<FaixaConceito> getFaixas() {
+        return faixas;
+    }
+
+    public BigDecimal getNotaMax() {
+        return notaMax;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\CPF.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+public record CPF(String numero) {
+    public CPF {
+        if (numero == null) {
+            throw new IllegalArgumentException("O CPF deve ser informado.");
+        }
+        numero = somenteDigitos(numero);
+        if (numero.length() != 11 || !cpfValido(numero)) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+    }
+
+    public String formatado() {
+        return numero.substring(0, 3) + "."
+                + numero.substring(3, 6) + "."
+                + numero.substring(6, 9) + "-"
+                + numero.substring(9, 11);
+    }
+
+    public String mascarado() {
+        return "***.***.***-**";
+    }
+
+    static String somenteDigitos(String texto) {
+        String resultado = "";
+        for (int i = 0; i < texto.length(); i++) {
+            char caractere = texto.charAt(i);
+            if (caractere >= '0' && caractere <= '9') {
+                resultado = resultado + caractere;
+            }
+        }
+        return resultado;
+    }
+
+    private static boolean cpfValido(String cpf) {
+        boolean todosIguais = true;
+        for (int i = 1; i < cpf.length(); i++) {
+            if (cpf.charAt(i) != cpf.charAt(0)) {
+                todosIguais = false;
+            }
+        }
+        if (todosIguais) {
+            return false;
+        }
+
+        int soma = 0;
+        for (int i = 0; i < 9; i++) {
+            soma = soma + (cpf.charAt(i) - '0') * (10 - i);
+        }
+        int primeiro = (soma * 10) % 11;
+        if (primeiro == 10) {
+            primeiro = 0;
+        }
+        if (primeiro != cpf.charAt(9) - '0') {
+            return false;
+        }
+
+        soma = 0;
+        for (int i = 0; i < 10; i++) {
+            soma = soma + (cpf.charAt(i) - '0') * (11 - i);
+        }
+        int segundo = (soma * 10) % 11;
+        if (segundo == 10) {
+            segundo = 0;
+        }
+        return segundo == cpf.charAt(10) - '0';
+    }
+
+    @Override
+    public String toString() {
+        return "CPF[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\DadosCivis.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.EstadoCivil;
+import com.ssqm.portal.model.enums.Sexo;
+import com.ssqm.portal.util.TimeUtils;
+
+public record DadosCivis(
+        Identidade identidade,
+        Sexo sexo,
+        String nomePaiValor,
+        String nomeMaeValor,
+        EstadoCivil estadoCivil,
+        String nacionalidade,
+        String naturalidade,
+        TituloEleitor tituloEleitorValor,
+        DocMilitar docMilitarValor) {
+
+    public DadosCivis {
+        if (identidade == null || sexo == null || estadoCivil == null || nacionalidade == null || naturalidade == null) {
+            throw new IllegalArgumentException("Preencha os dados civis obrigatórios.");
+        }
+    }
+
+    public boolean identidadeCorrespondenteAo(CPF cpf) {
+        return identidade.correspondeAoCPF(cpf);
+    }
+
+    public boolean isQuitacaoMilitarNecessaria(LocalDate dataNascimento) {
+        if (dataNascimento == null) {
+            throw new IllegalArgumentException("Informe a data de nascimento.");
+        }
+        if (sexo != Sexo.MASCULINO) {
+            return false;
+        }
+        if (!nacionalidade.toLowerCase().contains("brasil")) {
+            return false;
+        }
+
+        LocalDate hoje = TimeUtils.hoje();
+        int idade = hoje.getYear() - dataNascimento.getYear();
+        if (hoje.isBefore(dataNascimento.plusYears(idade))) {
+            idade--;
+        }
+        return idade >= 18;
+    }
+
+    public Optional<String> nomeMae() {
+        return Optional.ofNullable(nomeMaeValor);
+    }
+
+    public Optional<String> nomePai() {
+        return Optional.ofNullable(nomePaiValor);
+    }
+
+    public Optional<TituloEleitor> tituloEleitor() {
+        return Optional.ofNullable(tituloEleitorValor);
+    }
+
+    public Optional<DocMilitar> docMilitar() {
+        return Optional.ofNullable(docMilitarValor);
+    }
+
+    @Override
+    public String toString() {
+        return "DadosCivis[ dados pessoais ocultos ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\DocMilitar.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.LocalDate;
+
+import com.ssqm.portal.model.enums.TipoDocMilitar;
+
+public record DocMilitar(
+        String numeroRA,
+        TipoDocMilitar tipo,
+        String orgaoExpedidor,
+        LocalDate dataExpedicao) {
+
+    public DocMilitar {
+        if (numeroRA == null || tipo == null || dataExpedicao == null) {
+            throw new IllegalArgumentException("Preencha os dados do documento militar.");
+        }
+        if (orgaoExpedidor == null) {
+            orgaoExpedidor = "Ministério da Defesa";
+        }
+    }
+
+    public boolean is12Digitos() {
+        return CPF.somenteDigitos(numeroRA).length() == 12;
+    }
+
+    public boolean isQuitacaoDefinitiva() {
+        return tipo.isQuitacaoDefinitiva();
+    }
+
+    public String formatado() {
+        String digitos = CPF.somenteDigitos(numeroRA);
+        if (digitos.length() != 12) {
+            return numeroRA;
+        }
+        return digitos.substring(0, 2) + "."
+                + digitos.substring(2, 5) + "."
+                + digitos.substring(5, 11) + "-"
+                + digitos.substring(11, 12);
+    }
+
+    @Override
+    public String toString() {
+        return "DocMilitar[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Email.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+public record Email(String endereco) {
+
+    public Email {
+        if (endereco == null || endereco.trim().isEmpty()) {
+            throw new IllegalArgumentException("O e-mail deve ser informado.");
+        }
+        endereco = endereco.trim();
+        int arroba = endereco.indexOf('@');
+        int ponto = endereco.lastIndexOf('.');
+        if (arroba <= 0 || ponto <= arroba + 1 || ponto == endereco.length() - 1) {
+            throw new IllegalArgumentException("E-mail inválido.");
+        }
+    }
+
+    public String mascarado() {
+        int arroba = endereco.indexOf('@');
+        if (arroba <= 0 || arroba == endereco.length() - 1) {
+            return "***";
+        }
+        return endereco.substring(0, 1) + "***" + endereco.substring(arroba);
+    }
+
+    @Override
+    public String toString() {
+        return "Email[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Endereco.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Optional;
+
+import com.ssqm.portal.model.enums.UF;
+
+public record Endereco(
+        String cep,
+        String logradouro,
+        String numero,
+        String complementoValor,
+        String cidade,
+        String bairro,
+        UF uf) {
+
+    public Endereco {
+        if (cep == null || logradouro == null || numero == null || cidade == null || bairro == null || uf == null) {
+            throw new IllegalArgumentException("Preencha os dados obrigatórios do endereço.");
+        }
+    }
+
+    public String cepFormatado() {
+        if (!uf.nacional) {
+            return cep;
+        }
+        String digitos = CPF.somenteDigitos(cep);
+        if (digitos.length() == 8) {
+            return digitos.substring(0, 5) + "-" + digitos.substring(5, 8);
+        }
+        return cep;
+    }
+
+    public String formatado() {
+        String resultado = logradouro + ", " + numero;
+        if (complementoValor != null && !complementoValor.trim().isEmpty()) {
+            resultado = resultado + ", " + complementoValor;
+        }
+        resultado = resultado + ", " + bairro + ", " + cidade + "/" + uf.name() + ", CEP: " + cepFormatado();
+        return resultado;
+    }
+
+    public Optional<String> complemento() {
+        return Optional.ofNullable(complementoValor);
+    }
+
+    @Override
+    public String toString() {
+        return "Endereco[ dados ocultos ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\FaixaConceito.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.Conceito;
+
+public record FaixaConceito(Conceito conceito, BigDecimal notaMinima, BigDecimal valorEquivalente) {
+
+    public FaixaConceito {
+        Objects.requireNonNull(conceito, "O conceito não pode ser nulo.");
+        Objects.requireNonNull(notaMinima, "A nota mínima não pode ser nula.");
+        Objects.requireNonNull(valorEquivalente, "O valor equivalente não pode ser nulo.");
+    }
+
+    public Conceito getConceito() {
+        return conceito;
+    }
+
+    public BigDecimal getNotaMinima() {
+        return notaMinima;
+    }
+
+    public BigDecimal getValorEquivalente() {
+        return valorEquivalente;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\HorarioAula.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.DiaSemana;
+
+public record HorarioAula(BlocoHorario blocoHorario, DiaSemana diaSemana) {
+
+    public HorarioAula {
+        Objects.requireNonNull(blocoHorario, "O bloco de horário não pode ser nulo.");
+        Objects.requireNonNull(diaSemana, "O dia da semana não pode ser nulo.");
+    }
+
+    public boolean isConflitante(HorarioAula outro) {
+        Objects.requireNonNull(outro, "O outro horário não pode ser nulo.");
+        return diaSemana == outro.diaSemana && blocoHorario.isConflitante(outro.blocoHorario);
+    }
+
+    public BlocoHorario getBlocoHorario() {
+        return blocoHorario;
+    }
+
+    public DiaSemana getDiaSemana() {
+        return diaSemana;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Identidade.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.enums.UF;
+
+public record Identidade(String valor, String orgaoExpedidor, UF ufEmissao) {
+
+    public Identidade {
+        if (valor == null || orgaoExpedidor == null || ufEmissao == null) {
+            throw new IllegalArgumentException("Preencha os dados da identidade.");
+        }
+    }
+
+    public String formatado() {
+        return valor + " - " + orgaoExpedidor + "/" + ufEmissao.name();
+    }
+
+    public boolean correspondeAoCPF(CPF usuarioCPF) {
+        if (usuarioCPF == null) {
+            return false;
+        }
+        return CPF.somenteDigitos(valor).equals(usuarioCPF.numero());
+    }
+
+    public boolean isNacional() {
+        return ufEmissao.nacional;
+    }
+
+    @Override
+    public String toString() {
+        return "Identidade[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Ingresso.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.enums.FormaIngresso;
+import com.ssqm.portal.model.enums.ModalidadeIngresso;
+import com.ssqm.portal.model.enums.NivelEscolaridade;
+
+public record Ingresso(FormaIngresso forma, ModalidadeIngresso modalidadeIngresso, PeriodoLetivo periodoIngresso, String instituicaoOrigem, NivelEscolaridade escolaridadeAnterior) {
+    public Ingresso {
+        if (forma == null || modalidadeIngresso == null || periodoIngresso == null || escolaridadeAnterior == null) throw new IllegalArgumentException("Os dados obrigatórios do ingresso não podem ser nulos.");
+    }
+
+    public String formatado() { return forma.getDescricao() + " - " + periodoIngresso.formatado(); }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\NotaAvaliada.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+
+public record NotaAvaliada(Nota nota, BigDecimal peso, int unidade, TipoAvaliacao tipo) {
+
+    public NotaAvaliada {
+        Objects.requireNonNull(peso, "O peso não pode ser nulo.");
+        Objects.requireNonNull(tipo, "O tipo da avaliação não pode ser nulo.");
+    }
+
+    public boolean isLancada() {
+        return nota != null;
+    }
+
+    public boolean pertenceAUnidade(int unidade) {
+        return this.unidade == unidade;
+    }
+
+    public Nota getNota() {
+        return nota;
+    }
+
+    public BigDecimal getPeso() {
+        return peso;
+    }
+
+    public int getUnidade() {
+        return unidade;
+    }
+
+    public TipoAvaliacao getTipo() {
+        return tipo;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\NotaConceito.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.Conceito;
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+
+public record NotaConceito(Conceito conceito) implements Nota {
+
+    public NotaConceito {
+        Objects.requireNonNull(conceito, "O conceito da nota não pode ser nulo.");
+    }
+
+    @Override
+    public TipoSistemaAvaliacao getSistema() {
+        return TipoSistemaAvaliacao.CONCEITO;
+    }
+
+    public Conceito getConceito() {
+        return conceito;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\NotaNumerica.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
+import com.ssqm.portal.model.interfaces.Nota;
+
+public record NotaNumerica(BigDecimal valor) implements Nota {
+
+    public NotaNumerica {
+        Objects.requireNonNull(valor, "O valor da nota não pode ser nulo.");
+    }
+
+    @Override
+    public TipoSistemaAvaliacao getSistema() {
+        return TipoSistemaAvaliacao.NUMERICO;
+    }
+
+    public BigDecimal getValor() {
+        return valor;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\OrigemExterna.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.interfaces.OrigemAproveitamento;
+import java.util.Objects;
+
+public record OrigemExterna(String nomeDisciplina, String instituicaoExterna) implements OrigemAproveitamento {
+
+    public OrigemExterna {
+        if (nomeDisciplina == null || nomeDisciplina.isBlank() || instituicaoExterna == null || instituicaoExterna.isBlank()) {
+            throw new IllegalArgumentException("Dados da disciplina externa inválidos.");
+        }
+
+        nomeDisciplina = nomeDisciplina.trim();
+        instituicaoExterna = instituicaoExterna.trim();
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\OrigemInterna.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.interfaces.OrigemAproveitamento;
+import java.util.Objects;
+import java.util.Set;
+
+public record OrigemInterna(Set<String> disciplinasSubstitutivasIds) implements OrigemAproveitamento {
+
+    public OrigemInterna {
+        disciplinasSubstitutivasIds = Set.copyOf(Objects.requireNonNull(disciplinasSubstitutivasIds));
+
+        if (disciplinasSubstitutivasIds.isEmpty()) {
+            throw new IllegalArgumentException("Informe disciplinas substitutivas.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Percentual.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.math.BigDecimal;
+import java.util.Objects;
+
+public record Percentual(BigDecimal valor) {
+    private static final BigDecimal CEM = new BigDecimal("100");
+    private static final BigDecimal ZERO = BigDecimal.ZERO;
+
+    public Percentual {
+        Objects.requireNonNull(valor, "O valor percentual não pode ser nulo.");
+        if (valor.compareTo(ZERO) < 0 || valor.compareTo(CEM) > 0) {
+            throw new IllegalArgumentException("O percentual deve estar entre 0 e 100.");
+        }
+    }
+
+    public static Percentual converterDe0a1(BigDecimal valor) {
+        Objects.requireNonNull(valor, "O valor não pode ser nulo.");
+        if (valor.compareTo(ZERO) < 0 || valor.compareTo(BigDecimal.ONE) > 0) {
+            throw new IllegalArgumentException("O valor deve estar entre 0 e 1.");
+        }
+        return new Percentual(valor.multiply(CEM));
+    }
+
+    public static Percentual converterDe0a100(BigDecimal valor) {
+        return new Percentual(valor);
+    }
+
+    public boolean isMaiorOuIgualA(Percentual outro) {
+        Objects.requireNonNull(outro, "O outro percentual não pode ser nulo.");
+        return valor.compareTo(outro.valor) >= 0;
+    }
+
+    public BigDecimal getValorDe0a100() {
+        return valor;
+    }
+
+    public BigDecimal getValor() {
+        return valor;
+    }
+
+    public static BigDecimal getCEM() {
+        return CEM;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PeriodoLetivo.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Year;
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.SemestreLetivo;
+
+public record PeriodoLetivo(Year ano, SemestreLetivo semestre) implements Comparable<PeriodoLetivo> {
+    public PeriodoLetivo {
+        Objects.requireNonNull(ano, "O ano não pode ser nulo.");
+        Objects.requireNonNull(semestre, "O semestre não pode ser nulo.");
+    }
+
+    public String formatado() { return ano + semestre.getCodigo(); }
+
+    public static PeriodoLetivo parsePeriodo(String periodo) {
+        if (periodo == null || periodo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O período letivo não pode ser vazio.");
+        }
+        String valor = periodo.trim();
+        int separador = valor.indexOf('-');
+        if (separador <= 0 || separador == valor.length() - 1) {
+            throw new IllegalArgumentException("Use o formato AAAA-código do semestre.");
+        }
+        Year ano = Year.parse(valor.substring(0, separador));
+        SemestreLetivo semestre = SemestreLetivo.parse(valor.substring(separador + 1));
+        return new PeriodoLetivo(ano, semestre);
+    }
+
+    @Override
+    public int compareTo(PeriodoLetivo outro) {
+        Objects.requireNonNull(outro, "O período de comparação não pode ser nulo.");
+        int anoComparado = ano.compareTo(outro.ano);
+        if (anoComparado != 0) return anoComparado;
+        return Integer.compare(semestre.getOrdemCronologica(), outro.semestre.getOrdemCronologica());
+    }
+
+    public PeriodoLetivo proximo() {
+        if (semestre == SemestreLetivo.FERIAS_VERAO) {
+            return new PeriodoLetivo(ano.plusYears(1), SemestreLetivo.SEM_1);
+        }
+        return new PeriodoLetivo(ano, semestre.proximo());
+    }
+
+    public PeriodoLetivo proximoRegular() {
+        if (semestre == SemestreLetivo.SEM_2 || semestre == SemestreLetivo.FERIAS_VERAO) {
+            return new PeriodoLetivo(ano.plusYears(1), SemestreLetivo.SEM_1);
+        }
+        return new PeriodoLetivo(ano, SemestreLetivo.SEM_2);
+    }
+
+    public Year getAno() { return ano; }
+    public SemestreLetivo getSemestre() { return semestre; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PrazoAnos.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.Period;
+import java.util.Objects;
+
+public record PrazoAnos(Period limiteAnos) implements PrazoIntegralizacao {
+
+    public PrazoAnos {
+        Objects.requireNonNull(limiteAnos, "O limite em anos não pode ser nulo.");
+        if (limiteAnos.isNegative() || limiteAnos.isZero()) {
+            throw new IllegalArgumentException("O prazo deve ser positivo.");
+        }
+    }
+
+    @Override
+    public boolean isEstourado(PeriodoLetivo entrada, PeriodoLetivo atual, int periodosTrancados) {
+        validarPeriodos(entrada, atual, periodosTrancados);
+        long mesesDecorridos = mesesEntre(entrada, atual) - (periodosTrancados * 6L);
+        long limiteMeses = limiteAnos.toTotalMonths();
+        return mesesDecorridos > limiteMeses;
+    }
+
+    static long mesesEntre(PeriodoLetivo entrada, PeriodoLetivo atual) {
+        long diferenca = (atual.ano().getValue() - entrada.ano().getValue()) * 12L;
+        int mesEntrada = entrada.semestre().getOrdemCronologica() <= 20 ? 0 : 6;
+        int mesAtual = atual.semestre().getOrdemCronologica() <= 20 ? 0 : 6;
+        return diferenca + mesAtual - mesEntrada;
+    }
+
+    static void validarPeriodos(PeriodoLetivo entrada, PeriodoLetivo atual, int trancados) {
+        Objects.requireNonNull(entrada, "O período de entrada não pode ser nulo.");
+        Objects.requireNonNull(atual, "O período atual não pode ser nulo.");
+        if (trancados < 0) {
+            throw new IllegalArgumentException("A quantidade de períodos trancados não pode ser negativa.");
+        }
+        if (atual.compareTo(entrada) < 0) {
+            throw new IllegalArgumentException("O período atual não pode anteceder a entrada.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PrazoIntegralizacao.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+public sealed interface PrazoIntegralizacao permits PrazoAnos, PrazoPeriodos {
+    boolean isEstourado(PeriodoLetivo periodoEntrada, PeriodoLetivo periodoAtual, int periodosTrancados);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PrazoPeriodos.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.SemestreLetivo;
+
+public record PrazoPeriodos(int limitePeriodos) implements PrazoIntegralizacao {
+
+    public PrazoPeriodos {
+        if (limitePeriodos <= 0) {
+            throw new IllegalArgumentException("O limite de períodos deve ser positivo.");
+        }
+    }
+
+    @Override
+    public boolean isEstourado(PeriodoLetivo entrada, PeriodoLetivo atual, int periodosTrancados) {
+        Objects.requireNonNull(entrada, "O período de entrada não pode ser nulo.");
+        Objects.requireNonNull(atual, "O período atual não pode ser nulo.");
+        if (periodosTrancados < 0) {
+            throw new IllegalArgumentException("A quantidade de períodos trancados não pode ser negativa.");
+        }
+        if (atual.compareTo(entrada) < 0) {
+            throw new IllegalArgumentException("O período atual não pode anteceder a entrada.");
+        }
+
+        long diferenca = indice(atual) - indice(entrada) - periodosTrancados;
+        return diferenca > limitePeriodos;
+    }
+
+    private static long indice(PeriodoLetivo periodo) {
+        int semestre = (periodo.semestre() == SemestreLetivo.SEM_1 || periodo.semestre() == SemestreLetivo.FERIAS_INVERNO) ? 0 : 1;
+        return periodo.ano().getValue() * 2L + semestre;
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\RegistroConclusao.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.StringJoiner;
+
+import com.ssqm.portal.model.enums.SituacaoENADE;
+
+public record RegistroConclusao(
+        LocalDate dataConclusao,
+        LocalDate colacaoGrau,
+        LocalDate expedicaoDiploma,
+        LocalDate dataENADE,
+        SituacaoENADE situacaoENADE,
+        String tituloTCCInformado) {
+
+    public RegistroConclusao {
+        Objects.requireNonNull(dataConclusao, "A data de conclusão não pode ser nula.");
+        Objects.requireNonNull(situacaoENADE, "A situação do ENADE não pode ser nula.");
+
+        if (tituloTCCInformado != null) {
+            tituloTCCInformado = tituloTCCInformado.trim();
+            if (tituloTCCInformado.isEmpty()) {
+                tituloTCCInformado = null;
+            }
+        }
+    }
+
+    public String formatado() {
+        StringJoiner dados = new StringJoiner(" | ");
+
+        dados.add("Conclusão: " + dataConclusao);
+
+        if (colacaoGrau != null) {
+            dados.add("Colação de grau: " + colacaoGrau);
+        }
+
+        if (expedicaoDiploma != null) {
+            dados.add("Expedição do diploma: " + expedicaoDiploma);
+        }
+
+        if (dataENADE != null) {
+            dados.add("Data do ENADE: " + dataENADE);
+        }
+
+        dados.add("Situação do ENADE: " + situacaoENADE.getDescricao());
+
+        if (tituloTCCInformado != null) {
+            dados.add("Título do TCC: " + tituloTCCInformado);
+        }
+
+        return dados.toString();
+    }
+
+    public Optional<String> tituloTCC() {
+        return Optional.ofNullable(tituloTCCInformado);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\RegistroPresenca.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.TipoPresenca;
+
+public record RegistroPresenca(int quantidadeFaltas, TipoPresenca tipo, String justificativa) {
+
+    public RegistroPresenca {
+        Objects.requireNonNull(tipo, "O tipo de presença não pode ser nulo.");
+    }
+
+    public static RegistroPresenca criarPresenca() {
+        return new RegistroPresenca(0, TipoPresenca.PRESENCA, null);
+    }
+
+    public static RegistroPresenca criarFalta(int quantidadeFaltas) {
+        if (quantidadeFaltas <= 0) {
+            throw new IllegalArgumentException("A quantidade de faltas deve ser positiva.");
+        }
+        return new RegistroPresenca(quantidadeFaltas, TipoPresenca.FALTA, null);
+    }
+
+    public static RegistroPresenca criarFaltaJustificada(int quantidadeFaltas, String justificativa) {
+        if (quantidadeFaltas <= 0) {
+            throw new IllegalArgumentException("A quantidade de faltas deve ser positiva.");
+        }
+        if (justificativa == null || justificativa.trim().isEmpty()) {
+            throw new IllegalArgumentException("A justificativa não pode ser vazia.");
+        }
+        return new RegistroPresenca(quantidadeFaltas, TipoPresenca.FALTA_JUSTIFICADA, justificativa);
+    }
+
+    public static RegistroPresenca recriar(int quantidadeFaltas,String justificativa, TipoPresenca tipo) {
+        Objects.requireNonNull(tipo, "O tipo de presença não pode ser nulo.");
+        return new RegistroPresenca(quantidadeFaltas, tipo, justificativa);
+    }
+
+    public int getQuantidadeFaltas() {
+        return quantidadeFaltas;
+    }
+
+    public TipoPresenca getTipo() {
+        return tipo;
+    }
+
+    public String getJustificativa() {
+        return justificativa;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\ResultadoConclusaoMatricula.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+import com.ssqm.portal.model.enums.CriterioConclusaoMatricula;
+import com.ssqm.portal.model.enums.DesfechoMatricula;
+import com.ssqm.portal.model.interfaces.Nota;
+
+public record ResultadoConclusaoMatricula(
+        DesfechoMatricula desfecho,
+        CriterioConclusaoMatricula criterio,
+        Nota notaFinal,
+        Percentual frequenciaFinal) {
+
+    public ResultadoConclusaoMatricula {
+        Objects.requireNonNull(desfecho, "O desfecho não pode ser nulo.");
+        Objects.requireNonNull(criterio, "O critério não pode ser nulo.");
+        Objects.requireNonNull(notaFinal, "A nota final não pode ser nula.");
+        Objects.requireNonNull(frequenciaFinal, "O percentual final não pode ser nulo.");
+    }
+
+    public static ResultadoConclusaoMatricula aprovar(CriterioConclusaoMatricula criterio, Nota notaFinal, Percentual percentualFinal) {
+        return new ResultadoConclusaoMatricula(DesfechoMatricula.APROVADO, criterio, notaFinal, percentualFinal);
+    }
+
+    public static ResultadoConclusaoMatricula reprovarPorDesempenho(CriterioConclusaoMatricula criterio, Nota notaFinal, Percentual percentualFinal) {
+        return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, criterio, notaFinal, percentualFinal);
+    }
+
+    public static ResultadoConclusaoMatricula reprovarPorFalta(Nota notaFinal, Percentual percentualFinal) {
+        return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, CriterioConclusaoMatricula.FALTA, notaFinal, percentualFinal);
+    }
+
+    public static ResultadoConclusaoMatricula reprovarPorDesempenhoEFalta(Nota notaFinal, Percentual percentualFinal) {
+        return new ResultadoConclusaoMatricula(DesfechoMatricula.REPROVADO, CriterioConclusaoMatricula.DESEMPENHO_E_FALTA, notaFinal, percentualFinal);
+    }
+
+    public static ResultadoConclusaoMatricula recriar(DesfechoMatricula desfecho, CriterioConclusaoMatricula criterio, Nota notaFinal, Percentual percentualFinal) {
+        return new ResultadoConclusaoMatricula(desfecho, criterio, notaFinal, percentualFinal);
+    }
+
+    public DesfechoMatricula getDesfecho() { return desfecho; }
+    public CriterioConclusaoMatricula getCriterio() { return criterio; }
+    public Nota getNotaFinal() { return notaFinal; }
+    public Percentual getFrequenciaFinal() { return frequenciaFinal; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\ResultadoIntegralizacao.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+import java.util.Set;
+
+public record ResultadoIntegralizacao(
+        boolean podeFormar,
+        Set<String> obrigatoriasPendentesIds,
+        boolean cargaHorariaSuficiente,
+        boolean tccPendente,
+        boolean prazoEstourado) {
+
+    public ResultadoIntegralizacao {
+        obrigatoriasPendentesIds = Set.copyOf(Objects.requireNonNull(obrigatoriasPendentesIds));
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\ResumoAcademico.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+import java.util.Set;
+
+public record ResumoAcademico(
+        Set<String> disciplinasAprovadasIds,
+        CargaHoraria cargaHorariaCumprida,
+        boolean tccAprovado,
+        PeriodoLetivo periodoEntrada,
+        int periodosTrancados) {
+
+    public ResumoAcademico {
+        disciplinasAprovadasIds = Set.copyOf(Objects.requireNonNull(disciplinasAprovadasIds));
+        Objects.requireNonNull(cargaHorariaCumprida);
+        Objects.requireNonNull(periodoEntrada);
+
+        if (periodosTrancados < 0) {
+            throw new IllegalArgumentException("Períodos trancados inválidos.");
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Siape.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.util.Objects;
+
+public record Siape(String valor) {
+    public Siape {
+        Objects.requireNonNull(valor, "O SIAPE não pode ser nulo.");
+        valor = valor.trim();
+        if (valor.isEmpty()) {
+            throw new IllegalArgumentException("O SIAPE não pode ser vazio.");
+        }
+    }
+
+    public String formatado() { return valor; }
+    public String valor() { return this.valor; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\Telefone.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+public record Telefone(String numero, boolean nacional) {
+
+    public Telefone {
+        if (numero == null || numero.trim().isEmpty()) {
+            throw new IllegalArgumentException("O telefone deve ser informado.");
+        }
+        numero = numero.trim();
+    }
+
+    public boolean isCelular() {
+        String digitos = CPF.somenteDigitos(numero);
+        return nacional && digitos.length() == 11 && digitos.charAt(2) == '9';
+    }
+
+    public String formatado() {
+        String digitos = CPF.somenteDigitos(numero);
+        if (!nacional) {
+            return numero;
+        }
+        if (digitos.length() == 11) {
+            return "(" + digitos.substring(0, 2) + ") " + digitos.substring(2, 7) + "-" + digitos.substring(7, 11);
+        }
+        if (digitos.length() == 10) {
+            return "(" + digitos.substring(0, 2) + ") " + digitos.substring(2, 6) + "-" + digitos.substring(6, 10);
+        }
+        return numero;
+    }
+
+    @Override
+    public String toString() {
+        return "Telefone[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\TituloEleitor.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import java.time.LocalDate;
+
+public record TituloEleitor(String numero, LocalDate dataExpedicao) {
+
+    public TituloEleitor {
+        if (numero == null || dataExpedicao == null) {
+            throw new IllegalArgumentException("Preencha o título de eleitor.");
+        }
+        numero = CPF.somenteDigitos(numero);
+    }
+    
+    public boolean is12Digitos() {
+        if (numero.length() != 12) {
+            return false;
+        }
+        int codigoUF = Integer.parseInt(numero.substring(8, 10));
+        return codigoUF >= 1 && codigoUF <= 28;
+    }
+
+    public String formatado() {
+        if (numero.length() != 12) {
+            return numero;
+        }
+        return numero.substring(0, 4) + " "
+                + numero.substring(4, 8) + " "
+                + numero.substring(8, 12);
+    }
+
+    @Override
+    public String toString() {
+        return "TituloEleitor[ dado oculto ]";
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\UnidadeReferencia.java
+```java
+package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.enums.EscopoGestao;
+
+public record UnidadeReferencia(EscopoGestao escopo, String unidadeId) {
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\util\CsvUtils.java
+```java
+package com.ssqm.portal.util;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class CsvUtils {
+
+    private CsvUtils() {
+    }
+
+    public static String montarLinha(String[] colunas) {
+        StringBuilder linha = new StringBuilder();
+
+        for (int i = 0; i < colunas.length; i++) {
+            if (i > 0) {
+                linha.append(';');
+            }
+
+            String valor = colunas[i] == null ? "" : colunas[i];
+            boolean precisaDeAspas = valor.contains(";") || valor.contains("\"") || valor.contains("\n") || valor.contains("\r");
+
+            if (precisaDeAspas) {
+                linha.append('"');
+                for (int j = 0; j < valor.length(); j++) {
+                    char caractere = valor.charAt(j);
+                    if (caractere == '"') {
+                        linha.append("\"\"");
+                    } else {
+                        linha.append(caractere);
+                    }
+                }
+                linha.append('"');
+            } else {
+                linha.append(valor);
+            }
+        }
+
+        return linha.toString();
+    }
+
+    public static String[] separarLinha(String linha) {
+        List<String> colunas = new ArrayList<>();
+        StringBuilder campo = new StringBuilder();
+        boolean dentroDeAspas = false;
+
+        for (int i = 0; i < linha.length(); i++) {
+            char caractere = linha.charAt(i);
+
+            if (caractere == '"') {
+                if (dentroDeAspas && i + 1 < linha.length() && linha.charAt(i + 1) == '"') {
+                    campo.append('"');
+                    i++;
+                } else {
+                    dentroDeAspas = !dentroDeAspas;
+                }
+            } else if (caractere == ';' && !dentroDeAspas) {
+                colunas.add(campo.toString());
+                campo.setLength(0);
+            } else {
+                campo.append(caractere);
+            }
+        }
+
+        colunas.add(campo.toString());
+        return colunas.toArray(new String[0]);
+    }
+
+    public static String juntarCamposInternos(String[] campos) {
+        StringBuilder resultado = new StringBuilder();
+
+        for (int i = 0; i < campos.length; i++) {
+            if (i > 0) {
+                resultado.append('|');
+            }
+
+            String valor = campos[i] == null ? "" : campos[i];
+            for (int j = 0; j < valor.length(); j++) {
+                char caractere = valor.charAt(j);
+                if (caractere == '\\' || caractere == '|') {
+                    resultado.append('\\');
+                }
+                resultado.append(caractere);
+            }
+        }
+
+        return resultado.toString();
+    }
+
+    public static String[] separarCamposInternos(String texto) {
+        List<String> campos = new ArrayList<>();
+        StringBuilder campo = new StringBuilder();
+        boolean escape = false;
+
+        if (texto == null || texto.isEmpty()) {
+            return new String[0];
+        }
+
+        for (int i = 0; i < texto.length(); i++) {
+            char caractere = texto.charAt(i);
+
+            if (escape) {
+                campo.append(caractere);
+                escape = false;
+            } else if (caractere == '\\') {
+                escape = true;
+            } else if (caractere == '|') {
+                campos.add(campo.toString());
+                campo.setLength(0);
+            } else {
+                campo.append(caractere);
+            }
+        }
+
+        if (escape) {
+            campo.append('\\');
+        }
+        campos.add(campo.toString());
+        return campos.toArray(new String[0]);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\util\PathUtils.java
+```java
+package com.ssqm.portal.util;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+public final class PathUtils {
+
+    private static final String PASTA_DADOS = "data";
+    private static final String NOME_APLICACAO = "SSQM";
+
+    private PathUtils() {
+    }
+
+    public static Path getPastaDados() {
+        Path pastaLocal = Paths.get(System.getProperty("user.dir"), PASTA_DADOS);
+        if (prepararPasta(pastaLocal)) {
+            return pastaLocal;
+        }
+
+        Path pastaAlternativa = obterPastaDoUsuario();
+        if (prepararPasta(pastaAlternativa)) {
+            return pastaAlternativa;
+        }
+
+        throw new IllegalStateException("Não foi possível criar uma pasta de dados gravável para o Portal CELINA.");
+    }
+
+    public static Path getCaminhoArquivo(String nomeArquivo) {
+        if (nomeArquivo == null || nomeArquivo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O nome do arquivo não pode ser vazio.");
+        }
+        return getPastaDados().resolve(nomeArquivo);
+    }
+
+    private static boolean prepararPasta(Path pasta) {
+        try {
+            Files.createDirectories(pasta);
+            return Files.isDirectory(pasta) && Files.isWritable(pasta);
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    private static Path obterPastaDoUsuario() {
+        String sistema = System.getProperty("os.name", "").toLowerCase();
+        String home = System.getProperty("user.home");
+
+        if (sistema.contains("win")) {
+            String local = System.getenv("LOCALAPPDATA");
+            if (local != null && !local.trim().isEmpty()) {
+                return Paths.get(local, NOME_APLICACAO, PASTA_DADOS);
+            }
+
+            String roaming = System.getenv("APPDATA");
+            if (roaming != null && !roaming.trim().isEmpty()) {
+                return Paths.get(roaming, NOME_APLICACAO, PASTA_DADOS);
+            }
+
+            return Paths.get(home, NOME_APLICACAO, PASTA_DADOS);
+        }
+
+        if (sistema.contains("mac")) {
+            return Paths.get(home, "Library", "Application Support", NOME_APLICACAO, PASTA_DADOS);
+        }
+
+        return Paths.get(home, ".ssqm", PASTA_DADOS);
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\util\SecurityUtil.java
+```java
+package com.ssqm.portal.util;
+
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.util.Arrays;
+import java.util.Base64;
+
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+
+public final class SecurityUtil {
+
+    private static final String ALGORITMO = "PBKDF2WithHmacSHA256";
+    private static final int ITERACOES = 600000;
+    private static final int TAMANHO_SALT = 16;
+    private static final int TAMANHO_HASH = 256;
+
+    private static final SecureRandom GERADOR_ALEATORIO = new SecureRandom();
+
+    private SecurityUtil() {
+    }
+
+    public static String gerarHash(String senha) {
+        if (senha == null || senha.isEmpty()) {
+            throw new IllegalArgumentException("A senha não pode ser nula ou vazia.");
+        }
+
+        byte[] salt = new byte[TAMANHO_SALT];
+        GERADOR_ALEATORIO.nextBytes(salt);
+
+        try {
+            byte[] hash = calcularHash(senha, salt);
+
+            String saltTexto = Base64.getEncoder().encodeToString(salt);
+            String hashTexto = Base64.getEncoder().encodeToString(hash);
+
+            return ALGORITMO + "$" + ITERACOES + "$" + saltTexto + "$" + hashTexto;
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Não foi possível gerar o hash da senha.", e);
+        }
+    }
+
+    public static boolean verificarSenha(String senha, String hashArmazenado) {
+        if (senha == null || senha.isEmpty() || hashArmazenado == null) {
+            return false;
+        }
+
+        String[] partes = hashArmazenado.split("\\$", -1);
+        if (partes.length != 4) {
+            return false;
+        }
+
+        if (!ALGORITMO.equals(partes[0])) {
+            return false;
+        }
+
+        int iteracoesArmazenadas;
+        try {
+            iteracoesArmazenadas = Integer.parseInt(partes[1]);
+        } catch (NumberFormatException e) {
+            return false;
+        }
+
+        if (iteracoesArmazenadas != ITERACOES) {
+            return false;
+        }
+
+        try {
+            byte[] salt = Base64.getDecoder().decode(partes[2]);
+            byte[] hashOriginal = Base64.getDecoder().decode(partes[3]);
+
+            if (salt.length != TAMANHO_SALT || hashOriginal.length != TAMANHO_HASH / 8) {
+                return false;
+            }
+
+            byte[] hashInformado = calcularHash(senha, salt);
+            return MessageDigest.isEqual(hashOriginal, hashInformado);
+        } catch (IllegalArgumentException e) {
+            return false;
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Não foi possível verificar a senha.", e);
+        }
+    }
+
+    private static byte[] calcularHash(String senha, byte[] salt) throws GeneralSecurityException {
+        char[] caracteresSenha = senha.toCharArray();
+        PBEKeySpec especificacao = new PBEKeySpec(caracteresSenha, salt, ITERACOES, TAMANHO_HASH);
+
+        try {
+            SecretKeyFactory fabrica = SecretKeyFactory.getInstance(ALGORITMO);
+            return fabrica.generateSecret(especificacao).getEncoded();
+        } finally {
+            especificacao.clearPassword();
+            Arrays.fill(caracteresSenha, '\0');
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\util\TimeUtils.java
+```java
+package com.ssqm.portal.util;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
+public final class TimeUtils {
+
+    private static final ZoneOffset FUSO_UTC_MENOS_3 = ZoneOffset.ofHours(-3);
+    private static final Clock CLOCK = Clock.system(FUSO_UTC_MENOS_3);
+
+    private TimeUtils() {
+    }
+
+    public static Clock getClock() {
+        return CLOCK;
+    }
+
+    public static LocalDate hoje() {
+        return LocalDate.now(CLOCK);
+    }
+
+    public static LocalDateTime agora() {
+        return LocalDateTime.now(CLOCK);
+    }
+
+    public static Instant instanteAtual() {
+        return CLOCK.instant();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\factory\ViewFactory.java
+```java
+package com.ssqm.portal.view.factory;
+
+import javafx.util.Callback;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Supplier;
+
+public class ViewFactory implements Callback<Class<?>, Object> {
+    private final Map<Class<?>, Supplier<?>> mapeadorConstrutorParametrizado = new HashMap<>();
+
+    public <V> void registrar(Class<V> classView, Supplier<? extends V> fornecedor) {
+        mapeadorConstrutorParametrizado.put(classView, fornecedor);
+    }
+    @Override
+    public Object call(Class<?> tipoView) {
+        Supplier<?> fornecedor = mapeadorConstrutorParametrizado.get(tipoView);
+
+        if (fornecedor != null) {
+            return fornecedor.get(); // Retorna o que está após a seta da função lambda.
+        }
+
+        try {
+            return tipoView.getDeclaredConstructor().newInstance(); // Tenta criar com o construtor padrão.
+        } catch (Exception e) {
+            throw new IllegalStateException("Falha ao instanciar a classe View no factory: " + tipoView.getName(), e);
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\RegistradorBorderPaneSubTelas.java
+```java
+package com.ssqm.portal.view.navigation;
+
+import javafx.scene.layout.BorderPane;
+
+public interface RegistradorBorderPaneSubTelas {
+    void registrarBorderPane(BorderPane borderPane);
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\CarregadorImagens.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+import javafx.scene.image.Image;
+
+import java.io.InputStream;
+
+public class CarregadorImagens {
+    private static final String CAMINHO_PASTA_IMAGES = "/com/ssqm/portal/images/";
+
+    public static Image carregar(String nomeArquivo) throws IllegalStateException {
+        String caminhoCompleto = CAMINHO_PASTA_IMAGES + nomeArquivo;
+        InputStream stream = CarregadorImagens.class.getResourceAsStream(caminhoCompleto);
+
+        if (stream == null) {
+            throw new IllegalStateException("Nao foi possivel localizar a imagem.");
+        }
+
+        return new Image(stream);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\ConfiguracaoRotas.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+public record ConfiguracaoRotas(String caminhoPartindoDeFxmls, String titulo) {}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\ConteudoIo.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+import javafx.scene.Parent;
+
+public record ConteudoIo(String titulo, Parent root) {}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\InicializadorIo.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.interfaces.ReceptorParametro;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.util.Callback;
+
+import java.io.IOException;
+import java.net.URL;
+
+public class InicializadorIo {
+    private static final String CAMINHO_PASTA_FXMLS = "/com/ssqm/portal/fxmls/";
+    private static final String formato = ".fxml";
+    private final Roteador roteador;
+    private Callback<Class<?>, Object> controllerInicializador;
+
+    public InicializadorIo(Roteador roteador) {
+        this.roteador = roteador;
+    }
+
+    public void setControllerInicializador(Callback<Class<?>, Object> controllerInicializador) {
+        this.controllerInicializador = controllerInicializador;
+    }
+
+    public ConteudoIo gerarIointerface(IoInterface destino, ParametroNavegacao parametro)
+            throws IOException, IllegalStateException {
+        ConfiguracaoRotas config = roteador.getConfiguracaoTela(destino);
+        String caminhoCompleto = CAMINHO_PASTA_FXMLS + config.caminhoPartindoDeFxmls() + formato;
+
+        URL enderecoFXML = getClass().getResource(caminhoCompleto);
+        if (enderecoFXML == null) {
+            throw new IOException("Arquivo FXML não encontrado no endereço: " + caminhoCompleto);
+        }
+
+        FXMLLoader fxmlLoader = new FXMLLoader(enderecoFXML);
+        if (controllerInicializador != null) {
+            fxmlLoader.setControllerFactory(controllerInicializador);
+        }
+
+        Parent root = fxmlLoader.load();
+
+        if (fxmlLoader.getController() == null) {
+            System.err.println("\nAVISO: classe view (fxController) não encontrada no caminho: " + caminhoCompleto);
+        }
+
+        if (parametro != null) {
+            if (fxmlLoader.getController() instanceof ReceptorParametro receptor) {
+                receptor.receberParametro(parametro);
+            } else {
+                throw new IllegalArgumentException("A tela " + destino.name() + " não aceita parametros (não implementa ReceptorParametro).");
+            }
+        }
+
+        return new ConteudoIo(config.titulo(), root);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\PastaFXMLS.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+public enum PastaFXMLS {
+    DISCENTE("discente"), DOCENTE("docente"), TAE("tae");
+
+    private final String pasta;
+
+    PastaFXMLS(String pasta) {
+        this.pasta = pasta;
+    }
+
+    public String getPasta() {
+        return pasta;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\loader\Roteador.java
+```java
+package com.ssqm.portal.view.navigation.loader;
+
+import com.ssqm.portal.controller.navigation.enums.*;
+import com.ssqm.portal.controller.navigation.interfaces.IoInterface;
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class Roteador {
+    private final Map<IoInterface, ConfiguracaoRotas> roteador = new HashMap<>();
+
+    public Roteador() {
+        mapearTelasRaiz();
+        mapearModais();
+        mapearSubTelas();
+    }
+
+    private void mapearTelasRaiz() {
+        roteador.putAll(Map.ofEntries(
+                parRoteador(TelaDestino.LOGIN, "Portal SSQM - Login"),
+                parRoteador(TelaDestino.RECUPERAR_SENHA, "Recuperar Senha"),
+                parRoteador(TelaDestino.VISUALIZADOR_DOC, "Visualizar Documento"),
+                parRoteador(TelaDestino.DISCENTE_SHELL, "Portal do Aluno", PastaFXMLS.DISCENTE),
+                parRoteador(TelaDestino.DOCENTE_SHELL, "Portal do Professor", PastaFXMLS.DOCENTE),
+                parRoteador(TelaDestino.TAE_SHELL, "Portal Administrativo", PastaFXMLS.TAE)
+        ));
+    }
+
+    private void mapearModais() {
+        roteador.putAll(Map.ofEntries(
+                parRoteador(JanelaDestino.SELECIONAR_PERFIL, "Selecionar Perfil"),
+                parRoteador(JanelaDestino.CADASTRO_DISCENTE, "Cadastro Aluno", PastaFXMLS.TAE),
+                parRoteador(JanelaDestino.CRIAR_TURMA, "Criar Turma", PastaFXMLS.TAE),
+                parRoteador(JanelaDestino.LANCAMENTO_FREQUENCIA, "Lancar Frequencia", PastaFXMLS.DOCENTE),
+                parRoteador(JanelaDestino.LANCAMENTO_NOTAS, "Lancar Notas", PastaFXMLS.DOCENTE)
+        ));
+    }
+
+    private void mapearSubTelas() {
+        addSubTela(SubTelaDiscenteDestino.values(), PastaFXMLS.DISCENTE);
+        addSubTela(SubTelaDocenteDestino.values(), PastaFXMLS.DOCENTE);
+        addSubTela(SubTelaTAEDestino.values(), PastaFXMLS.TAE);
+    }
+
+    public ConfiguracaoRotas getConfiguracaoTela(IoInterface destino) throws IllegalArgumentException {
+        ConfiguracaoRotas config = roteador.get(destino);
+
+        if (config == null) {
+            throw new IllegalArgumentException("Nao ha endereco mapeado para esse destino.");
+        }
+
+        return config;
+    }
+
+    private void addSubTela(SubTela[] subTelas, PastaFXMLS pasta) {
+        for (SubTela s: subTelas) {
+            roteador.put(s, new ConfiguracaoRotas(pasta.getPasta() + "/" + getFxmlEquivalente(s), null));
+        }
+    }
+
+    private String getFxmlEquivalente(IoInterface tela) {
+        return tela.name().toLowerCase().replace('_', '-');
+    }
+
+    private Map.Entry<IoInterface, ConfiguracaoRotas> parRoteador(IoInterface tela, String titulo) {
+        return Map.entry(tela, new ConfiguracaoRotas(getFxmlEquivalente(tela), titulo));
+    }
+
+    private Map.Entry<IoInterface, ConfiguracaoRotas> parRoteador(IoInterface tela, String titulo, PastaFXMLS pasta) {
+        return Map.entry(tela, new ConfiguracaoRotas(pasta.getPasta() + "/" + getFxmlEquivalente(tela), titulo));
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\Cena.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import javafx.scene.Scene;
+
+public record Cena(TelaDestino tela, Scene scene, String titulo) {}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\DimensaoModal.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+public enum DimensaoModal {
+    SIMPLES(450, 300),
+    INTERMEDIARIO(900, 600),
+    COMPLEXO(1024, 650);
+
+    private final double width, height;
+
+    private DimensaoModal(double width, double height) {
+        this.width = width;
+        this.height = height;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public double getHeight() {
+        return height;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorAlerts.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
+public class GerenciadorAlerts implements ExibidorMensagem {
+
+    private final Stage primaryStage;
+
+    public GerenciadorAlerts(Stage primaryStage) {
+        this.primaryStage = primaryStage;
+    }
+
+    @Override
+    public void exibirInfo(String cabecalho, String conteudo) {
+        gerarAlert(Alert.AlertType.INFORMATION, "INFORMACAO", cabecalho, conteudo).showAndWait();
+    }
+
+    @Override
+    public void exibirAviso(String cabecalho, String conteudo) {
+        gerarAlert(Alert.AlertType.WARNING, "AVISO", cabecalho, conteudo).showAndWait();
+    }
+
+    @Override
+    public void exibirErro(String cabecalho, String conteudo) {
+        gerarAlert(Alert.AlertType.ERROR, "ERRO", cabecalho, conteudo).showAndWait();
+    }
+
+    @Override
+    public void exibirErro(String cabecalho, String conteudo, Throwable excecaoDisparada) {
+        Alert alert = gerarAlert(Alert.AlertType.ERROR, "ERRO NO SISTEMA", cabecalho, conteudo);
+
+        if (excecaoDisparada != null) {
+            criarMostrarDetalhesAlert(alert, excecaoDisparada);
+
+            System.err.println("\n===========================\nERRO: " + cabecalho + " - " + excecaoDisparada.getMessage());
+            excecaoDisparada.printStackTrace();
+            System.err.println("===========================\n");
+        }
+
+        alert.showAndWait();
+    }
+
+    @Override
+    public boolean exibirConfirmacao(String cabecalho, String conteudo) {
+        ButtonType btnConfirmar = gerarAlert(Alert.AlertType.CONFIRMATION, "CONFIRMAÇÃO", cabecalho, conteudo).showAndWait().orElse(ButtonType.CANCEL);
+        return btnConfirmar == ButtonType.OK;
+    }
+
+    private Alert gerarAlert(Alert.AlertType type, String titulo, String cabecalho, String conteudo) {
+        Alert alert = new Alert(type);
+        alert.setTitle(titulo);
+        alert.setHeaderText(cabecalho);
+        alert.setContentText(conteudo);
+
+        alert.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+
+        Window palcoDono = JanelaEmUso.getJanelaEmUso(primaryStage);
+
+        if (palcoDono.isShowing()) {
+            alert.initOwner(palcoDono);
+        }
+
+        return alert;
+    }
+
+    private void criarMostrarDetalhesAlert(Alert alert, Throwable excecao) {
+        StringWriter sw = new StringWriter(); // Para capturar o texto da exceção em vez de dispará-la no terminal.
+        try (PrintWriter writer = new PrintWriter(sw)) {
+            excecao.printStackTrace(writer);
+        }
+
+        TextArea txaErro = new TextArea(sw.toString());
+        txaErro.setEditable(false);
+        txaErro.setPrefRowCount(12);
+
+        // As linhas abaixo são para que o erro ocupe o espaço disponível.
+        txaErro.setMaxHeight(Double.MAX_VALUE);
+        txaErro.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setVgrow(txaErro, Priority.ALWAYS);
+        GridPane.setHgrow(txaErro, Priority.ALWAYS);
+
+        GridPane gdExpansivel = new GridPane();
+        gdExpansivel.setMaxWidth(Double.MAX_VALUE);
+        gdExpansivel.setMaxHeight(Double.MAX_VALUE);
+        gdExpansivel.add(txaErro, 0, 0);
+
+        alert.getDialogPane().setExpandableContent(gdExpansivel);
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorCenas.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loader.ConteudoIo;
+import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class GerenciadorCenas implements NavegadorTelas {
+    private Deque<Cena> pilhaCenas = new ArrayDeque<>();
+    private final InicializadorIo inicializador;
+    private final ExibidorMensagem exibidor;
+
+    private Stage primaryStage;
+    private int inicialWidth, inicialHeight;
+
+    public GerenciadorCenas(ExibidorMensagem exibidor, InicializadorIo inicializador, Stage primaryStage, int width, int height, int minWidth, int minHeight) {
+        this.inicializador = inicializador;
+        this.exibidor = exibidor;
+        configurarPrimaryStage(primaryStage, width, height, minWidth, minHeight);
+    }
+
+    private void configurarPrimaryStage(Stage primaryStage, int width, int height, int minWidth, int minHeight) throws IllegalArgumentException {
+        if (primaryStage == null) {
+            throw new IllegalArgumentException("O stage principal deve ser uma instância.");
+        }
+        if (!(width >= minWidth && height >= minHeight && minWidth > 0 && minHeight > 0)) {
+            throw new IllegalArgumentException("Valor invalido de largura e/ou altura da janela.");
+        }
+
+        this.primaryStage = primaryStage;
+        this.inicialWidth = width;
+        this.inicialHeight = height;
+        this.primaryStage.setMinWidth(minWidth);
+        this.primaryStage.setMinHeight(minHeight);
+    }
+
+    @Override
+    public boolean irParaTela(TelaDestino destino) {
+        return configurarTelaIO(destino, null);
+    }
+
+    @Override
+    public boolean irParaTela(TelaDestino destino, ParametroNavegacao parametro) {
+        return configurarTelaIO(destino, parametro);
+    }
+
+    @Override
+    public boolean temTelaAnterior() {
+        return pilhaCenas.size() > 1;
+    }
+
+    @Override
+    public boolean voltarTelaAnterior() {
+        if (!temTelaAnterior()) {
+            return false;
+        }
+
+        Cena cenaAtual = pilhaCenas.pop(), cenaAnterior = pilhaCenas.peek();
+
+        try {
+            if (cenaAnterior == null) {
+                throw new IllegalStateException("Cena anterior não válida.");
+            }
+
+            aplicarCena(cenaAnterior.scene(), cenaAnterior.titulo());
+            return true;
+
+        } catch (IllegalStateException e) {
+            pilhaCenas.push(cenaAtual); // Se a operação deu errado, volte a tela que estava antes
+            String preenchimento = (cenaAnterior == null) ? " " : ": " + cenaAnterior.titulo();
+            exibidor.exibirErro("Nao foi possivel voltar a tela" + preenchimento, "Contate o suporte para solucionar.", e);
+        }
+
+        return false;
+    }
+
+    @Override
+    public void reiniciarHistoricoTelas(TelaDestino destino) {
+        Deque<Cena> pilhaReserva = new ArrayDeque<>(pilhaCenas);
+        pilhaCenas.clear();
+        if (irParaTela(destino)) {
+            pilhaReserva.clear();
+        } else {
+            pilhaCenas = new ArrayDeque<>(pilhaReserva);
+        }
+    }
+
+    private void aplicarCena(Scene scene, String titulo) {
+        if (!primaryStage.isShowing()) {
+            primaryStage.setScene(scene);
+            primaryStage.setTitle(titulo);
+
+            primaryStage.setWidth(inicialWidth);
+            primaryStage.setHeight(inicialHeight);
+
+            primaryStage.show();
+            primaryStage.centerOnScreen();
+            return;
+        }
+
+        double width = primaryStage.getWidth(), height = primaryStage.getHeight();
+        boolean maximizada = primaryStage.isMaximized();
+
+        primaryStage.setScene(scene);
+        primaryStage.setTitle(titulo);
+
+        if (maximizada) {
+            primaryStage.setMaximized(true);
+        } else {
+            primaryStage.setWidth(width);
+            primaryStage.setHeight(height);
+
+        }
+    }
+
+    private boolean configurarTelaIO(TelaDestino destino, ParametroNavegacao parametro) {
+        if (!pilhaCenas.isEmpty() && pilhaCenas.peek().tela().equals(destino) && parametro == null) {
+            return true; // Proteção contra duplo clique
+        }
+
+        ConteudoIo conteudoIO = null;
+        try {
+            conteudoIO = inicializador.gerarIointerface(destino, parametro);
+            Scene novaScene = new Scene(conteudoIO.root());
+
+            aplicarCena(novaScene, conteudoIO.titulo());
+            pilhaCenas.push(new Cena(destino, novaScene, conteudoIO.titulo()));
+
+            return true;
+
+        } catch (IOException | IllegalStateException | IllegalArgumentException e) {
+            String titulo = (conteudoIO != null && conteudoIO.titulo() != null) ? conteudoIO.titulo() : destino.name();
+            exibidor.exibirErro("Nao foi possivel exibir a tela: " + titulo, "Contate o suporte para solucionar.", e);
+            return false;
+        }
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorPalcos.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.view.navigation.loader.ConteudoIo;
+import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public class GerenciadorPalcos implements NavegadorJanelas {
+    private final InicializadorIo inicializador;
+    private final ExibidorMensagem exibidor;
+    private final Stage stage;
+    private final Map<JanelaDestino, Stage> palcosPorJanela = new LinkedHashMap<>();
+
+    public GerenciadorPalcos(InicializadorIo inicializador, ExibidorMensagem exibidor, Stage stage) {
+        this.inicializador = inicializador;
+        this.exibidor = exibidor;
+        this.stage = stage;
+    }
+
+    @Override
+    public boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai) {
+        return configurarJanelaIO(destino, bloquearJanelaPai, null);
+    }
+
+    @Override
+    public boolean abrirJanela(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro) {
+        return configurarJanelaIO(destino, bloquearJanelaPai, parametro);
+    }
+
+
+    @Override
+    public void fecharJanela(JanelaDestino janela) {
+        Stage palco = palcosPorJanela.remove(janela);
+        if (palco != null) {
+            palco.close();
+        }
+    }
+
+    private DimensaoModal tradutorModal(JanelaDestino destino) {
+        return switch(destino.getComplexidade()) {
+            case SIMPLES -> DimensaoModal.SIMPLES;
+            case INTERMEDIARIO -> DimensaoModal.INTERMEDIARIO;
+            case COMPLEXO -> DimensaoModal.COMPLEXO;
+        };
+    }
+
+    private boolean configurarJanelaIO(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro) {
+        Stage palcoExistente = palcosPorJanela.get(destino);
+        if (palcoExistente != null) {
+            if (parametro != null) {
+                exibidor.exibirAviso("Janela já aberta", "Feche a janela para abrir com outros dados.");
+                return false;
+            }
+
+            palcoExistente.toFront();
+            return true;
+        }
+
+        try {
+            DimensaoModal dimensao = tradutorModal(destino);
+            ConteudoIo conteudo = inicializador.gerarIointerface(destino, parametro);
+
+            Stage novoStage = new Stage();
+            novoStage.setMinWidth(dimensao.getWidth());
+            novoStage.setWidth(dimensao.getWidth());
+            novoStage.setMinHeight(dimensao.getHeight());
+            novoStage.setHeight(dimensao.getHeight());
+
+
+            novoStage.setTitle(conteudo.titulo());
+            novoStage.setScene(new Scene(conteudo.root()));
+
+            if (bloquearJanelaPai) {
+                novoStage.initModality(Modality.WINDOW_MODAL);
+                novoStage.initOwner(JanelaEmUso.getJanelaEmUso(stage));
+            }
+
+            novoStage.setOnHidden(event -> palcosPorJanela.remove(destino));
+            novoStage.show();
+
+            palcosPorJanela.put(destino, novoStage);
+            return true;
+
+        } catch (IOException e) {
+            exibidor.exibirErro("Não foi possível abrir a janela: " + destino.name(), "Contate o suporte.", e);
+        } catch (Exception e) {
+            exibidor.exibirErro("Erro ao tentar criar a janela: " + destino.name(), "Contate o suporte.", e);
+        }
+
+        return false;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\GerenciadorSubBorderPane.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.interfaces.ParametroNavegacao;
+import com.ssqm.portal.controller.navigation.interfaces.SubTela;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
+import com.ssqm.portal.view.navigation.loader.ConteudoIo;
+import com.ssqm.portal.view.navigation.loader.InicializadorIo;
+import javafx.scene.layout.BorderPane;
+
+import java.io.IOException;
+
+public class GerenciadorSubBorderPane implements NavegadorSubTelas, RegistradorBorderPaneSubTelas {
+    private final InicializadorIo inicializador;
+    private final ExibidorMensagem exibidor;
+    private BorderPane borderPane;
+
+    public GerenciadorSubBorderPane(InicializadorIo inicializador, ExibidorMensagem exibidor) {
+        this.inicializador = inicializador;
+        this.exibidor = exibidor;
+    }
+
+    @Override
+    public void registrarBorderPane(BorderPane borderPane) {
+        this.borderPane = borderPane;
+    }
+
+    @Override
+    public boolean mudarSubTelaCentral(SubTela destino) {
+        return configurarSubTelaIO(destino, null);
+    }
+
+    @Override
+    public boolean mudarSubTelaCentral(SubTela destino, ParametroNavegacao parametro) {
+        return configurarSubTelaIO(destino, parametro);
+    }
+
+    private boolean configurarSubTelaIO(SubTela destino, ParametroNavegacao parametro) {
+        if (borderPane == null) {
+            exibidor.exibirErro("Erro ao tentar mudar a tela", "Sem conteiner definido, contate o suporte.");
+            return false;
+        }
+
+        try {
+            ConteudoIo conteudo = inicializador.gerarIointerface(destino, parametro);
+            borderPane.setCenter(conteudo.root());
+            return true;
+
+        } catch (IOException | IllegalArgumentException | IllegalStateException e) {
+            exibidor.exibirErro("Erro ao tentar trocar a tela.", "contate o suporte.", e);
+        }
+
+        return false;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\navigation\managers\JanelaEmUso.java
+```java
+package com.ssqm.portal.view.navigation.managers;
+
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+final class JanelaEmUso {
+    private JanelaEmUso() {}
+
+    static Window getJanelaEmUso(Stage primaryStage) {
+        for (Window w: Window.getWindows()) {
+            if (w instanceof Stage && w.isFocused()) {
+                return w;
+            }
+        }
+
+        return primaryStage;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\LoginView.java
+```java
+package com.ssqm.portal.view.views;
+
+import com.ssqm.portal.controller.controllers.LoginController;
+
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+
+public class LoginView {
+    private final LoginController controller;
+
+    @FXML private Label welcomeText;
+
+    public LoginView(LoginController controller) {
+        this.controller = controller;
+    }
+
+    @FXML
+    public void initialize() {
+
+    }
+
+    @FXML
+    void OnEntrarButtonClick(ActionEvent event) {
+        controller.fazerLogin();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\RecuperarSenhaView.java
+```java
+package com.ssqm.portal.view.views;
+
+import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
+
+public class RecuperarSenhaView {
+    private final RecuperarSenhaController controller;
+
+    public RecuperarSenhaView(RecuperarSenhaController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\SelecionarPerfilView.java
+```java
+package com.ssqm.portal.view.views;
+
+import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+
+public class SelecionarPerfilView {
+    private final SelecionarPerfilController controller;
+
+    public SelecionarPerfilView(SelecionarPerfilController controller) {
+        this.controller = controller;
+    }
+
+    @FXML private ComboBox<String> cbxEscolherPerfil;
+
+    @FXML
+    void OnEntrarButtonClick(ActionEvent event) {
+        if (cbxEscolherPerfil.getValue() == null) {
+            controller.alertarAusenciaPreenchimento();
+            return;
+        }
+
+        if (cbxEscolherPerfil.getValue().equals("Samantha - Discente")) {
+            controller.entrarDiscente();
+        } else {
+            controller.informarIndisponibilidade();
+        }
+    }
+
+    @FXML
+    void onCancelarButtonClick(ActionEvent event) {
+        controller.encerrar();
+    }
+
+    @FXML
+    public void initialize() {
+        cbxEscolherPerfil.getItems().addAll("Samantha - Discente", "Samantha - Docente", "Samantha - TAE");
+    }
+}
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\ShellView.java
+```java
+package com.ssqm.portal.view.views;
+
+public abstract class ShellView {
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\VisualizadorDocView.java
+```java
+package com.ssqm.portal.view.views;
+
+import com.ssqm.portal.controller.controllers.VisualizadorDocController;
+
+public class VisualizadorDocView {
+    private final VisualizadorDocController controller;
+
+    public VisualizadorDocView(VisualizadorDocController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\BoletimView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.BoletimController;
+import com.ssqm.portal.view.navigation.loader.CarregadorImagens;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+public class BoletimView {
+    private final BoletimController controller;
+
+    @FXML private ImageView imgComico;
+    @FXML private Label lbMensagemSingela;
+
+    public BoletimView(BoletimController controller) {
+        this.controller = controller;
+    }
+
+    public void OnPrintButtonClick() {
+        try {
+            Image print = CarregadorImagens.carregar("imagemComica.png");
+            imgComico.setImage(print);
+            lbMensagemSingela.setText("\"Devo tanto ao banco que se chamar alguém de meu bem o banco toma\"");
+
+        } catch (IllegalStateException e) {
+            controller.alertarImpossibilidadeOperacao(e);
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\DiscenteHomeView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.DiscenteHomeController;
+
+public class DiscenteHomeView {
+    private final DiscenteHomeController controller;
+
+    public DiscenteHomeView(DiscenteHomeController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\DiscenteShellView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.DiscenteShellController;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
+import com.ssqm.portal.view.views.ShellView;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.layout.BorderPane;
+
+
+public class DiscenteShellView extends ShellView {
+    private final DiscenteShellController controller;
+    private final RegistradorBorderPaneSubTelas registrador;
+
+    @FXML private BorderPane bpaneShellDiscente;
+
+    public DiscenteShellView(DiscenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
+        this.controller = controller;
+        this.registrador = registrador;
+    }
+
+    @FXML
+    public void OnSairButtonClick(ActionEvent event) {
+        controller.voltar();
+    }
+
+    @FXML
+    public void OnBoletimButtonClick(ActionEvent event) {
+        controller.acessarBoletim();
+    }
+
+    @FXML
+    public void OnHomeButtonClick(ActionEvent event) {
+        controller.irParaHome();
+    }
+
+    @FXML
+    public void OnCancelarProfsBurronClick(ActionEvent event) {
+        controller.cancelarMatriculaProf();
+    }
+
+    @FXML
+    public void OnLancarButtonClick(ActionEvent event) {
+        controller.lancarNotas();
+    }
+
+    @FXML
+    private void initialize() {
+        registrador.registrarBorderPane(bpaneShellDiscente);
+        controller.telaInicial();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\HistoricoView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.HistoricoController;
+
+public class HistoricoView {
+    private final HistoricoController controller;
+
+    public HistoricoView(HistoricoController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\HorariosView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.HorariosController;
+
+public class HorariosView {
+    private final HorariosController controller;
+
+    public HorariosView(HorariosController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\MatriculaView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.MatriculaController;
+
+public class MatriculaView {
+    private final MatriculaController controller;
+
+    public MatriculaView(MatriculaController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\discente\PerfilDiscenteView.java
+```java
+package com.ssqm.portal.view.views.discente;
+
+import com.ssqm.portal.controller.controllers.discente.PerfilDiscenteController;
+
+public class PerfilDiscenteView {
+    private final PerfilDiscenteController controller;
+
+    public PerfilDiscenteView(PerfilDiscenteController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\AvisoView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.AvisoController;
+
+public class AvisoView {
+    private final AvisoController controller;
+
+    public AvisoView(AvisoController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\ConteudoView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.ConteudoController;
+
+public class ConteudoView {
+    private final ConteudoController controller;
+
+    public ConteudoView(ConteudoController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\DocenteHomeView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.DocenteHomeController;
+
+public class DocenteHomeView {
+    private final DocenteHomeController controller;
+
+    public DocenteHomeView(DocenteHomeController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\DocenteShellView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.DocenteShellController;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
+import com.ssqm.portal.view.views.ShellView;
+
+public class DocenteShellView extends ShellView {
+    private final DocenteShellController controller;
+    private final RegistradorBorderPaneSubTelas registrador;
+
+    public DocenteShellView(DocenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
+        this.controller = controller;
+        this.registrador = registrador;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\LancamentoFrequenciaView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.LancamentoFrequenciaController;
+
+public class LancamentoFrequenciaView {
+    private final LancamentoFrequenciaController controller;
+
+    public LancamentoFrequenciaView(LancamentoFrequenciaController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\LancamentoNotasView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.LancamentoNotasController;
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.cell.TextFieldTableCell;
+import javafx.util.StringConverter;
+import javafx.util.converter.DefaultStringConverter;
+import javafx.util.converter.DoubleStringConverter;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class LancamentoNotasView {
+    private final LancamentoNotasController controller;
+
+    @FXML private Button btnCancelar;
+    @FXML private Button btnLancar1, btnLancar2, btnLancar3;
+
+    @FXML private TableView<Object[]> tblNotas1, tblNotas2, tblNotas3;
+
+    @FXML private TableColumn<Object[], String> col1Aluno;
+    @FXML private TableColumn<Object[], Double> col1Nota1, col1Nota2, col1Nota3;
+
+    public LancamentoNotasView(LancamentoNotasController controller) {
+        this.controller = controller;
+    }
+
+    @FXML
+    public void OnCancelarButtonClick() {
+        controller.avisarErroPapel();
+    }
+
+    @FXML
+    public void OnLancarButtonClick() {
+        if (temAlteracao()) {
+            controller.avisarDesvioFuncao();
+        } else {
+            controller.avisarDocenteAusenciaPreenchimento();
+        }
+    }
+
+    @FXML
+    public void initialize() {
+        col1Aluno.setCellValueFactory(cell -> new SimpleStringProperty( ((String) cell.getValue()[0]) ));
+        col1Nota1.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[1]) ));
+        col1Nota2.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[2]) ));
+        col1Nota3.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[3]) ));
+
+        tornarColunaEditavel(col1Aluno, 0, new DefaultStringConverter());
+        tornarColunaEditavel(col1Nota1, 1, new DoubleStringConverter());
+        tornarColunaEditavel(col1Nota2, 2, new DoubleStringConverter());
+        tornarColunaEditavel(col1Nota3, 3, new DoubleStringConverter());
+
+        ObservableList<Object[]> dadosObservados = FXCollections.observableArrayList(controller.getRelacaoNotas());
+        tblNotas1.setItems(dadosObservados);
+    }
+
+    private boolean temAlteracao() {
+        List<Object[]> atual = tblNotas1.getItems(), original = controller.getRelacaoNotas();
+
+        if (atual.size() != original.size()) {
+            return true;
+        }
+
+        for (int i = 0; i < atual.size(); i++) {
+            if (!Arrays.deepEquals(atual.get(i), original.get(i))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private <T> void tornarColunaEditavel(TableColumn<Object[], T> coluna, int indice, StringConverter<T> conversor) {
+        coluna.setCellFactory(TextFieldTableCell.forTableColumn(conversor));
+
+        coluna.setOnEditCommit(event -> {
+            Object[] lin = event.getRowValue();
+            lin[indice] = event.getNewValue();
+        });
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\docente\TurmasView.java
+```java
+package com.ssqm.portal.view.views.docente;
+
+import com.ssqm.portal.controller.controllers.docente.TurmasController;
+
+public class TurmasView {
+    private final TurmasController controller;
+
+    public TurmasView(TurmasController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\CadastroDiscenteView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.CadastroDiscenteController;
+
+public class CadastroDiscenteView {
+    private final CadastroDiscenteController controller;
+
+    public CadastroDiscenteView(CadastroDiscenteController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\CalendarioAcademicoView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.CalendarioAcademicoController;
+
+public class CalendarioAcademicoView {
+    private final CalendarioAcademicoController controller;
+
+    public CalendarioAcademicoView(CalendarioAcademicoController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\CriarTurmaView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.CriarTurmaController;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.paint.Color;
+
+public class CriarTurmaView {
+    private final CriarTurmaController controller;
+
+    @FXML private Label lblVerificacao;
+    @FXML private TextField txtDesmatricular;
+
+    public CriarTurmaView(CriarTurmaController controller) {
+        this.controller = controller;
+    }
+
+    @FXML
+    void OnDesmatricularButtonClick(ActionEvent event) {
+        if (txtDesmatricular.getText() == null || txtDesmatricular.getText().isBlank()) {
+            controller.avisarAusenciaPreenchimento();
+            return;
+        }
+
+        if (controller.validarDesmatricula(txtDesmatricular.getText())) {
+            lblVerificacao.setText("DESMATRICULADA COM SUCESSO!!");
+            lblVerificacao.setTextFill(Color.web("#28A745"));
+            txtDesmatricular.setStyle("-fx-border-color: #28A745");
+        } else {
+            lblVerificacao.setText("Tente novamente, sei que consegue...");
+            lblVerificacao.setTextFill(Color.web("#DC3545"));
+            txtDesmatricular.setStyle("-fx-border-color: #DC3545");
+        }
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\GestaoCursosView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.GestaoCursosController;
+
+public class GestaoCursosView {
+    private final GestaoCursosController controller;
+
+    public GestaoCursosView(GestaoCursosController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\GestaoDiscentesView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.GestaoDiscentesController;
+
+public class GestaoDiscentesView {
+    private final GestaoDiscentesController controller;
+
+    public GestaoDiscentesView(GestaoDiscentesController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\GestaoDocentesView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.GestaoDocentesController;
+
+public class GestaoDocentesView {
+    private final GestaoDocentesController controller;
+
+    public GestaoDocentesView(GestaoDocentesController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\OfertaTurmasView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.OfertaTurmasController;
+
+public class OfertaTurmasView {
+    private final OfertaTurmasController controller;
+
+    public OfertaTurmasView(OfertaTurmasController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\ProtocoloView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.ProtocoloController;
+
+public class ProtocoloView {
+    private final ProtocoloController controller;
+
+    public ProtocoloView(ProtocoloController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\RelatoriosView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.RelatoriosController;
+
+public class RelatoriosView {
+    private final RelatoriosController controller;
+
+    public RelatoriosView(RelatoriosController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\TAEHomeView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.TAEHomeController;
+
+public class TAEHomeView {
+    private final TAEHomeController controller;
+
+    public TAEHomeView(TAEHomeController controller) {
+        this.controller = controller;
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\view\views\tae\TAEShellView.java
+```java
+package com.ssqm.portal.view.views.tae;
+
+import com.ssqm.portal.controller.controllers.tae.TAEShellController;
+import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
+import com.ssqm.portal.view.views.ShellView;
+
+public class TAEShellView extends ShellView {
+    private final TAEShellController controller;
+    private final RegistradorBorderPaneSubTelas registrador;
+
+    public TAEShellView(TAEShellController controller, RegistradorBorderPaneSubTelas registrador) {
+        this.controller = controller;
+        this.registrador = registrador;
+    }
+}
+
+```

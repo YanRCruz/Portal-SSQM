@@ -9,7 +9,7 @@ import com.ssqm.portal.model.interfaces.StatusAtividade;
 import com.ssqm.portal.model.valueobjects.Siape;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
-public abstract class Servidor extends PapelInstitucional implements StatusAtividade {
+public abstract sealed class Servidor extends PapelInstitucional implements StatusAtividade permits Docente, TAE {
 
     private SituacaoFuncional situacao;
     private final Siape siape;

@@ -12,6 +12,9 @@ import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
 import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
 import com.ssqm.portal.controller.navigation.enums.TelaDestino;
+import com.ssqm.portal.controller.session.SessaoUsuario;
+import com.ssqm.portal.dao.DAOs;
+import com.ssqm.portal.dao.impl.file.*;
 import com.ssqm.portal.view.factory.ViewFactory;
 import com.ssqm.portal.view.navigation.*;
 import com.ssqm.portal.view.navigation.loader.InicializadorIo;
@@ -32,15 +35,27 @@ import javafx.application.Platform;
 import javafx.stage.Stage;
 
 public class Main extends Application {
-    boolean erroInicio = false;
-    Exception mensagemErroInicio = null;
+    boolean erroInicio;
+    Exception mensagemErroInicio;
+    private DAOs daos;
+    private SessaoUsuario sessaoUsuario;
 
     @Override
     public void init(){
         try {
-            // Inicialização dos leitores de dados do DAO
+            this.daos = new DAOs(new CampusDAOFileImpl(),
+                    new DepartamentoDAOFileImpl(),
+                    new CursoDAOFileImpl(),
+                    new DisciplinaDAOFileImpl(),
+                    new GrafoDisciplinasDAOFileImpl(),
+                    new MatrizCurricularDAOFileImpl(),
+                    new DiarioAvaliacoesDAOFileImpl(),
+                    new TurmaDAOFileImpl(),
+                    new MatriculaDAOFileImpl(),
+                    new UsuarioDAOFileImpl(),
+                    new PapelInstitucionalDAOFileImpl(),
+                    new PresencaDAOFileImpl());
         } catch (Exception e) {
-            // Como Alert não funciona aqui, avisa para start() não iniciar a aplicação.
             erroInicio = true;
             mensagemErroInicio = e;
         }
@@ -57,6 +72,8 @@ public class Main extends Application {
             Platform.exit();
             return;
         }
+
+        this.sessaoUsuario = new SessaoUsuario();
 
         Roteador roteador = new Roteador();
         InicializadorIo inicializador = new InicializadorIo(roteador);

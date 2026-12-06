@@ -12,7 +12,7 @@ import com.ssqm.portal.model.valueobjects.Ingresso;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.RegistroConclusao;
 
-public class Discente extends PapelInstitucional {
+public final class Discente extends PapelInstitucional {
 
     private PeriodoLetivo periodoSaida;
     private final List<AproveitamentoCH> atividadesExtras;
