@@ -26,6 +26,14 @@ public class GrafoDisciplinas extends Entidade {
         if (comp == null) {
             throw new IllegalArgumentException("O componente não pode ser nulo.");
         }
+
+        if (!vertices.isEmpty()) {
+            String matrizReferencia = vertices.iterator().next().getMatrizId();
+            if (!matrizReferencia.equals(comp.getMatrizId())) {
+                throw new IllegalArgumentException("O componente não pode ser de outra matriz.");
+            }
+        }
+
         if (vertices.add(comp)) {
             arestasPreRequisitos.put(comp, new HashSet<>());
             arestasCoRequisitos.put(comp, new HashSet<>());
@@ -50,8 +58,13 @@ public class GrafoDisciplinas extends Entidade {
     public void addCoRequisito(CompCurricular pai, CompCurricular requisito) {
         validarPertencimento(pai, requisito);
         if (pai.equals(requisito)) {
-            throw new IllegalArgumentException("Um componente não pode ser correquisito de si mesmo.");
+            throw new IllegalArgumentException("Um componente não pode ser co-requisito de si mesmo.");
         }
+
+        if (arestasPreRequisitos.get(pai).contains(requisito) || arestasPreRequisitos.get(requisito).contains(pai)) {
+            throw new IllegalArgumentException("Não se pode cadastrar co-requisito uma disciplina que já é pré-requisito");
+        }
+
         arestasCoRequisitos.get(pai).add(requisito);
         arestasCoRequisitos.get(requisito).add(pai);
     }
@@ -59,7 +72,7 @@ public class GrafoDisciplinas extends Entidade {
     public void removeCoRequisito(CompCurricular pai, CompCurricular requisito) {
         validarPertencimento(pai, requisito);
         if (!arestasCoRequisitos.get(pai).contains(requisito)) {
-            throw new IllegalArgumentException("O correquisito informado não está cadastrado.");
+            throw new IllegalArgumentException("O co-requisito informado não está cadastrado.");
         }
         arestasCoRequisitos.get(pai).remove(requisito);
         arestasCoRequisitos.get(requisito).remove(pai);
@@ -70,6 +83,17 @@ public class GrafoDisciplinas extends Entidade {
         if (pai.equals(requisito)) {
             throw new IllegalArgumentException("Um componente não pode ser pré-requisito de si mesmo.");
         }
+
+        // Adicôes anti ciclo indireto
+        if (arestasCoRequisitos.get(pai).contains(requisito)) {
+            throw new IllegalArgumentException("Não se pode cadastrar pré-requisito uma disciplina que já é co-requisito");
+        }
+
+        if (buscarCaminhoPreRequisito(requisito, pai).isPresent()) {
+            throw new IllegalArgumentException("Adicionar esse pré-requisito formaria um ciclo de dependências.");
+        }
+        // Acaba aqui
+
         arestasPreRequisitos.get(pai).add(requisito);
     }
 
@@ -87,22 +111,23 @@ public class GrafoDisciplinas extends Entidade {
 
     public List<CompCurricular> getPreRequisitos(CompCurricular componente) {
         validarComponente(componente);
-        return Collections.unmodifiableList(new ArrayList<>(arestasPreRequisitos.get(componente)));
+        return List.copyOf(arestasPreRequisitos.get(componente));
     }
 
     public List<CompCurricular> getCoRequisitos(CompCurricular componente) {
         validarComponente(componente);
-        return Collections.unmodifiableList(new ArrayList<>(arestasCoRequisitos.get(componente)));
+        return List.copyOf(arestasCoRequisitos.get(componente));
     }
 
-    public Optional<List<CompCurricular>> buscarCaminhoPreRequisito(
-            CompCurricular origem, CompCurricular destino) {
+    public Optional<List<CompCurricular>> buscarCaminhoPreRequisito(CompCurricular origem, CompCurricular destino) {
         validarPertencimento(origem, destino);
         Set<CompCurricular> visitados = new HashSet<>();
         List<CompCurricular> caminho = new ArrayList<>();
+
         if (dfs(origem, destino, visitados, caminho)) {
             return Optional.of(Collections.unmodifiableList(caminho));
         }
+
         return Optional.empty();
     }
 
@@ -118,7 +143,7 @@ public class GrafoDisciplinas extends Entidade {
                 return true;
             }
         }
-        caminho.remove(caminho.size() - 1);
+        caminho.removeLast();
         return false;
     }
 

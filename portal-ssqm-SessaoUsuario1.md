@@ -3932,6 +3932,7 @@ public class MatriculaMapper implements CsvMapper<MatriculaTurma> {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\MatrizCurricularMapper.java
+
 ```java
 package com.ssqm.portal.dao.mappers;
 
@@ -3941,12 +3942,13 @@ import com.ssqm.portal.model.entities.MatrizCurricular;
 import com.ssqm.portal.model.enums.NaturezaDisciplina;
 import com.ssqm.portal.model.enums.Periodicidade;
 import com.ssqm.portal.model.enums.RegimeEnsino;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 import com.ssqm.portal.model.valueobjects.CargaHoraria;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.PrazoAnos;
-import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
 import com.ssqm.portal.model.valueobjects.PrazoPeriodos;
 import com.ssqm.portal.util.CsvUtils;
+
 import java.time.Duration;
 import java.time.Period;
 import java.util.ArrayList;
@@ -3957,20 +3959,20 @@ import java.util.Map;
 public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
 
     public static final String[] CABECALHO = {
-        "ID",
-        "ATIVO",
-        "CURSO_ID",
-        "VIGENCIA",
-        "EXIGE_TCC",
-        "REGIME",
-        "PERIODICIDADE",
-        "CH",
-        "PRAZO_TIPO",
-        "PRAZO_VALOR",
-        "DURACAO_PADRAO",
-        "COMPONENTES",
-        "PRE_REQUISITOS",
-        "CO_REQUISITOS"
+            "ID",
+            "ATIVO",
+            "CURSO_ID",
+            "VIGENCIA",
+            "EXIGE_TCC",
+            "REGIME",
+            "PERIODICIDADE",
+            "CH",
+            "PRAZO_TIPO",
+            "PRAZO_VALOR",
+            "DURACAO_PADRAO",
+            "COMPONENTES",
+            "PRE_REQUISITOS",
+            "CO_REQUISITOS"
     };
 
     @Override
@@ -3981,27 +3983,27 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
 
         for (CompCurricular componente : matriz.getGrafo().getVertices()) {
             componentes.add(
-                CsvUtils.juntarCamposInternos(
-                    new String[] {
-                        componente.getDisciplinaId(),
-                        componente.getNatureza().name(),
-                        String.valueOf(componente.getPeriodoOtimo())
-                    }
-                )
+                    CsvUtils.juntarCamposInternos(
+                            new String[]{
+                                    componente.getDisciplinaId(),
+                                    componente.getNatureza().name(),
+                                    String.valueOf(componente.getPeriodoOtimo())
+                            }
+                    )
             );
         }
 
         for (CompCurricular componente : matriz.getGrafo().getVertices()) {
             for (CompCurricular requisito : matriz.getGrafo().getPreRequisitos(componente)) {
                 preRequisitos.add(
-                    componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
+                        componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
                 );
             }
 
             for (CompCurricular requisito : matriz.getGrafo().getCoRequisitos(componente)) {
                 if (componente.getDisciplinaId().compareTo(requisito.getDisciplinaId()) < 0) {
                     coRequisitos.add(
-                        componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
+                            componente.getDisciplinaId() + "~" + requisito.getDisciplinaId()
                     );
                 }
             }
@@ -4012,37 +4014,37 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
 
         String tipoPrazo = prazo instanceof PrazoAnos ? "ANOS" : "PERIODOS";
         String valorPrazo = prazo instanceof PrazoAnos
-            ? ((PrazoAnos) prazo).limiteAnos().toString()
-            : String.valueOf(((PrazoPeriodos) prazo).limitePeriodos());
+                ? ((PrazoAnos) prazo).limiteAnos().toString()
+                : String.valueOf(((PrazoPeriodos) prazo).limitePeriodos());
         String periodo = matriz.getVigenciaInicial().getAno()
-            + "-"
-            + matriz.getVigenciaInicial().getSemestre().getCodigo();
+                + "-"
+                + matriz.getVigenciaInicial().getSemestre().getCodigo();
 
         String[] cargas = {
-            carga.chObrigatoria().toString(),
-            carga.chOptativa().toString(),
-            carga.chEletiva().toString(),
-            carga.chAtividadesComplementares().toString(),
-            carga.chPraticaProfissional().toString(),
-            carga.chEstagioSupervisionado().toString(),
-            carga.chExtensao().toString()
+                carga.chObrigatoria().toString(),
+                carga.chOptativa().toString(),
+                carga.chEletiva().toString(),
+                carga.chAtividadesComplementares().toString(),
+                carga.chPraticaProfissional().toString(),
+                carga.chEstagioSupervisionado().toString(),
+                carga.chExtensao().toString()
         };
 
-        return new String[] {
-            matriz.getId(),
-            String.valueOf(matriz.isAtivo()),
-            matriz.getCursoId(),
-            periodo,
-            String.valueOf(matriz.isExigeTCC()),
-            matriz.getRegime().name(),
-            matriz.getPeriodicidade().name(),
-            CsvUtils.juntarCamposInternos(cargas),
-            tipoPrazo,
-            valorPrazo,
-            matriz.getDuracaoPadrao().toString(),
-            CsvUtils.juntarCamposInternos(componentes.toArray(new String[0])),
-            CsvUtils.juntarCamposInternos(preRequisitos.toArray(new String[0])),
-            CsvUtils.juntarCamposInternos(coRequisitos.toArray(new String[0]))
+        return new String[]{
+                matriz.getId(),
+                String.valueOf(matriz.isAtivo()),
+                matriz.getCursoId(),
+                periodo,
+                String.valueOf(matriz.isExigeTCC()),
+                matriz.getRegime().name(),
+                matriz.getPeriodicidade().name(),
+                CsvUtils.juntarCamposInternos(cargas),
+                tipoPrazo,
+                valorPrazo,
+                matriz.getDuracaoPadrao().toString(),
+                CsvUtils.juntarCamposInternos(componentes.toArray(new String[0])),
+                CsvUtils.juntarCamposInternos(preRequisitos.toArray(new String[0])),
+                CsvUtils.juntarCamposInternos(coRequisitos.toArray(new String[0]))
         };
     }
 
@@ -4058,13 +4060,13 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
         }
 
         CargaHoraria carga = new CargaHoraria(
-            Duration.parse(valoresCarga[0]),
-            Duration.parse(valoresCarga[1]),
-            Duration.parse(valoresCarga[2]),
-            Duration.parse(valoresCarga[3]),
-            Duration.parse(valoresCarga[4]),
-            Duration.parse(valoresCarga[5]),
-            Duration.parse(valoresCarga[6])
+                Duration.parse(valoresCarga[0]),
+                Duration.parse(valoresCarga[1]),
+                Duration.parse(valoresCarga[2]),
+                Duration.parse(valoresCarga[3]),
+                Duration.parse(valoresCarga[4]),
+                Duration.parse(valoresCarga[5]),
+                Duration.parse(valoresCarga[6])
         );
 
         PrazoIntegralizacao prazo;
@@ -4090,9 +4092,9 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             }
 
             CompCurricular componente = new CompCurricular(
-                dados[0],
-                NaturezaDisciplina.valueOf(dados[1]),
-                Integer.parseInt(dados[2])
+                    dados[0],
+                    NaturezaDisciplina.valueOf(dados[1]),
+                    Integer.parseInt(dados[2])
             );
             grafo.addComponente(componente);
             mapa.put(dados[0], componente);
@@ -4102,25 +4104,25 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
         adicionarArestas(colunas[13], mapa, grafo, false);
 
         return MatrizCurricular.recriar(
-            colunas[0],
-            Boolean.parseBoolean(colunas[1]),
-            colunas[2],
-            PeriodoLetivo.parsePeriodo(colunas[3]),
-            grafo,
-            Boolean.parseBoolean(colunas[4]),
-            RegimeEnsino.valueOf(colunas[5]),
-            Periodicidade.valueOf(colunas[6]),
-            carga,
-            prazo,
-            Period.parse(colunas[10])
+                colunas[0],
+                Boolean.parseBoolean(colunas[1]),
+                colunas[2],
+                PeriodoLetivo.parsePeriodo(colunas[3]),
+                grafo,
+                Boolean.parseBoolean(colunas[4]),
+                RegimeEnsino.valueOf(colunas[5]),
+                Periodicidade.valueOf(colunas[6]),
+                carga,
+                prazo,
+                Period.parse(colunas[10])
         );
     }
 
     private void adicionarArestas(
-        String texto,
-        Map<String, CompCurricular> mapa,
-        GrafoDisciplinas grafo,
-        boolean preRequisito
+            String texto,
+            Map<String, CompCurricular> mapa,
+            GrafoDisciplinas grafo,
+            boolean preRequisito
     ) {
         for (String item : CsvUtils.separarCamposInternos(texto)) {
             if (item.isEmpty()) {
@@ -4130,7 +4132,7 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             String[] ids = item.split("~", 2);
             if (ids.length != 2 || mapa.get(ids[0]) == null || mapa.get(ids[1]) == null) {
                 throw new IllegalArgumentException(
-                    "Relação curricular referencia componente inexistente."
+                        "Relação curricular referencia componente inexistente."
                 );
             }
 
@@ -7582,6 +7584,7 @@ public class MatriculaTurma extends Entidade {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\model\entities\MatrizCurricular.java
+
 ```java
 package com.ssqm.portal.model.entities;
 
@@ -7590,14 +7593,14 @@ import com.ssqm.portal.model.enums.Periodicidade;
 import com.ssqm.portal.model.enums.RegimeEnsino;
 import com.ssqm.portal.model.valueobjects.CargaHoraria;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
-import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class MatrizCurricular extends EntidadeRaiz{
+public class MatrizCurricular extends EntidadeRaiz {
 
     private String cursoId;
     private PeriodoLetivo vigenciaInicial;
@@ -7624,7 +7627,7 @@ public class MatrizCurricular extends EntidadeRaiz{
         this.ativo = ativo;
     }
 
-    public static MatrizCurricular recriar(String id, String cursoId, PeriodoLetivo vigenciaInicial, GrafoDisciplinas grafo, boolean exigeTCC, RegimeEnsino regime, Periodicidade periodicidade, CargaHoraria exigenciaCH, PrazoIntegralizacao prazoMaximo, Period duracaoPadrao, boolean ativo){
+    public static MatrizCurricular recriar(String id, String cursoId, PeriodoLetivo vigenciaInicial, GrafoDisciplinas grafo, boolean exigeTCC, RegimeEnsino regime, Periodicidade periodicidade, CargaHoraria exigenciaCH, PrazoIntegralizacao prazoMaximo, Period duracaoPadrao, boolean ativo) {
         MatrizCurricular novaMatriz = new MatrizCurricular(id, cursoId, vigenciaInicial, grafo, exigeTCC, regime, periodicidade, exigenciaCH, prazoMaximo, duracaoPadrao, ativo);
         return novaMatriz;
     }
@@ -7637,39 +7640,41 @@ public class MatrizCurricular extends EntidadeRaiz{
         return exigenciaCH;
     }
 
-    public List<CompCurricular> getDisciplinasObrigatorias(){
+    public List<CompCurricular> getDisciplinasObrigatorias() {
         return new ArrayList<CompCurricular>();
     }
 
-    public List<CompCurricular> getPrerequisitos(CompCurricular disciplina){
+    public List<CompCurricular> getPrerequisitos(CompCurricular disciplina) {
         return new ArrayList<>();
     }
 
-    public void addComponenete(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo){
+    public void addComponenete(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo) {
         grafo.addComponente(new CompCurricular(disciplinaId, natureza, periodoOtimo));
     }
 
-    public void removeComponente(CompCurricular componente){
+    public void removeComponente(CompCurricular componente) {
         grafo.removeComponente(componente);
     }
 
-    public void addCoRequisito(CompCurricular pai, CompCurricular requisito){
-    grafo.addCoRequisito(pai, requisito);
+    public void addCoRequisito(CompCurricular pai, CompCurricular requisito) {
+        grafo.addCoRequisito(pai, requisito);
     }
-    public void removeCoRequisito(CompCurricular pai, CompCurricular requisito){
+
+    public void removeCoRequisito(CompCurricular pai, CompCurricular requisito) {
         grafo.removeCoRequisito(pai, requisito);
     }
 
-    public void addPreRequisito(CompCurricular pai, CompCurricular requisito){
+    public void addPreRequisito(CompCurricular pai, CompCurricular requisito) {
         grafo.addPreRequisito(pai, requisito);
     }
-    public void removePreRequisito(CompCurricular pai, CompCurricular requisito){
+
+    public void removePreRequisito(CompCurricular pai, CompCurricular requisito) {
         grafo.removePreRequisito(pai, requisito);
     }
 
-    public Optional<CompCurricular> buscarComponente(String disciplinaId){
-        for(CompCurricular comp : grafo.getComponentes()){
-            if(comp.getDisciplinaId().equals(disciplinaId)) return Optional.of(comp);
+    public Optional<CompCurricular> buscarComponente(String disciplinaId) {
+        for (CompCurricular comp : grafo.getComponentes()) {
+            if (comp.getDisciplinaId().equals(disciplinaId)) return Optional.of(comp);
         }
         return Optional.empty();
     }
@@ -10953,8 +10958,11 @@ public record PeriodoLetivo(Year ano, SemestreLetivo semestre) implements Compar
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PrazoAnos.java
+
 ```java
 package com.ssqm.portal.model.valueobjects;
+
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 
 import java.time.Period;
 import java.util.Objects;
@@ -11007,12 +11015,14 @@ public sealed interface PrazoIntegralizacao permits PrazoAnos, PrazoPeriodos {
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\model\valueobjects\PrazoPeriodos.java
+
 ```java
 package com.ssqm.portal.model.valueobjects;
 
 import java.util.Objects;
 
 import com.ssqm.portal.model.enums.SemestreLetivo;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 
 public record PrazoPeriodos(int limitePeriodos) implements PrazoIntegralizacao {
 

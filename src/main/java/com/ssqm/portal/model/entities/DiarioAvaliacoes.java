@@ -11,20 +11,21 @@ import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 import com.ssqm.portal.model.interfaces.Nota;
 import com.ssqm.portal.model.valueobjects.NotaAvaliada;
 
-public class DiarioAvaliacoes {
+public class DiarioAvaliacoes extends EntidadeRaiz {
 
     private final List<Avaliacao> avaliacoes;
     private final TipoSistemaAvaliacao sistemaAvaliacao;
 
-    public DiarioAvaliacoes(List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
+    public DiarioAvaliacoes(String id, List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
+        super(id);
         Objects.requireNonNull(avaliacoes, "As avaliações não podem ser nulas.");
         Objects.requireNonNull(sistemaAvaliacao, "O sistema de avaliação não pode ser nulo.");
         this.avaliacoes = new ArrayList<>(avaliacoes);
         this.sistemaAvaliacao = sistemaAvaliacao;
     }
 
-    public static DiarioAvaliacoes recriar(List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
-        return new DiarioAvaliacoes(avaliacoes, sistemaAvaliacao);
+    public static DiarioAvaliacoes recriar(String id, List<Avaliacao> avaliacoes, TipoSistemaAvaliacao sistemaAvaliacao) {
+        return new DiarioAvaliacoes(id, avaliacoes, sistemaAvaliacao);
     }
 
     public void adicionarAvaliacaoRegular(String nome, BigDecimal peso, int unidade) {

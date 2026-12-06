@@ -1,5 +1,7 @@
 package com.ssqm.portal.model.valueobjects;
 
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
+
 import java.time.Period;
 import java.util.Objects;
 

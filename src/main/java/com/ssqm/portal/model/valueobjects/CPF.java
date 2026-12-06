@@ -19,7 +19,7 @@ public record CPF(String numero) {
     }
 
     public String mascarado() {
-        return "***.***.***-**";
+        return "***." +  numero.substring(3, 6) + "." + numero.substring(6, 9) + "-**";
     }
 
     static String somenteDigitos(String texto) {

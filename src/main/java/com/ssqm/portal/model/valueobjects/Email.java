@@ -19,7 +19,7 @@ public record Email(String endereco) {
         if (arroba <= 0 || arroba == endereco.length() - 1) {
             return "***";
         }
-        return endereco.substring(0, 1) + "***" + endereco.substring(arroba);
+        return endereco.charAt(0) + "***" + endereco.substring(arroba);
     }
 
     @Override

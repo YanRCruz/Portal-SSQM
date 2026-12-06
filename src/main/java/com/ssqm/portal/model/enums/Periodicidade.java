@@ -1,9 +1,9 @@
 package com.ssqm.portal.model.enums;
 
 public enum Periodicidade {
-    ANUAL("Oferta organizada em ciclos anuais."),
-    SEMESTRAL("Oferta organizada em semestres."),
-    MODULAR("Oferta organizada em módulos.");
+    ANUAL("anual"),
+    SEMESTRAL("semestral"),
+    MODULAR("modular");
 
     private final String descricao;
     

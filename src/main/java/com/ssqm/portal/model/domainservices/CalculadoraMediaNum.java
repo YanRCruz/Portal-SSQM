@@ -1,6 +1,7 @@
 package com.ssqm.portal.model.domainservices;
 
 import com.ssqm.portal.model.enums.RegraRecuperacao;
+import com.ssqm.portal.model.enums.TipoAvaliacao;
 import com.ssqm.portal.model.interfaces.Nota;
 import com.ssqm.portal.model.valueobjects.NotaAvaliada;
 import com.ssqm.portal.model.valueobjects.NotaNumerica;
@@ -18,7 +19,7 @@ public class CalculadoraMediaNum implements CalculadoraMedia {
         List<NotaAvaliada> regulares = new ArrayList<NotaAvaliada>();
 
         for (NotaAvaliada nota : notas) {
-            if (nota.isLancada() && nota.tipo().name().equals("REGULAR")) {
+            if (nota.isLancada() && nota.tipo() == TipoAvaliacao.REGULAR) {
                 regulares.add(nota);
             }
         }

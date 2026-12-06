@@ -37,10 +37,10 @@ public enum SemestreLetivo {
     }
 
     public SemestreLetivo proximoRegular() {
-        if (this == SEM_1 || this == FERIAS_INVERNO) {
-            return SEM_2;
-        }
-        return SEM_1;
+        return switch (this) {
+            case SEM_1, FERIAS_INVERNO -> SEM_2;
+            case SEM_2, FERIAS_VERAO -> SEM_1;
+        };
     }
 
     public SemestreLetivo proximo() {

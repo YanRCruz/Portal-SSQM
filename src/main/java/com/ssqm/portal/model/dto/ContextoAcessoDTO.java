@@ -20,6 +20,11 @@ public record ContextoAcessoDTO(String papelId, TipoPapel tipoPapel, PerfilAcess
         if (permissao == null) {
             throw new IllegalArgumentException("O perfil de acesso não pode ser null");
         }
+
+        papelId = papelId.trim();
+        unidadeId = unidadeId.trim();
+        nomeUnidade = nomeUnidade.trim();
+        rotuloExibicao = rotuloExibicao.trim();
     }
 
     @Override
@@ -29,7 +34,7 @@ public record ContextoAcessoDTO(String papelId, TipoPapel tipoPapel, PerfilAcess
 
     private static void validarString(String valor, String nome) {
         if (valor == null) {
-            throw new IllegalArgumentException("O valor de " + nome + "não pode ser null.");
+            throw new IllegalArgumentException("O valor de " + nome + " não pode ser null.");
         }
 
         if (valor.isBlank()) {

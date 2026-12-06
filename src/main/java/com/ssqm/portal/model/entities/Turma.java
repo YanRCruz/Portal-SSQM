@@ -11,7 +11,7 @@ import com.ssqm.portal.model.enums.TipoTurma;
 import com.ssqm.portal.model.valueobjects.HorarioAula;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 
-public class Turma extends Entidade {
+public class Turma extends EntidadeRaiz {
 
     private final TipoTurma tipoTurma;
     private final String turmaPaiId;

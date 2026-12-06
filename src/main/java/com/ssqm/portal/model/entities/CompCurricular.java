@@ -1,23 +1,23 @@
 package com.ssqm.portal.model.entities;
 
 import com.ssqm.portal.model.enums.NaturezaDisciplina;
-import java.util.Objects;
 
-public final class CompCurricular {
-
+public final class CompCurricular extends Entidade {
+    private final String matrizId;
     private final String disciplinaId;
     private final NaturezaDisciplina natureza;
     private final int periodoOtimo;
 
-    public CompCurricular(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo) {
-        if (disciplinaId == null || disciplinaId.isBlank()) {
-            throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
+    public CompCurricular(String matrizId, String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo) {
+        super(montarId(matrizId, disciplinaId));
+
+        if (natureza == null) {
+            throw new IllegalArgumentException("A natureza do componente curricular não pode ser null.");
         }
-        Objects.requireNonNull(natureza, "A natureza não pode ser nula.");
         if (periodoOtimo <= 0) {
             throw new IllegalArgumentException("O período ótimo deve ser positivo.");
         }
-
+        this.matrizId = matrizId.trim();
         this.disciplinaId = disciplinaId.trim();
         this.natureza = natureza;
         this.periodoOtimo = periodoOtimo;
@@ -35,13 +35,18 @@ public final class CompCurricular {
         return periodoOtimo;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return this == o || (o instanceof CompCurricular c && disciplinaId.equals(c.disciplinaId));
+    public String getMatrizId() {
+        return matrizId;
     }
 
-    @Override
-    public int hashCode() {
-        return disciplinaId.hashCode();
+    private static String montarId(String matrizId, String disciplinaId) {
+        if (disciplinaId == null || disciplinaId.isBlank()) {
+            throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
+        }
+        if (matrizId == null || matrizId.isBlank()) {
+            throw new IllegalArgumentException("A matriz não pode ser vazia.");
+        }
+
+        return matrizId.trim() + "_" + disciplinaId.trim();
     }
 }

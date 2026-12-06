@@ -3,7 +3,7 @@ package com.ssqm.portal.model.enums;
 public enum ModalidadeCurso {
     PRESENCIAL("Presencial"),
     EAD("Educação a distância"),
-    SEMI_PRESENCIAL("Semipresencial");
+    SEMI_PRESENCIAL("Semi-presencial");
 
     private final String descricao;
 

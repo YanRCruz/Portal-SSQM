@@ -13,7 +13,7 @@ import com.ssqm.portal.model.valueobjects.BlocoHorario;
 import com.ssqm.portal.model.valueobjects.HorarioAula;
 import com.ssqm.portal.model.valueobjects.RegistroPresenca;
 
-public class RegistroAula extends Entidade {
+public class RegistroAula extends EntidadeRaiz {
 
     private final String turmaId;
     private LocalDate data;

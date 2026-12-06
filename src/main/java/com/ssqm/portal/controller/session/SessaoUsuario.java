@@ -10,63 +10,87 @@ public class SessaoUsuario {
     private volatile SnapshotSessao snapshotSessao = SnapshotSessao.deslogado();
 
     public synchronized void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, List<ContextoAcessoDTO> contextos) {
-        if (usuarioCpf == null) {
-            throw new IllegalArgumentException("O CPF deve ser válido.");
-        }
+        iniciarSessaoAutenticada(usuarioCpf, nomeUsuario, false, contextos);
+    }
 
-        if (nomeUsuario == null || nomeUsuario.isBlank()) {
-            throw new IllegalArgumentException("O nome do usuário deve ser válido.");
-        }
+    public synchronized void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, boolean trocaSenhaPendente, List<ContextoAcessoDTO> contextos) {
+        List<ContextoAcessoDTO> contextosImutaveis = (contextos == null) ? List.of() : List.copyOf(contextos);
+        String nomeLimpo = (nomeUsuario == null) ? null : nomeUsuario.trim();
 
-        if (contextos == null) throw new IllegalArgumentException("A lista de contextos deve ser válida.");
-        if (contextos.isEmpty()) throw new IllegalArgumentException("A lista de contextos deve conter ao menos um vínculo.");
-        List<ContextoAcessoDTO> contextosImutaveis = List.copyOf(contextos);
-
-
-        if (contextosImutaveis.size() == 1) {
+        if (trocaSenhaPendente) {
+            this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_TROCA_SENHA,
+                    usuarioCpf, nomeLimpo,
+                    true, contextosImutaveis,
+                    null);
+        } else if (contextosImutaveis.size() == 1) {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.ATIVA,
-                    usuarioCpf, nomeUsuario.trim(),
-                    contextosImutaveis, contextosImutaveis.getFirst()
+                    usuarioCpf, nomeLimpo,
+                    false, contextosImutaveis,
+                    contextosImutaveis.getFirst()
             );
         } else {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_SELECAO_PERFIL,
-                    usuarioCpf, nomeUsuario.trim(),
-                    contextosImutaveis, null
+                    usuarioCpf, nomeLimpo,
+                    false, contextosImutaveis,
+                    null
             );
         }
     }
 
-    public synchronized void selecionarContexto(ContextoAcessoDTO escolhido) {
-        if (escolhido == null) {
-            throw new IllegalArgumentException("O contexto disponível não pode ser null.");
+    public synchronized void concluirTrocaSenhaObrigatoria() {
+        SnapshotSessao atual = this.snapshotSessao;
+        if (atual.estado() != EstadoSessao.AGUARDANDO_TROCA_SENHA) {
+            throw new IllegalStateException("Sessao não está no modo de troca de senha");
         }
 
+        List<ContextoAcessoDTO> contextos = atual.contextosDisponiveis();
+        if (contextos.size() == 1) {
+            this.snapshotSessao = new SnapshotSessao(EstadoSessao.ATIVA,
+                    atual.usuarioCpf(), atual.nomeUsuario(),
+                    false, contextos,
+                    contextos.getFirst()
+            );
+        } else {
+            this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_SELECAO_PERFIL,
+                    atual.usuarioCpf(), atual.nomeUsuario(),
+                    false, contextos,
+                    null);
+        }
+    }
+
+    public synchronized void selecionarContexto(ContextoAcessoDTO escolhido) {
         SnapshotSessao atual = this.snapshotSessao;
 
         if (atual.estado() == EstadoSessao.DESLOGADO) {
             throw new IllegalStateException("O usuário dessa sessão está deslogado.");
         }
 
-        if (!atual.contextosDisponiveis().contains(escolhido)) {
-            throw new SecurityException("Contexto não pertence ao usuário da sessão.");
+        if (atual.estado() == EstadoSessao.AGUARDANDO_TROCA_SENHA) {
+            throw new IllegalStateException("O usuário não pode selecionar contextos enquanto troca a senha.");
         }
 
         this.snapshotSessao = new SnapshotSessao(EstadoSessao.ATIVA,
                 atual.usuarioCpf(), atual.nomeUsuario(),
-                atual.contextosDisponiveis(),
+                false, atual.contextosDisponiveis(),
                 escolhido
         );
     }
 
     public synchronized void reabrirSelecaoContexto() {
         SnapshotSessao atual = this.snapshotSessao;
+
         if (atual.estado() == EstadoSessao.DESLOGADO) {
             throw new IllegalStateException("Não há usuário ativo na sessão.");
         }
 
+        if (atual.estado() == EstadoSessao.AGUARDANDO_TROCA_SENHA) {
+            throw new IllegalStateException("O usuário não pode selecionar contextos enquanto troca a senha.");
+        }
+
         this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_SELECAO_PERFIL,
                 atual.usuarioCpf(), atual.nomeUsuario(),
-                atual.contextosDisponiveis(), null
+                false, atual.contextosDisponiveis(),
+                null
         );
     }
 
@@ -84,6 +108,10 @@ public class SessaoUsuario {
 
     public Optional<ContextoAcessoDTO> getContextoAtivo() {
         return Optional.ofNullable(this.snapshotSessao.contextoAtivo());
+    }
+
+    public boolean isTrocaSenhaPendente() {
+        return this.snapshotSessao.trocaSenhaPendente();
     }
 
     public boolean isAtiva() {

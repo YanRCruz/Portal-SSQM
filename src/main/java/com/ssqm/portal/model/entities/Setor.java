@@ -1,14 +1,15 @@
 package com.ssqm.portal.model.entities;
 
+import com.ssqm.portal.model.enums.EscopoGestao;
 import com.ssqm.portal.model.enums.TipoSetor;
 
-public class Setor extends EntidadeRaiz {
+public final class Setor extends UnidadeInstitucional {
 
     private final String campusId;
     private final TipoSetor tipoSetor;
 
     public Setor(String codigo, String campusId, TipoSetor tipoSetor) {
-        super(montarId(codigo, campusId, tipoSetor));
+        super(montarId(codigo, campusId, tipoSetor), tipoSetor.getNomeOficial(), codigo, true);
 
         this.campusId = campusId.trim();
         this.tipoSetor = tipoSetor;
@@ -29,6 +30,11 @@ public class Setor extends EntidadeRaiz {
             throw new IllegalArgumentException("O identificador do setor não corresponde aos dados.");
         }
         return setor;
+    }
+
+    @Override
+    public EscopoGestao getTipoUnidade() {
+        return EscopoGestao.SETOR;
     }
 
     public String getCampusId() {

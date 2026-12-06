@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 import com.ssqm.portal.model.enums.TipoAproveitamentoCH;
 
-public record AproveitamentoCH(TipoAproveitamentoCH tipo,String descricao, Duration chValidada, LocalDate dataHomologacao) {
+public record AproveitamentoCH(TipoAproveitamentoCH tipo, String descricao, Duration chValidada, LocalDate dataHomologacao) {
 
     public AproveitamentoCH {
         if (tipo == null || descricao == null || chValidada == null || dataHomologacao == null) {

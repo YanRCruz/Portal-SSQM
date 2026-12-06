@@ -3,6 +3,7 @@ package com.ssqm.portal.model.valueobjects;
 import java.util.Objects;
 
 import com.ssqm.portal.model.enums.SemestreLetivo;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 
 public record PrazoPeriodos(int limitePeriodos) implements PrazoIntegralizacao {
 

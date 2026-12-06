@@ -5,9 +5,9 @@ public enum TipoSetor {
     RECURSOS_HUMANOS("Recursos Humanos"),
     SECRETARIA_DE_CURSO("Secretaria de Curso"),
     BIBLIOTECA("Biblioteca"),
-    ASSISTENCIA_ESTUDANTIL("Assistencia Estudantil"),
-    LABORATORIOS("Laboratorios"),
-    INFORMATICA("Informatica");
+    ASSISTENCIA_ESTUDANTIL("Assistência Estudantil"),
+    LABORATORIOS("Laboratórios"),
+    INFORMATICA("Tecnologia da Informação");
 
     private final String nomeOficial;
 

@@ -8,7 +8,7 @@ import com.ssqm.portal.model.valueobjects.BlocoHorario;
 import com.ssqm.portal.model.valueobjects.ConversaoConceitoNum;
 import com.ssqm.portal.model.valueobjects.Percentual;
 
-public final class RegrasInstitucionais extends Entidade {
+public final class RegrasInstitucionais extends EntidadeRaiz {
 
     private final Percentual frequenciaMinima;
     private final BigDecimal notaMaxEscala;

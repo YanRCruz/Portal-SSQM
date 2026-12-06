@@ -11,7 +11,7 @@ import com.ssqm.portal.model.valueobjects.Email;
 import com.ssqm.portal.model.valueobjects.Endereco;
 import com.ssqm.portal.model.valueobjects.Telefone;
 
-public class Usuario implements SenhaAlteravel, Inativavel {
+public class Usuario extends EntidadeRaiz implements SenhaAlteravel, Inativavel {
 
     private final String nomeCompleto;
     private String nomeSocial;
@@ -34,16 +34,17 @@ public class Usuario implements SenhaAlteravel, Inativavel {
             Telefone telefone,
             Endereco endereco,
             DadosCivis dadosCivis) {
+        super(cpf.numero());
         validarTexto(nomeCompleto, "nomeCompleto");
         if (dataNascimento == null
                 || senhaHash == null
                 || email == null
-                || cpf == null
                 || telefone == null
                 || endereco == null
                 || dadosCivis == null) {
             throw new IllegalArgumentException("Os dados obrigatórios do usuário não podem ser nulos.");
         }
+
         this.nomeCompleto = nomeCompleto.trim();
         this.nomeSocial = normalizarNomeSocial(nomeSocial);
         this.dataNascimento = dataNascimento;
@@ -67,11 +68,11 @@ public class Usuario implements SenhaAlteravel, Inativavel {
             Telefone telefone,
             Endereco endereco,
             DadosCivis dadosCivis) {
+        super(cpf.numero());
         if (nomeCompleto == null
                 || dataNascimento == null
                 || senhaHash == null
                 || email == null
-                || cpf == null
                 || telefone == null
                 || endereco == null
                 || dadosCivis == null) {

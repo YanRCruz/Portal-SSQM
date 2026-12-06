@@ -42,20 +42,20 @@ public class CalculadoraMediaCon implements CalculadoraMedia {
         BigDecimal somaPesos = BigDecimal.ZERO;
         BigDecimal recuperacao = null;
 
-        for (NotaAvaliada a : notas) {
-            if (!a.isLancada() || (unidade >= 0 && !a.pertenceAUnidade(unidade))) {
+        for (NotaAvaliada nota : notas) {
+            if (!nota.isLancada() || (unidade >= 0 && !nota.pertenceAUnidade(unidade))) {
                 continue;
             }
 
-            if (a.tipo() == TipoAvaliacao.REGULAR) {
-                if (!(a.nota() instanceof NotaConceito)) {
+            if (nota.tipo() == TipoAvaliacao.REGULAR) {
+                if (!(nota.nota() instanceof NotaConceito)) {
                     throw new IllegalArgumentException("Todas as notas devem ser conceitos.");
                 }
-                BigDecimal valor = conversao.paraNumerico(((NotaConceito) a.nota()).conceito());
-                soma = soma.add(valor.multiply(a.peso()));
-                somaPesos = somaPesos.add(a.peso());
-            } else if (a.tipo() == TipoAvaliacao.RECUPERACAO && a.nota() instanceof NotaConceito) {
-                recuperacao = conversao.paraNumerico(((NotaConceito) a.nota()).conceito());
+                BigDecimal valor = conversao.paraNumerico(((NotaConceito) nota.nota()).conceito());
+                soma = soma.add(valor.multiply(nota.peso()));
+                somaPesos = somaPesos.add(nota.peso());
+            } else if (nota.tipo() == TipoAvaliacao.RECUPERACAO && nota.nota() instanceof NotaConceito) {
+                recuperacao = conversao.paraNumerico(((NotaConceito) nota.nota()).conceito());
             }
         }
 

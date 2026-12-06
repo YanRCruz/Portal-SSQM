@@ -1,6 +1,7 @@
 package com.ssqm.portal.model.dto;
 
 import com.ssqm.portal.model.valueobjects.CPF;
+import com.ssqm.portal.util.SecurityUtil;
 
 import java.util.Arrays;
 
@@ -24,13 +25,17 @@ public record AlteracaoSenhaDTO(CPF usuarioCpf, char[] senhaAtual, char[] novaSe
     }
 
     public void limparSenhas() {
-        Arrays.fill(senhaAtual, '\0');
-        Arrays.fill(novaSenha, '\0');
+        SecurityUtil.limparSenha(senhaAtual, novaSenha);
     }
 
     private void verificarNulidade(Object o, String nome) {
         if (o == null) {
             throw new IllegalArgumentException(nome + " não pode ser null.");
         }
+    }
+
+    @Override
+    public String toString() {
+        return "AlteracaoSenhaDTO[usuarioCpf: " + usuarioCpf.mascarado() + "]";
     }
 }

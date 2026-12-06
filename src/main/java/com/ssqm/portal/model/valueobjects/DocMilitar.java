@@ -35,7 +35,7 @@ public record DocMilitar(
         return digitos.substring(0, 2) + "."
                 + digitos.substring(2, 5) + "."
                 + digitos.substring(5, 11) + "-"
-                + digitos.substring(11, 12);
+                + digitos.charAt(11);
     }
 
     @Override

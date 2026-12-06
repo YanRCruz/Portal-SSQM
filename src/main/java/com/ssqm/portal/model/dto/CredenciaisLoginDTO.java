@@ -1,6 +1,6 @@
 package com.ssqm.portal.model.dto;
 
-import java.util.Arrays;
+import com.ssqm.portal.util.SecurityUtil;
 
 public record CredenciaisLoginDTO(String identificador, char[] senha) { // O char[] é uma recomendação oficial da Oracle.
 
@@ -10,13 +10,18 @@ public record CredenciaisLoginDTO(String identificador, char[] senha) { // O cha
         }
 
         if (senha == null || senha.length == 0) {
-            throw new IllegalArgumentException("A senha é obrigatório.");
+            throw new IllegalArgumentException("A senha é obrigatória.");
         }
 
         identificador = identificador.trim();
     }
 
     public void limparSenha() {
-        Arrays.fill(senha, '\0');
+        SecurityUtil.limparSenha(senha);
+    }
+
+    @Override
+    public String toString() {
+        return "CredenciaisLoginDTO[senha: ****]";
     }
 }

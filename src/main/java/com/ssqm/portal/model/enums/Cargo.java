@@ -1,25 +1,25 @@
 package com.ssqm.portal.model.enums;
 
 public enum Cargo {
-    PSICOLOGO,
-    ASSISTENTE_SOCIAL,
-    AUXILIAR_BIBLIOTECA,
-    ASSISTENTE_ALUNOS,
-    ASSISTENTE_ADMIN,
-    TECNICO_TI,
-    TECNICO_LABORATORIO,
-    ANALISTA_TI,
-    BIBLIOTECARIO,
-    SECRETARIO_EXECUTIVO,
-    PEDAGOGO;
+    PSICOLOGO(ClassificacaoEscolaridadeTAE.E),
+    ASSISTENTE_SOCIAL(ClassificacaoEscolaridadeTAE.E),
+    AUXILIAR_BIBLIOTECA(ClassificacaoEscolaridadeTAE.C),
+    ASSISTENTE_ALUNOS(ClassificacaoEscolaridadeTAE.C),
+    ASSISTENTE_ADMIN(ClassificacaoEscolaridadeTAE.D),
+    TECNICO_TI(ClassificacaoEscolaridadeTAE.D),
+    TECNICO_LABORATORIO(ClassificacaoEscolaridadeTAE.D),
+    ANALISTA_TI(ClassificacaoEscolaridadeTAE.E),
+    BIBLIOTECARIO(ClassificacaoEscolaridadeTAE.E),
+    SECRETARIO_EXECUTIVO(ClassificacaoEscolaridadeTAE.E),
+    PEDAGOGO(ClassificacaoEscolaridadeTAE.E);
 
-    private final ClassificacaoEscolaridadeTAE nivel;
+    private final ClassificacaoEscolaridadeTAE classficacao;
 
-    Cargo() {
-        this.nivel = null; 
+    Cargo(ClassificacaoEscolaridadeTAE classficacao) {
+        this.classficacao = classficacao;
     }
 
-    public ClassificacaoEscolaridadeTAE getNivel() {
-        return nivel;
+    public ClassificacaoEscolaridadeTAE getClassficacao() {
+        return classficacao;
     }
 }

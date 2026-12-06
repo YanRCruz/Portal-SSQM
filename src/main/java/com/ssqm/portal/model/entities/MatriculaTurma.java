@@ -10,7 +10,7 @@ import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 import com.ssqm.portal.model.interfaces.Nota;
 import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
 
-public class MatriculaTurma extends Entidade {
+public class MatriculaTurma extends EntidadeRaiz {
 
     private SituacaoMatriculaTurma situacao;
     private ResultadoConclusaoMatricula resultado;

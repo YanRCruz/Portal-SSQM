@@ -9,7 +9,7 @@ import com.ssqm.portal.model.enums.RegimeEnsino;
 import com.ssqm.portal.model.valueobjects.CargaHoraria;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.PrazoAnos;
-import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 import com.ssqm.portal.model.valueobjects.PrazoPeriodos;
 import com.ssqm.portal.util.CsvUtils;
 import java.time.Duration;
@@ -155,6 +155,7 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             }
 
             CompCurricular componente = new CompCurricular(
+                colunas[0],
                 dados[0],
                 NaturezaDisciplina.valueOf(dados[1]),
                 Integer.parseInt(dados[2])

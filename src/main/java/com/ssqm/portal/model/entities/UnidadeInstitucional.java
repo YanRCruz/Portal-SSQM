@@ -5,7 +5,7 @@ import com.ssqm.portal.model.interfaces.Inativavel;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
 public abstract sealed class UnidadeInstitucional extends EntidadeRaiz implements Inativavel
-        permits Campus, Departamento, Curso {
+        permits Campus, Curso, Departamento, Setor {
 
     private String nome;
     private final String codigo;

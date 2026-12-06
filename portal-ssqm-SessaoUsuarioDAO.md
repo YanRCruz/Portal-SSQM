@@ -3,7 +3,21 @@
 ```java
 package com.ssqm.portal.dao;
 
-import com.ssqm.portal.dao.interfaces.*;
+import com.ssqm.portal.dao.interfaces.AproveitamentoEstudosDAO;
+import com.ssqm.portal.dao.interfaces.CampusDAO;
+import com.ssqm.portal.dao.interfaces.CursoDAO;
+import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
+import com.ssqm.portal.dao.interfaces.DiarioAvaliacoesDAO;
+import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.dao.interfaces.MandatoGestaoDAO;
+import com.ssqm.portal.dao.interfaces.MatriculaDAO;
+import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
+import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
+import com.ssqm.portal.dao.interfaces.PresencaDAO;
+import com.ssqm.portal.dao.interfaces.RegraEquivalenciaDAO;
+import com.ssqm.portal.dao.interfaces.SetorDAO;
+import com.ssqm.portal.dao.interfaces.TurmaDAO;
+import com.ssqm.portal.dao.interfaces.UsuarioDAO;
 
 public class DAOs {
 
@@ -11,7 +25,6 @@ public class DAOs {
     private final DepartamentoDAO departamentos;
     private final CursoDAO cursos;
     private final DisciplinaDAO disciplinas;
-    private final GrafoDisciplinasDAO grafoDisciplinas;
     private final MatrizCurricularDAO matrizes;
     private final DiarioAvaliacoesDAO diarios;
     private final TurmaDAO turmas;
@@ -19,41 +32,37 @@ public class DAOs {
     private final UsuarioDAO usuarios;
     private final PapelInstitucionalDAO papeis;
     private final PresencaDAO presencas;
+    private final SetorDAO setores;
+    private final MandatoGestaoDAO mandatos;
+    private final RegraEquivalenciaDAO regrasEquivalencia;
+    private final AproveitamentoEstudosDAO aproveitamentos;
 
     public DAOs(
-        CampusDAO campi,
-        DepartamentoDAO departamentos,
-        CursoDAO cursos,
-        DisciplinaDAO disciplinas,
-        GrafoDisciplinasDAO grafoDisciplinas,
-        MatrizCurricularDAO matrizes,
-        DiarioAvaliacoesDAO diarios,
-        TurmaDAO turmas,
-        MatriculaDAO matriculas,
-        UsuarioDAO usuarios,
-        PapelInstitucionalDAO papeis,
-        PresencaDAO presencas
-    ) {
-        if (campi == null
-                || departamentos == null
-                || cursos == null
-                || disciplinas == null
-                || grafoDisciplinas == null
-                || matrizes == null
-                || diarios == null
-                || turmas == null
-                || matriculas == null
-                || usuarios == null
-                || papeis == null
-                || presencas == null) {
+            CampusDAO campi,
+            DepartamentoDAO departamentos,
+            CursoDAO cursos,
+            DisciplinaDAO disciplinas,
+            MatrizCurricularDAO matrizes,
+            DiarioAvaliacoesDAO diarios,
+            TurmaDAO turmas,
+            MatriculaDAO matriculas,
+            UsuarioDAO usuarios,
+            PapelInstitucionalDAO papeis,
+            PresencaDAO presencas,
+            SetorDAO setores,
+            MandatoGestaoDAO mandatos,
+            RegraEquivalenciaDAO regrasEquivalencia,
+            AproveitamentoEstudosDAO aproveitamentos) {
+        if (campi == null || departamentos == null || cursos == null || disciplinas == null
+                || matrizes == null || diarios == null || turmas == null || matriculas == null
+                || usuarios == null || papeis == null || presencas == null || setores == null
+                || mandatos == null || regrasEquivalencia == null || aproveitamentos == null) {
             throw new IllegalArgumentException("Todos os DAOs devem ser informados.");
         }
-
         this.campi = campi;
         this.departamentos = departamentos;
         this.cursos = cursos;
         this.disciplinas = disciplinas;
-        this.grafoDisciplinas = grafoDisciplinas;
         this.matrizes = matrizes;
         this.diarios = diarios;
         this.turmas = turmas;
@@ -61,55 +70,99 @@ public class DAOs {
         this.usuarios = usuarios;
         this.papeis = papeis;
         this.presencas = presencas;
+        this.setores = setores;
+        this.mandatos = mandatos;
+        this.regrasEquivalencia = regrasEquivalencia;
+        this.aproveitamentos = aproveitamentos;
     }
 
-    public CampusDAO campi() {
-        return campi;
+    public CampusDAO campi() { return campi; }
+    public DepartamentoDAO departamentos() { return departamentos; }
+    public CursoDAO cursos() { return cursos; }
+    public DisciplinaDAO disciplinas() { return disciplinas; }
+    public MatrizCurricularDAO matrizes() { return matrizes; }
+    public DiarioAvaliacoesDAO diarios() { return diarios; }
+    public TurmaDAO turmas() { return turmas; }
+    public MatriculaDAO matriculas() { return matriculas; }
+    public UsuarioDAO usuarios() { return usuarios; }
+    public PapelInstitucionalDAO papeis() { return papeis; }
+    public PresencaDAO presencas() { return presencas; }
+    public SetorDAO setores() { return setores; }
+    public MandatoGestaoDAO mandatos() { return mandatos; }
+    public RegraEquivalenciaDAO regrasEquivalencia() { return regrasEquivalencia; }
+    public AproveitamentoEstudosDAO aproveitamentos() { return aproveitamentos; }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\GerenciadorDados.java
+```java
+package com.ssqm.portal.dao;
+
+import com.ssqm.portal.dao.impl.file.*;
+import com.ssqm.portal.dao.impl.memory.*;
+
+public final class GerenciadorDados {
+
+    private GerenciadorDados() {
     }
 
-    public DepartamentoDAO departamentos() {
-        return departamentos;
-    }
+    public static DAOs criar(ModoPersistencia modo) {
+        if (modo == null) {
+            throw new IllegalArgumentException("O modo de persistência não pode ser nulo.");
+        }
 
-    public CursoDAO cursos() {
-        return cursos;
-    }
+        if (modo == ModoPersistencia.ARQUIVO_CSV) {
+            return new DAOs(
+                new CampusDAOFileImpl(),
+                new DepartamentoDAOFileImpl(),
+                new CursoDAOFileImpl(),
+                new DisciplinaDAOFileImpl(),
+                new MatrizCurricularDAOFileImpl(),
+                new DiarioAvaliacoesDAOFileImpl(),
+                new TurmaDAOFileImpl(),
+                new MatriculaDAOFileImpl(),
+                new UsuarioDAOFileImpl(),
+                new PapelInstitucionalDAOFileImpl(),
+                new PresencaDAOFileImpl(),
+                new SetorDAOFileImpl(),
+                new MandatoGestaoDAOFileImpl(),
+                new RegraEquivalenciaDAOFileImpl(),
+                new AproveitamentoEstudosDAOFileImpl()
+            );
+        }
 
-    public DisciplinaDAO disciplinas() {
-        return disciplinas;
+        return new DAOs(
+            new CampusDAOMemoryImpl(),
+            new DepartamentoDAOMemoryImpl(),
+            new CursoDAOMemoryImpl(),
+            new DisciplinaDAOMemoryImpl(),
+            new MatrizCurricularDAOMemoryImpl(),
+            new DiarioAvaliacoesDAOMemoryImpl(),
+            new TurmaDAOMemoryImpl(),
+            new MatriculaDAOMemoryImpl(),
+            new UsuarioDAOMemoryImpl(),
+            new PapelInstitucionalDAOMemoryImpl(),
+            new PresencaDAOMemoryImpl(),
+            new SetorDAOMemoryImpl(),
+            new MandatoGestaoDAOMemoryImpl(),
+            new RegraEquivalenciaDAOMemoryImpl(),
+            new AproveitamentoEstudosDAOMemoryImpl()
+        );
     }
+}
 
-    public GrafoDisciplinasDAO grafoDisciplinas() {
-        return grafoDisciplinas;
-    }
+```
 
-    public MatrizCurricularDAO matrizes() {
-        return matrizes;
-    }
+## Arquivo: src\main\java\com\ssqm\portal\dao\ModoPersistencia.java
+```java
+package com.ssqm.portal.dao;
 
-    public DiarioAvaliacoesDAO diarios() {
-        return diarios;
-    }
+public enum ModoPersistencia {
 
-    public TurmaDAO turmas() {
-        return turmas;
-    }
+    MEMORIA,
+    ARQUIVO_CSV
 
-    public MatriculaDAO matriculas() {
-        return matriculas;
-    }
-
-    public UsuarioDAO usuarios() {
-        return usuarios;
-    }
-
-    public PapelInstitucionalDAO papeis() {
-        return papeis;
-    }
-
-    public PresencaDAO presencas() {
-        return presencas;
-    }
 }
 ```
 
@@ -197,6 +250,29 @@ public class ArquivoCsv {
         }
     }
 }
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\AproveitamentoEstudosDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.AproveitamentoEstudosDAO;
+import com.ssqm.portal.dao.mappers.AproveitamentoEstudosMapper;
+import com.ssqm.portal.model.entities.AproveitamentoEstudos;
+
+public class AproveitamentoEstudosDAOFileImpl extends GenericDAOFileImpl<AproveitamentoEstudos> implements AproveitamentoEstudosDAO {
+
+    public AproveitamentoEstudosDAOFileImpl() {
+        super("aproveitamentos-estudos.csv", AproveitamentoEstudosMapper.CABECALHO, new AproveitamentoEstudosMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(AproveitamentoEstudos entidade) {
+        return entidade.getId();
+    }
+}
+
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\CampusDAOFileImpl.java
@@ -638,6 +714,29 @@ public class GrafoDisciplinasDAOFileImpl implements GrafoDisciplinasDAO {
 
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\MandatoGestaoDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.MandatoGestaoDAO;
+import com.ssqm.portal.dao.mappers.MandatoGestaoMapper;
+import com.ssqm.portal.model.entities.MandatoGestao;
+
+public class MandatoGestaoDAOFileImpl extends GenericDAOFileImpl<MandatoGestao> implements MandatoGestaoDAO {
+
+    public MandatoGestaoDAOFileImpl() {
+        super("mandatos-gestao.csv", MandatoGestaoMapper.CABECALHO, new MandatoGestaoMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(MandatoGestao entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\MatriculaDAOFileImpl.java
 ```java
 package com.ssqm.portal.dao.impl.file;
@@ -920,6 +1019,52 @@ public class PresencaDAOFileImpl extends GenericDAOFileImpl<RegistroAula> implem
 
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\RegraEquivalenciaDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.RegraEquivalenciaDAO;
+import com.ssqm.portal.dao.mappers.RegraEquivalenciaMapper;
+import com.ssqm.portal.model.entities.RegraEquivalencia;
+
+public class RegraEquivalenciaDAOFileImpl extends GenericDAOFileImpl<RegraEquivalencia> implements RegraEquivalenciaDAO {
+
+    public RegraEquivalenciaDAOFileImpl() {
+        super("regras-equivalencia.csv", RegraEquivalenciaMapper.CABECALHO, new RegraEquivalenciaMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(RegraEquivalencia entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\SetorDAOFileImpl.java
+```java
+package com.ssqm.portal.dao.impl.file;
+
+import com.ssqm.portal.dao.interfaces.SetorDAO;
+import com.ssqm.portal.dao.mappers.SetorMapper;
+import com.ssqm.portal.model.entities.Setor;
+
+public class SetorDAOFileImpl extends GenericDAOFileImpl<Setor> implements SetorDAO {
+
+    public SetorDAOFileImpl() {
+        super("setores.csv", SetorMapper.CABECALHO, new SetorMapper());
+        carregarDoArquivo();
+    }
+
+    @Override
+    protected String obterIdentificador(Setor entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\file\TurmaDAOFileImpl.java
 ```java
 package com.ssqm.portal.dao.impl.file;
@@ -1055,6 +1200,22 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
         return new CPF(cpf).numero();
     }
 }
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\AproveitamentoEstudosDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.AproveitamentoEstudosDAO;
+import com.ssqm.portal.model.entities.AproveitamentoEstudos;
+
+public class AproveitamentoEstudosDAOMemoryImpl extends GenericDAOMemoryImpl<AproveitamentoEstudos> implements AproveitamentoEstudosDAO {
+    @Override
+    protected String obterIdentificador(AproveitamentoEstudos entidade) {
+        return entidade.getId();
+    }
+}
+
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\CampusDAOMemoryImpl.java
@@ -1322,6 +1483,22 @@ public class GrafoDisciplinasDAOMemoryImpl implements GrafoDisciplinasDAO {
 
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\MandatoGestaoDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.MandatoGestaoDAO;
+import com.ssqm.portal.model.entities.MandatoGestao;
+
+public class MandatoGestaoDAOMemoryImpl extends GenericDAOMemoryImpl<MandatoGestao> implements MandatoGestaoDAO {
+    @Override
+    protected String obterIdentificador(MandatoGestao entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\MatriculaDAOMemoryImpl.java
 ```java
 package com.ssqm.portal.dao.impl.memory;
@@ -1576,6 +1753,38 @@ public class PresencaDAOMemoryImpl extends GenericDAOMemoryImpl<RegistroAula> im
 
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\RegraEquivalenciaDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.RegraEquivalenciaDAO;
+import com.ssqm.portal.model.entities.RegraEquivalencia;
+
+public class RegraEquivalenciaDAOMemoryImpl extends GenericDAOMemoryImpl<RegraEquivalencia> implements RegraEquivalenciaDAO {
+    @Override
+    protected String obterIdentificador(RegraEquivalencia entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\SetorDAOMemoryImpl.java
+```java
+package com.ssqm.portal.dao.impl.memory;
+
+import com.ssqm.portal.dao.interfaces.SetorDAO;
+import com.ssqm.portal.model.entities.Setor;
+
+public class SetorDAOMemoryImpl extends GenericDAOMemoryImpl<Setor> implements SetorDAO {
+    @Override
+    protected String obterIdentificador(Setor entidade) {
+        return entidade.getId();
+    }
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\impl\memory\TurmaDAOMemoryImpl.java
 ```java
 package com.ssqm.portal.dao.impl.memory;
@@ -1701,6 +1910,17 @@ public class UsuarioDAOMemoryImpl extends GenericDAOMemoryImpl<Usuario> implemen
 }
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\AproveitamentoEstudosDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.AproveitamentoEstudos;
+
+public interface AproveitamentoEstudosDAO extends GenericDAO<AproveitamentoEstudos, String> {
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\CampusDAO.java
 ```java
 package com.ssqm.portal.dao.interfaces;
@@ -1810,6 +2030,17 @@ public interface GrafoDisciplinasDAO {
 }
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\MandatoGestaoDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.MandatoGestao;
+
+public interface MandatoGestaoDAO extends GenericDAO<MandatoGestao, String> {
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\MatriculaDAO.java
 ```java
 package com.ssqm.portal.dao.interfaces;
@@ -1900,6 +2131,28 @@ public interface PresencaDAO extends GenericDAO<RegistroAula, String> {
 }
 ```
 
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\RegraEquivalenciaDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.RegraEquivalencia;
+
+public interface RegraEquivalenciaDAO extends GenericDAO<RegraEquivalencia, String> {
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\SetorDAO.java
+```java
+package com.ssqm.portal.dao.interfaces;
+
+import com.ssqm.portal.model.entities.Setor;
+
+public interface SetorDAO extends GenericDAO<Setor, String> {
+}
+
+```
+
 ## Arquivo: src\main\java\com\ssqm\portal\dao\interfaces\TurmaDAO.java
 ```java
 package com.ssqm.portal.dao.interfaces;
@@ -1939,6 +2192,153 @@ public interface UsuarioDAO extends GenericDAO<Usuario, String> {
     Optional<Usuario> buscarPorEmail(String email);
 
     List<Usuario> listarAtivos();
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\AproveitamentoEstudosMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import com.ssqm.portal.model.entities.AproveitamentoEstudos;
+import com.ssqm.portal.model.enums.Conceito;
+import com.ssqm.portal.model.enums.StatusAproveitamento;
+import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.interfaces.OrigemAproveitamento;
+import com.ssqm.portal.model.valueobjects.NotaConceito;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
+import com.ssqm.portal.model.valueobjects.OrigemExterna;
+import com.ssqm.portal.model.valueobjects.OrigemInterna;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
+import com.ssqm.portal.util.CsvUtils;
+
+public class AproveitamentoEstudosMapper implements CsvMapper<AproveitamentoEstudos> {
+
+    public static final String[] CABECALHO = {
+        "ID", "ATIVO", "DISCENTE_ID", "MATRIZ_ID", "DISCIPLINA_ALVO_ID",
+        "ORIGEM_TIPO", "ORIGEM_DADOS", "STATUS", "CARGA_HORARIA",
+        "NOTA_TIPO", "NOTA_VALOR", "PERIODO_DEFERIMENTO", "PARECER"
+    };
+
+    @Override
+    public String[] paraColunas(AproveitamentoEstudos aproveitamento) {
+        String tipoOrigem;
+        String dadosOrigem;
+        OrigemAproveitamento origem = aproveitamento.getOrigem();
+
+        if (origem instanceof OrigemInterna) {
+            tipoOrigem = "INTERNA";
+            Set<String> ids = ((OrigemInterna) origem).disciplinasSubstitutivasIds();
+            dadosOrigem = CsvUtils.juntarCamposInternos(ids.toArray(new String[0]));
+        } else if (origem instanceof OrigemExterna) {
+            tipoOrigem = "EXTERNA";
+            OrigemExterna externa = (OrigemExterna) origem;
+            dadosOrigem = CsvUtils.juntarCamposInternos(
+                new String[] {externa.nomeDisciplina(), externa.instituicaoExterna()}
+            );
+        } else {
+            throw new IllegalArgumentException("Origem de aproveitamento não suportada.");
+        }
+
+        String tipoNota = "";
+        String valorNota = "";
+        if (aproveitamento.getNotaEquivalente().isPresent()) {
+            Nota nota = aproveitamento.getNotaEquivalente().get();
+            if (nota instanceof NotaNumerica) {
+                tipoNota = "NUMERICA";
+                valorNota = ((NotaNumerica) nota).valor().toPlainString();
+            } else if (nota instanceof NotaConceito) {
+                tipoNota = "CONCEITO";
+                valorNota = ((NotaConceito) nota).conceito().name();
+            }
+        }
+
+        String periodo = "";
+        if (aproveitamento.getPeriodoDeferimento().isPresent()) {
+            PeriodoLetivo p = aproveitamento.getPeriodoDeferimento().get();
+            periodo = p.getAno() + "-" + p.getSemestre().getCodigo();
+        }
+
+        return new String[] {
+            aproveitamento.getId(),
+            Boolean.toString(aproveitamento.isAtivo()),
+            aproveitamento.getDiscenteId(),
+            aproveitamento.getMatrizId(),
+            aproveitamento.getDisciplinaAlvoId(),
+            tipoOrigem,
+            dadosOrigem,
+            aproveitamento.getStatus().name(),
+            aproveitamento.getCargaHorariaAproveitada().toString(),
+            tipoNota,
+            valorNota,
+            periodo,
+            aproveitamento.getParecer()
+        };
+    }
+
+    @Override
+    public AproveitamentoEstudos deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de aproveitamento inválido.");
+        }
+
+        OrigemAproveitamento origem;
+        String[] dadosOrigem = CsvUtils.separarCamposInternos(colunas[6]);
+        if ("INTERNA".equals(colunas[5])) {
+            Set<String> ids = new LinkedHashSet<>();
+            for (String id : dadosOrigem) {
+                if (!id.isEmpty()) {
+                    ids.add(id);
+                }
+            }
+            origem = new OrigemInterna(ids);
+        } else if ("EXTERNA".equals(colunas[5])) {
+            if (dadosOrigem.length != 2) {
+                throw new IllegalArgumentException("Dados da origem externa inválidos.");
+            }
+            origem = new OrigemExterna(dadosOrigem[0], dadosOrigem[1]);
+        } else {
+            throw new IllegalArgumentException("Tipo de origem de aproveitamento inválido.");
+        }
+
+        Nota nota = null;
+        if (!colunas[9].isEmpty() || !colunas[10].isEmpty()) {
+            if (colunas[9].isEmpty() || colunas[10].isEmpty()) {
+                throw new IllegalArgumentException("Os dados da nota devem ser informados juntos.");
+            }
+            if ("NUMERICA".equals(colunas[9])) {
+                nota = new NotaNumerica(new BigDecimal(colunas[10]));
+            } else if ("CONCEITO".equals(colunas[9])) {
+                nota = new NotaConceito(Conceito.valueOf(colunas[10]));
+            } else {
+                throw new IllegalArgumentException("Tipo de nota inválido.");
+            }
+        }
+
+        PeriodoLetivo periodo = null;
+        if (!colunas[11].isEmpty()) {
+            periodo = PeriodoLetivo.parsePeriodo(colunas[11]);
+        }
+
+        return AproveitamentoEstudos.recriar(
+            colunas[0],
+            Boolean.parseBoolean(colunas[1]),
+            colunas[2],
+            colunas[3],
+            colunas[4],
+            origem,
+            StatusAproveitamento.valueOf(colunas[7]),
+            Duration.parse(colunas[8]),
+            nota,
+            periodo,
+            colunas[12]
+        );
+    }
 }
 
 ```
@@ -2415,10 +2815,8 @@ package com.ssqm.portal.dao.mappers;
 import com.ssqm.portal.model.entities.CompCurricular;
 import com.ssqm.portal.model.entities.GrafoDisciplinas;
 import com.ssqm.portal.model.enums.NaturezaDisciplina;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.util.*;
 
 public class GrafoDisciplinasMapper {
 
@@ -2431,9 +2829,20 @@ public class GrafoDisciplinasMapper {
     };
 
     public List<String[]> paraLinhas(GrafoDisciplinas grafo) {
+        if (grafo == null) {
+            throw new IllegalArgumentException("O grafo não pode ser null.");
+        }
+
         List<String[]> linhas = new ArrayList<>();
+        String matrizIdReferencia = null;
 
         for (CompCurricular componente : grafo.getVertices()) {
+            if (matrizIdReferencia == null) {
+                matrizIdReferencia = componente.getMatrizId();
+            } else if (!matrizIdReferencia.equals(componente.getMatrizId())) {
+                throw new IllegalStateException("O grafo contém componentes de matrizes distintas.");
+            }
+
             linhas.add(
                 new String[] {
                     "VERTICE",
@@ -2476,10 +2885,80 @@ public class GrafoDisciplinasMapper {
         return linhas;
     }
 
-    public GrafoDisciplinas deLinhas(List<String[]> linhas) {
+    public GrafoDisciplinas deLinhas(String matrizId, List<String[]> linhas) {
+        if (matrizId == null || matrizId.isBlank()) {
+            throw new IllegalArgumentException("O id da matriz é obrigatório para reconstruir o grafo.");
+        }
+
         GrafoDisciplinas grafo = new GrafoDisciplinas();
+        if (linhas == null || linhas.isEmpty()) {
+            return grafo;
+        }
+
+        int indiceInicial = Arrays.equals(linhas.get(0), CABECALHO) ? 1 : 0;
         Map<String, CompCurricular> componentes = new HashMap<>();
 
+        for (int i = indiceInicial; i < linhas.size(); i++) {
+            String[] colunas = linhas.get(i);
+            if (colunas == null || colunas.length == 0 || colunas[0].isBlank()) {
+                continue;
+            }
+
+            String tipo = colunas[0].trim();
+            if (!"VERTICE".equals(tipo)) {
+                continue;
+            }
+
+            if (colunas.length < 4) {
+                throw new IllegalArgumentException("Linha VERTICE mal-formada no grafo da matriz: " + matrizId);
+            }
+
+            String disciplinaId = colunas[1].trim();
+            NaturezaDisciplina natureza = NaturezaDisciplina.valueOf(colunas[2].trim());
+            int periodoOtimo = Integer.parseInt(colunas[3].trim());
+
+            CompCurricular compCurricular = new CompCurricular(matrizId, disciplinaId, natureza, periodoOtimo);
+            if (componentes.put(disciplinaId, compCurricular) != null) {
+                throw new IllegalArgumentException("Disciplina duplicada no grafo da matriz " + matrizId + ": " + disciplinaId);
+            }
+
+            grafo.addComponente(compCurricular);
+        }
+
+        for (int i = indiceInicial; i < linhas.size(); i++) {
+            String[] colunas = linhas.get(i);
+
+            if (colunas == null || colunas.length == 0 || colunas[0].isBlank()) {
+                continue;
+            }
+
+            String tipo = colunas[0].trim();
+            if ("VERTICE".equals(tipo)) {
+                continue;
+            }
+
+            if (!"PRE".equals(tipo) && !"CO".equals(tipo)) {
+                throw new IllegalArgumentException("Tipo de registro desconhecido no grafo: " + tipo);
+            }
+
+            if (colunas.length < 5) {
+                throw new IllegalArgumentException("Linha mal-formada no grafo da matriz: " + matrizId);
+            }
+
+            CompCurricular origem = componentes.get(colunas[1].trim()), destino = componentes.get(colunas[4].trim());
+
+            if (origem == null || destino == null) {
+                throw new IllegalArgumentException("Aresta referencia disciplina inexistente na matriz: " + matrizId);
+            }
+
+            if ("PRE".equals(tipo)) {
+                grafo.addPreRequisito(origem, destino);
+            } else {
+                grafo.addCoRequisito(origem, destino);
+            }
+        }
+
+        /*
         for (String[] colunas : linhas) {
             if (colunas.length >= 5 && "VERTICE".equals(colunas[0])) {
                 CompCurricular componente = new CompCurricular(
@@ -2512,10 +2991,64 @@ public class GrafoDisciplinasMapper {
                 grafo.addCoRequisito(origem, destino);
             }
         }
-
+        */
         return grafo;
     }
 }
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\MandatoGestaoMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.time.LocalDate;
+
+import com.ssqm.portal.model.entities.MandatoGestao;
+import com.ssqm.portal.model.enums.EscopoGestao;
+import com.ssqm.portal.model.enums.FuncaoGestao;
+import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
+
+public class MandatoGestaoMapper implements CsvMapper<MandatoGestao> {
+
+    public static final String[] CABECALHO = {
+        "ID", "SERVIDOR_ID", "ESCOPO", "UNIDADE_ID", "FUNCAO",
+        "PORTARIA_NOMEACAO", "DATA_INICIO", "DATA_FIM", "DATA_ENCERRAMENTO"
+    };
+
+    @Override
+    public String[] paraColunas(MandatoGestao mandato) {
+        return new String[] {
+            mandato.getId(),
+            mandato.getServidorId(),
+            mandato.getUnidade().escopo().name(),
+            mandato.getUnidade().unidadeId(),
+            mandato.getFuncao().name(),
+            mandato.getPortariaNomeacao(),
+            mandato.getDataInicio().toString(),
+            mandato.getDataFim().toString(),
+            mandato.getDataEncerramento().map(LocalDate::toString).orElse("")
+        };
+    }
+
+    @Override
+    public MandatoGestao deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de mandato inválido.");
+        }
+        LocalDate encerramento = colunas[8].isEmpty() ? null : LocalDate.parse(colunas[8]);
+        return MandatoGestao.recriar(
+            colunas[0],
+            colunas[1],
+            new UnidadeReferencia(EscopoGestao.valueOf(colunas[2]), colunas[3]),
+            FuncaoGestao.valueOf(colunas[4]),
+            colunas[5],
+            LocalDate.parse(colunas[6]),
+            LocalDate.parse(colunas[7]),
+            encerramento
+        );
+    }
+}
+
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\MatriculaMapper.java
@@ -2703,7 +3236,7 @@ import com.ssqm.portal.model.enums.RegimeEnsino;
 import com.ssqm.portal.model.valueobjects.CargaHoraria;
 import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.PrazoAnos;
-import com.ssqm.portal.model.valueobjects.PrazoIntegralizacao;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
 import com.ssqm.portal.model.valueobjects.PrazoPeriodos;
 import com.ssqm.portal.util.CsvUtils;
 import java.time.Duration;
@@ -2849,6 +3382,7 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             }
 
             CompCurricular componente = new CompCurricular(
+                colunas[0],
                 dados[0],
                 NaturezaDisciplina.valueOf(dados[1]),
                 Integer.parseInt(dados[2])
@@ -2862,7 +3396,6 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
 
         return MatrizCurricular.recriar(
             colunas[0],
-            Boolean.parseBoolean(colunas[1]),
             colunas[2],
             PeriodoLetivo.parsePeriodo(colunas[3]),
             grafo,
@@ -2871,7 +3404,8 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             Periodicidade.valueOf(colunas[6]),
             carga,
             prazo,
-            Period.parse(colunas[10])
+            Period.parse(colunas[10]),
+            Boolean.parseBoolean(colunas[1])
         );
     }
 
@@ -3422,6 +3956,93 @@ public class RegistroAulaMapper implements CsvMapper<RegistroAula> {
         return valor == null ? "" : valor;
     }
 }
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\RegraEquivalenciaMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import com.ssqm.portal.model.entities.RegraEquivalencia;
+import com.ssqm.portal.util.CsvUtils;
+
+public class RegraEquivalenciaMapper implements CsvMapper<RegraEquivalencia> {
+
+    public static final String[] CABECALHO = {
+        "ID", "ATIVO", "DISCIPLINA_ALVO_ID", "EQUIVALENTES", "BIDIRECIONAL"
+    };
+
+    @Override
+    public String[] paraColunas(RegraEquivalencia regra) {
+        String[] equivalentes = regra.getConjuntoEquivalenteIds().toArray(new String[0]);
+        return new String[] {
+            regra.getId(),
+            Boolean.toString(regra.isAtivo()),
+            regra.getDisciplinaAlvoId(),
+            CsvUtils.juntarCamposInternos(equivalentes),
+            Boolean.toString(regra.isBidirecional())
+        };
+    }
+
+    @Override
+    public RegraEquivalencia deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de regra de equivalência inválido.");
+        }
+        String[] valores = CsvUtils.separarCamposInternos(colunas[3]);
+        Set<String> equivalentes = new LinkedHashSet<>();
+        for (String valor : valores) {
+            if (!valor.isEmpty()) {
+                equivalentes.add(valor);
+            }
+        }
+        return RegraEquivalencia.recriar(
+            colunas[0],
+            Boolean.parseBoolean(colunas[1]),
+            colunas[2],
+            equivalentes,
+            Boolean.parseBoolean(colunas[4])
+        );
+    }
+}
+
+```
+
+## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\SetorMapper.java
+```java
+package com.ssqm.portal.dao.mappers;
+
+import com.ssqm.portal.model.entities.Setor;
+import com.ssqm.portal.model.enums.TipoSetor;
+
+public class SetorMapper implements CsvMapper<Setor> {
+
+    public static final String[] CABECALHO = {"ID", "CAMPUS_ID", "TIPO_SETOR"};
+
+    @Override
+    public String[] paraColunas(Setor setor) {
+        return new String[] {
+            setor.getId(),
+            setor.getCampusId(),
+            setor.getTipoSetor().name()
+        };
+    }
+
+    @Override
+    public Setor deColunas(String[] colunas) {
+        if (colunas == null || colunas.length != CABECALHO.length) {
+            throw new IllegalArgumentException("Registro de setor inválido.");
+        }
+        return Setor.recriar(
+            colunas[0],
+            colunas[1],
+            TipoSetor.valueOf(colunas[2])
+        );
+    }
+}
+
 ```
 
 ## Arquivo: src\main\java\com\ssqm\portal\dao\mappers\TurmaMapper.java

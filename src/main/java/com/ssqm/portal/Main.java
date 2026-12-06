@@ -15,6 +15,7 @@ import com.ssqm.portal.controller.navigation.enums.TelaDestino;
 import com.ssqm.portal.controller.session.SessaoUsuario;
 import com.ssqm.portal.dao.DAOs;
 import com.ssqm.portal.dao.impl.file.*;
+import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
 import com.ssqm.portal.view.factory.ViewFactory;
 import com.ssqm.portal.view.navigation.*;
 import com.ssqm.portal.view.navigation.loader.InicializadorIo;
@@ -47,14 +48,17 @@ public class Main extends Application {
                     new DepartamentoDAOFileImpl(),
                     new CursoDAOFileImpl(),
                     new DisciplinaDAOFileImpl(),
-                    new GrafoDisciplinasDAOFileImpl(),
                     new MatrizCurricularDAOFileImpl(),
                     new DiarioAvaliacoesDAOFileImpl(),
                     new TurmaDAOFileImpl(),
                     new MatriculaDAOFileImpl(),
                     new UsuarioDAOFileImpl(),
                     new PapelInstitucionalDAOFileImpl(),
-                    new PresencaDAOFileImpl());
+                    new PresencaDAOFileImpl(),
+                    new SetorDAOFileImpl(),
+                    new MandatoGestaoDAOFileImpl(),
+                    new RegraEquivalenciaDAOFileImpl(),
+                    new AproveitamentoEstudosDAOFileImpl());
         } catch (Exception e) {
             erroInicio = true;
             mensagemErroInicio = e;
