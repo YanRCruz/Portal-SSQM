@@ -7,21 +7,23 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<HBox alignment="CENTER" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #1C1C1C;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.LoginView">
+<HBox alignment="CENTER" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #1C1C1C;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.LoginView">
    <children>
       <VBox alignment="CENTER" style="-fx-background-color: #1C1C1C;" HBox.hgrow="ALWAYS">
          <children>
-            <Label alignment="CENTER" prefHeight="51.0" prefWidth="344.0" text="LOGO" textAlignment="JUSTIFY" textFill="WHITE" VBox.vgrow="ALWAYS">
-               <font>
-                  <Font name="Segoe UI Bold" size="41.0" />
-               </font>
-            </Label>
+            <ImageView fitHeight="404.0" fitWidth="364.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../images/logo3.png" />
+               </image>
+            </ImageView>
          </children>
          <padding>
             <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
