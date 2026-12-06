@@ -168,7 +168,6 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
 
         return MatrizCurricular.recriar(
             colunas[0],
-            Boolean.parseBoolean(colunas[1]),
             colunas[2],
             PeriodoLetivo.parsePeriodo(colunas[3]),
             grafo,
@@ -177,7 +176,8 @@ public class MatrizCurricularMapper implements CsvMapper<MatrizCurricular> {
             Periodicidade.valueOf(colunas[6]),
             carga,
             prazo,
-            Period.parse(colunas[10])
+            Period.parse(colunas[10]),
+            Boolean.parseBoolean(colunas[1])
         );
     }
 

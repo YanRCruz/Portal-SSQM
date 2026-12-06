@@ -28,6 +28,32 @@ public final class HabilitacaoArea extends HabilitacaoDocente {
         this.area = Objects.requireNonNull(area, "A área não pode ser nula.");
     }
 
+    private HabilitacaoArea(
+            String id,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            boolean ativo,
+            LocalDate dataAtivacao,
+            LocalDate dataInativacao,
+            AreaConhecimento area) {
+
+        super(
+            id,
+            dataAprovacao,
+            numeroPortaria,
+            nivelPreferencia,
+            ativo,
+            dataAtivacao,
+            dataInativacao
+        );
+
+        this.area = Objects.requireNonNull(
+            area,
+            "A área não pode ser nula."
+        );
+    }
+
     private static String montarId(String docenteId, AreaConhecimento area) {
         if (docenteId == null || docenteId.trim().isEmpty() || area == null) {
             throw new IllegalArgumentException("Os dados da habilitação não podem ser nulos.");
@@ -45,15 +71,21 @@ public final class HabilitacaoArea extends HabilitacaoDocente {
             LocalDate dataInativacao,
             String docenteId,
             AreaConhecimento area) {
+
         if (id == null || dataAprovacao == null || numeroPortaria == null || docenteId == null || area == null) {
             throw new IllegalArgumentException("Os dados não podem ser nulos.");
         }
 
-        HabilitacaoArea habilitacao =new HabilitacaoArea(docenteId, dataAprovacao, numeroPortaria, nivelPreferencia, area);
-        if (!ativo) {
-            habilitacao.inativar();
-        }
-        return habilitacao;
+        return new HabilitacaoArea(
+            id,
+            dataAprovacao,
+            numeroPortaria,
+            nivelPreferencia,
+            ativo,
+            dataAtivacao,
+            dataInativacao,
+            area
+        );
     }
 
     public AreaConhecimento getArea() {

@@ -14,6 +14,23 @@ public class Setor extends EntidadeRaiz {
         this.tipoSetor = tipoSetor;
     }
 
+    public static Setor recriar(String id, String campusId, TipoSetor tipoSetor) {
+        if (id == null || campusId == null || tipoSetor == null) {
+            throw new IllegalArgumentException("Os dados do setor não podem ser nulos.");
+        }
+        String marcador = "_" + tipoSetor.name() + "_";
+        int posicao = id.lastIndexOf(marcador);
+        if (posicao < 0 || !id.substring(0, posicao).equals(campusId)) {
+            throw new IllegalArgumentException("O identificador do setor é inválido.");
+        }
+        String codigo = id.substring(posicao + marcador.length());
+        Setor setor = new Setor(codigo, campusId, tipoSetor);
+        if (!setor.getId().equals(id)) {
+            throw new IllegalArgumentException("O identificador do setor não corresponde aos dados.");
+        }
+        return setor;
+    }
+
     public String getCampusId() {
         return this.campusId;
     }

@@ -28,8 +28,6 @@ public class DiarioAvaliacoes {
     }
 
     public void adicionarAvaliacaoRegular(String nome, BigDecimal peso, int unidade) {
-        if (!possuiAvaliacoesRegularesUnidade(unidade)) {
-        }
         Avaliacao a = new Avaliacao(nome, TipoAvaliacao.REGULAR, unidade);
         if (peso != null && peso.compareTo(BigDecimal.ONE) != 0) {
             a.alterarPeso(peso);

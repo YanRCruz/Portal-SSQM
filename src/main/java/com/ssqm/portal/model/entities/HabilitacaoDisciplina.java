@@ -28,6 +28,33 @@ public final class HabilitacaoDisciplina extends HabilitacaoDocente {
         }
         this.disciplinaId = disciplinaId.trim();
     }
+    
+    private HabilitacaoDisciplina(
+            String id,
+            LocalDate dataAprovacao,
+            String numeroPortaria,
+            int nivelPreferencia,
+            boolean ativo,
+            LocalDate dataAtivacao,
+            LocalDate dataInativacao,
+            String disciplinaId) {
+
+        super(
+            id,
+            dataAprovacao,
+            numeroPortaria,
+            nivelPreferencia,
+            ativo,
+            dataAtivacao,
+            dataInativacao
+        );
+
+        if (disciplinaId == null || disciplinaId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O disciplinaId não pode ser vazio.");
+        }
+
+        this.disciplinaId = disciplinaId.trim();
+    }
 
     private static String montarId(String docenteId, String disciplinaId) {
         if (docenteId == null || docenteId.trim().isEmpty() || disciplinaId == null || disciplinaId.trim().isEmpty()) {
@@ -46,15 +73,21 @@ public final class HabilitacaoDisciplina extends HabilitacaoDocente {
             LocalDate dataInativacao,
             String docenteId,
             String disciplinaId) {
+
         if (id == null || dataAprovacao == null || numeroPortaria == null || docenteId == null || disciplinaId == null) {
             throw new IllegalArgumentException("Os dados não podem ser nulos.");
         }
 
-        HabilitacaoDisciplina habilitacao =new HabilitacaoDisciplina(docenteId, dataAprovacao, numeroPortaria, nivelPreferencia, disciplinaId);
-        if (!ativo) {
-            habilitacao.inativar();
-        }
-        return habilitacao;
+        return new HabilitacaoDisciplina(
+            id,
+            dataAprovacao,
+            numeroPortaria,
+            nivelPreferencia,
+            ativo,
+            dataAtivacao,
+            dataInativacao,
+            disciplinaId
+        );
     }
 
     public String getDisciplinaId() {
