@@ -15,11 +15,34 @@ import java.util.Set;
 public class SelecionarPerfilView {
 
     private final SelecionarPerfilController controller;
-    private final Set<Button> botoesSelecionados = new HashSet<>();
+
+    private Button perfilClicado = null;
+
+    @FXML
+    private Button btnDiscente;
+    @FXML
+    private Button btnDocente;
+    @FXML
+    private Button btnTAE;
 
     public SelecionarPerfilView(SelecionarPerfilController controller) {
         this.controller = controller;
+    } 
+
+    @FXML
+    void onDiscenteButtonClick(ActionEvent event) {
+        selecionarPerfil(btnDiscente);
     }
+
+    @FXML
+    void onDocenteButtonClick(ActionEvent event) {
+        selecionarPerfil(btnDocente);
+    }
+
+    @FXML
+    void onTAEButtonClick(ActionEvent event) {
+        selecionarPerfil(btnTAE);
+   }
 
     @FXML
     void onCancelarButtonClick(ActionEvent event) {
@@ -28,31 +51,39 @@ public class SelecionarPerfilView {
 
     @FXML
     void OnEntrarButtonClick(ActionEvent event) {
-        controller.entrarDiscente();
+        if(perfilClicado == null){
+            return;
+        }
+
+        if(perfilClicado == btnDiscente){ 
+            controller.entrarDiscente();
+        }
+        else if (perfilClicado == btnDocente){
+            controller.entrarDocente();
+        }
+        else if (perfilClicado == btnTAE){
+            controller.entrarDocente();
+        }
     }
 
     @FXML
     public void initialize() {
     }
 
-    private Button botaoSelecionado = null;
-
     @FXML
-    private void onPerfilButtonClick(ActionEvent event) {
-        Button botaoClicado = (Button) event.getSource();
-
-        if (botaoSelecionado == botaoClicado) {
-            aplicarEstilo(botaoClicado, false);
-            botaoSelecionado = null;
+    private void selecionarPerfil(Button botao) {
+        if (perfilClicado == botao) {
+            aplicarEstilo(botao, false);
+            perfilClicado = null;
             return;
         }
-
-        if (botaoSelecionado != null) {
-            aplicarEstilo(botaoSelecionado, false);
+        if (perfilClicado != null) {
+            aplicarEstilo(perfilClicado, false);
         }
 
-        aplicarEstilo(botaoClicado, true);
-        botaoSelecionado = botaoClicado;
+        aplicarEstilo(botao, true);
+        perfilClicado = botao;
+
     }
 
     private void aplicarEstilo(Button botao, boolean selecionado) {
