@@ -15,7 +15,7 @@ import javafx.scene.layout.BorderPane;
 public class DocenteShellView extends ShellView {
     private final DocenteShellController controller;
 
-    @FXML private Button btnHome, btnConteudo, btnLancamentoFreq, btnLancamentoNotas;
+    @FXML private Button btnHome, btnConteudo, btnLancamentoFreq, btnLancamentoNotas,btnAvisos;
     // @FXML
     // private Button avisos;
     @FXML private Button btnTurmas, btnSair;
@@ -67,11 +67,17 @@ public class DocenteShellView extends ShellView {
             controller.irParaConteudo();
         }
     }
+    @FXML
+    public void OnAvisosButtonClick(){
+        if(selecionarBotaoMenu(btnAvisos)){
+            controller.irParaAvisos();
+        }
+    }
 
     @FXML
     private void initialize() {
         configurarShell(bpaneShellDocente,
-                List.of(btnHome, btnTurmas, btnLancamentoNotas, btnLancamentoFreq, btnConteudo, btnSair));
+                List.of(btnHome, btnTurmas, btnLancamentoNotas, btnLancamentoFreq, btnConteudo,btnAvisos ,btnSair));
         selecionarBotaoMenu(btnHome);
         controller.telaInicial();
     }
