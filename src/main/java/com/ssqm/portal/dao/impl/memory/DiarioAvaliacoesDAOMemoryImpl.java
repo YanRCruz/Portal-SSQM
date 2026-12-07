@@ -13,31 +13,31 @@ public class DiarioAvaliacoesDAOMemoryImpl implements DiarioAvaliacoesDAO {
     private final Map<String, DiarioAvaliacoes> cache = new HashMap<>();
 
     @Override
-    public synchronized void salvar(String turmaId, DiarioAvaliacoes diario) {
+    public void salvar(String turmaId, DiarioAvaliacoes diario) {
         validar(turmaId, diario);
         if (cache.containsKey(turmaId)) throw new IllegalArgumentException("Já existe diário para a turma: " + turmaId);
         cache.put(turmaId, diario);
     }
 
     @Override
-    public synchronized Optional<DiarioAvaliacoes> buscarPorTurma(String turmaId) {
+    public Optional<DiarioAvaliacoes> buscarPorTurma(String turmaId) {
         return Optional.ofNullable(cache.get(turmaId));
     }
 
     @Override
-    public synchronized List<DiarioAvaliacoes> listarTodos() {
+    public List<DiarioAvaliacoes> listarTodos() {
         return new ArrayList<>(cache.values());
     }
 
     @Override
-    public synchronized void atualizar(String turmaId, DiarioAvaliacoes diario) {
+    public void atualizar(String turmaId, DiarioAvaliacoes diario) {
         validar(turmaId, diario);
         if (!cache.containsKey(turmaId)) throw new IllegalArgumentException("Diário não encontrado: " + turmaId);
         cache.put(turmaId, diario);
     }
 
     @Override
-    public synchronized void deletar(String turmaId) {
+    public void deletar(String turmaId) {
         cache.remove(turmaId);
     }
 

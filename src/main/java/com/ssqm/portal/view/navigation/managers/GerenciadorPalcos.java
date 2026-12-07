@@ -9,6 +9,8 @@ import com.ssqm.portal.view.navigation.loader.InicializadorIo;
 import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
+import javafx.event.EventHandler;
 
 import java.io.IOException;
 import java.util.LinkedHashMap;
@@ -46,11 +48,16 @@ public class GerenciadorPalcos implements NavegadorJanelas {
     }
 
     private DimensaoModal tradutorModal(JanelaDestino destino) {
-        return switch(destino.getComplexidade()) {
-            case SIMPLES -> DimensaoModal.SIMPLES;
-            case INTERMEDIARIO -> DimensaoModal.INTERMEDIARIO;
-            case COMPLEXO -> DimensaoModal.COMPLEXO;
-        };
+        switch (destino.getComplexidade()) {
+            case SIMPLES:
+                return DimensaoModal.SIMPLES;
+            case INTERMEDIARIO:
+                return DimensaoModal.INTERMEDIARIO;
+            case COMPLEXO:
+                return DimensaoModal.COMPLEXO;
+            default:
+                throw new IllegalArgumentException("Complexidade de janela inválida.");
+        }
     }
 
     private boolean configurarJanelaIO(JanelaDestino destino, boolean bloquearJanelaPai, ParametroNavegacao parametro) {
@@ -84,7 +91,12 @@ public class GerenciadorPalcos implements NavegadorJanelas {
                 novoStage.initOwner(JanelaEmUso.getJanelaEmUso(stage));
             }
 
-            novoStage.setOnHidden(event -> palcosPorJanela.remove(destino));
+            novoStage.setOnHidden(new EventHandler<WindowEvent>() {
+                @Override
+                public void handle(WindowEvent event) {
+                    palcosPorJanela.remove(destino);
+                }
+            });
             novoStage.show();
 
             palcosPorJanela.put(destino, novoStage);

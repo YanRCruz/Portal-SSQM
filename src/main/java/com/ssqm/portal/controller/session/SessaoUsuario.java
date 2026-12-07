@@ -1,19 +1,19 @@
 package com.ssqm.portal.controller.session;
 
-import com.ssqm.portal.model.dto.ContextoAcessoDTO;
-import com.ssqm.portal.model.valueobjects.CPF;
-
 import java.util.List;
 import java.util.Optional;
 
-public class SessaoUsuario {
-    private volatile SnapshotSessao snapshotSessao = SnapshotSessao.deslogado();
+import com.ssqm.portal.model.dto.ContextoAcessoDTO;
+import com.ssqm.portal.model.valueobjects.CPF;
 
-    public synchronized void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, List<ContextoAcessoDTO> contextos) {
+public class SessaoUsuario {
+    private SnapshotSessao snapshotSessao = SnapshotSessao.deslogado();
+
+    public void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, List<ContextoAcessoDTO> contextos) {
         iniciarSessaoAutenticada(usuarioCpf, nomeUsuario, false, contextos);
     }
 
-    public synchronized void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, boolean trocaSenhaPendente, List<ContextoAcessoDTO> contextos) {
+    public void iniciarSessaoAutenticada(CPF usuarioCpf, String nomeUsuario, boolean trocaSenhaPendente, List<ContextoAcessoDTO> contextos) {
         List<ContextoAcessoDTO> contextosImutaveis = (contextos == null) ? List.of() : List.copyOf(contextos);
         String nomeLimpo = (nomeUsuario == null) ? null : nomeUsuario.trim();
 
@@ -26,7 +26,7 @@ public class SessaoUsuario {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.ATIVA,
                     usuarioCpf, nomeLimpo,
                     false, contextosImutaveis,
-                    contextosImutaveis.getFirst()
+                    contextosImutaveis.get(0)
             );
         } else {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_SELECAO_PERFIL,
@@ -37,7 +37,7 @@ public class SessaoUsuario {
         }
     }
 
-    public synchronized void concluirTrocaSenhaObrigatoria() {
+    public void concluirTrocaSenhaObrigatoria() {
         SnapshotSessao atual = this.snapshotSessao;
         if (atual.estado() != EstadoSessao.AGUARDANDO_TROCA_SENHA) {
             throw new IllegalStateException("Sessao não está no modo de troca de senha");
@@ -48,7 +48,7 @@ public class SessaoUsuario {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.ATIVA,
                     atual.usuarioCpf(), atual.nomeUsuario(),
                     false, contextos,
-                    contextos.getFirst()
+                    contextos.get(0)
             );
         } else {
             this.snapshotSessao = new SnapshotSessao(EstadoSessao.AGUARDANDO_SELECAO_PERFIL,
@@ -58,7 +58,7 @@ public class SessaoUsuario {
         }
     }
 
-    public synchronized void selecionarContexto(ContextoAcessoDTO escolhido) {
+    public void selecionarContexto(ContextoAcessoDTO escolhido) {
         SnapshotSessao atual = this.snapshotSessao;
 
         if (atual.estado() == EstadoSessao.DESLOGADO) {
@@ -76,7 +76,7 @@ public class SessaoUsuario {
         );
     }
 
-    public synchronized void reabrirSelecaoContexto() {
+    public void reabrirSelecaoContexto() {
         SnapshotSessao atual = this.snapshotSessao;
 
         if (atual.estado() == EstadoSessao.DESLOGADO) {
@@ -94,7 +94,7 @@ public class SessaoUsuario {
         );
     }
 
-    public synchronized void encerrar() {
+    public void encerrar() {
         this.snapshotSessao = SnapshotSessao.deslogado();
     }
 

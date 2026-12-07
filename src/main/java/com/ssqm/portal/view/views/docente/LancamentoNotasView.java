@@ -11,6 +11,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.TextFieldTableCell;
 import javafx.util.StringConverter;
+import javafx.util.Callback;
+import javafx.event.EventHandler;
+import javafx.beans.value.ObservableValue;
 import javafx.util.converter.DefaultStringConverter;
 import javafx.util.converter.DoubleStringConverter;
 
@@ -48,10 +51,30 @@ public class LancamentoNotasView {
 
     @FXML
     public void initialize() {
-        col1Aluno.setCellValueFactory(cell -> new SimpleStringProperty( ((String) cell.getValue()[0]) ));
-        col1Nota1.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[1]) ));
-        col1Nota2.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[2]) ));
-        col1Nota3.setCellValueFactory(cell -> new SimpleObjectProperty<>( ((Double)cell.getValue()[3]) ));
+        col1Aluno.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Object[], String>, ObservableValue<String>>() {
+            @Override
+            public ObservableValue<String> call(TableColumn.CellDataFeatures<Object[], String> celula) {
+                return new SimpleStringProperty((String) celula.getValue()[0]);
+            }
+        });
+        col1Nota1.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Object[], Double>, ObservableValue<Double>>() {
+            @Override
+            public ObservableValue<Double> call(TableColumn.CellDataFeatures<Object[], Double> celula) {
+                return new SimpleObjectProperty<Double>((Double) celula.getValue()[1]);
+            }
+        });
+        col1Nota2.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Object[], Double>, ObservableValue<Double>>() {
+            @Override
+            public ObservableValue<Double> call(TableColumn.CellDataFeatures<Object[], Double> celula) {
+                return new SimpleObjectProperty<Double>((Double) celula.getValue()[2]);
+            }
+        });
+        col1Nota3.setCellValueFactory(new Callback<TableColumn.CellDataFeatures<Object[], Double>, ObservableValue<Double>>() {
+            @Override
+            public ObservableValue<Double> call(TableColumn.CellDataFeatures<Object[], Double> celula) {
+                return new SimpleObjectProperty<Double>((Double) celula.getValue()[3]);
+            }
+        });
 
         tornarColunaEditavel(col1Aluno, 0, new DefaultStringConverter());
         tornarColunaEditavel(col1Nota1, 1, new DoubleStringConverter());
@@ -81,9 +104,12 @@ public class LancamentoNotasView {
     private <T> void tornarColunaEditavel(TableColumn<Object[], T> coluna, int indice, StringConverter<T> conversor) {
         coluna.setCellFactory(TextFieldTableCell.forTableColumn(conversor));
 
-        coluna.setOnEditCommit(event -> {
-            Object[] lin = event.getRowValue();
-            lin[indice] = event.getNewValue();
+        coluna.setOnEditCommit(new EventHandler<TableColumn.CellEditEvent<Object[], T>>() {
+            @Override
+            public void handle(TableColumn.CellEditEvent<Object[], T> evento) {
+                Object[] linha = evento.getRowValue();
+                linha[indice] = evento.getNewValue();
+            }
         });
     }
 }

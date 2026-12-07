@@ -39,7 +39,12 @@ public class DiarioAvaliacoes extends EntidadeRaiz {
     }
 
     public void removerAvaliacao(String avaliacaoId) {
-        avaliacoes.removeIf(a -> a.getId().equals(avaliacaoId));
+        for (int i = 0; i < avaliacoes.size(); i++) {
+            if (avaliacoes.get(i).getId().equals(avaliacaoId)) {
+                avaliacoes.remove(i);
+                return;
+            }
+        }
     }
 
     public List<Avaliacao> getAvaliacoesUnidade(int unidade) {
@@ -87,8 +92,7 @@ public class DiarioAvaliacoes extends EntidadeRaiz {
         Objects.requireNonNull(notasPorAvaliacaoId, "O mapa de notas não pode ser nulo.");
         List<NotaAvaliada> resultado = new ArrayList<>();
         for (Avaliacao a : avaliacoes) {
-            resultado.add(new NotaAvaliada(
-                    notasPorAvaliacaoId.get(a.getId()), a.getPeso(), a.getUnidade(), a.getTipo()));
+            resultado.add(new NotaAvaliada(notasPorAvaliacaoId.get(a.getId()), a.getPeso(), a.getUnidade(), a.getTipo()));
         }
         return List.copyOf(resultado);
     }

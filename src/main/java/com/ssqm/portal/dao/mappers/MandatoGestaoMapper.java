@@ -16,6 +16,11 @@ public class MandatoGestaoMapper implements CsvMapper<MandatoGestao> {
 
     @Override
     public String[] paraColunas(MandatoGestao mandato) {
+        String dataEncerramento = "";
+        if (mandato.getDataEncerramento().isPresent()) {
+            dataEncerramento = mandato.getDataEncerramento().get().toString();
+        }
+
         return new String[] {
             mandato.getId(),
             mandato.getServidorId(),
@@ -25,7 +30,7 @@ public class MandatoGestaoMapper implements CsvMapper<MandatoGestao> {
             mandato.getPortariaNomeacao(),
             mandato.getDataInicio().toString(),
             mandato.getDataFim().toString(),
-            mandato.getDataEncerramento().map(LocalDate::toString).orElse("")
+            dataEncerramento
         };
     }
 
