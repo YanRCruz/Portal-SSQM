@@ -5,7 +5,13 @@
 }
 
 #logoVazadaCelina {
-    -fx-background-color: #FFFFFF;
+    -fx-background-color: #1e90ff;
+    -fx-background-radius: 100%;
+    -fx-background-insets: 24 24 10 10;
+}
+
+#logoVazadaCelinaLogin {
+    -fx-background-color: #f0f0eb;
     -fx-background-radius: 100%;
     -fx-background-insets: 24 24 10 10;
 }
@@ -382,7 +388,70 @@
     -fx-font-weight: bold;
 }
 
-/* Maior especificidade e contraste estilo SUAP */
+
 #gridDadosPessoais .label.linha-cinza {
     -fx-background-color: #eaeae5;
+}
+
+.tab-pane#tabPaneNotas .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+/* Define a altura das abas */
+.tab-pane#tabPaneNotas {
+    -fx-tab-min-height: 35px;
+    -fx-tab-max-height: 35px;
+}
+
+/* Estilo geral das abas (inativas) */
+.tab-pane#tabPaneNotas .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6px 6px 0 0;
+    -fx-padding: 6px 16px;
+    -fx-cursor: hand;
+    -fx-border-color: transparent transparent #D8D8D2 transparent;
+    -fx-border-width: 0 0 1px 0;
+}
+
+/* Texto das abas inativas */
+.tab-pane#tabPaneNotas .tab .tab-label {
+    -fx-text-fill: #787870;
+    -fx-font-size: 13px;
+    -fx-font-weight: normal;
+}
+
+/* Efeito ao passar o mouse (Hover) nas abas inativas */
+.tab-pane#tabPaneNotas .tab:hover {
+    -fx-background-color: #E4E4DE;
+}
+
+.tab-pane#tabPaneNotas .tab:hover .tab-label {
+    -fx-text-fill: #3A3A35;
+}
+
+/* Estilo da aba selecionada */
+.tab-pane#tabPaneNotas .tab:selected {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D8D8D2 #D8D8D2 #FFFFFF #D8D8D2;
+    -fx-border-width: 1px 1px 2px 1px;
+    -fx-border-radius: 6px 6px 0 0;
+}
+
+/* Texto da aba selecionada (destaque escuro/moderno) */
+.tab-pane#tabPaneNotas .tab:selected .tab-label {
+    -fx-text-fill: #1A1A18;
+    -fx-font-weight: bold;
+}
+
+/* Remove a linha de foco pontilhada padrão */
+.tab-pane#tabPaneNotas:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Área de conteúdo interna da aba combinando com o fundo #F0F0EB */
+.tab-pane#tabPaneNotas .tab-content-area {
+    -fx-background-color: #F0F0EB;
+    -fx-border-color: #D8D8D2 transparent transparent transparent;
+    -fx-border-width: 1px 0 0 0;
 }

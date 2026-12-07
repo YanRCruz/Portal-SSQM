@@ -21,8 +21,11 @@ import com.ssqm.portal.view.views.*;
 import com.ssqm.portal.view.views.discente.*;
 import com.ssqm.portal.view.views.docente.*;
 import com.ssqm.portal.view.views.tae.*;
+
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class Main extends Application {
