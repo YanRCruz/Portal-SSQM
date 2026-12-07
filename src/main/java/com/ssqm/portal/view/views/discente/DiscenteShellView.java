@@ -7,6 +7,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.VBox;
 
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class DiscenteShellView extends ShellView {
     @FXML private Button btnHome, btnBoletim, btnHorarios, btnHistorico;
     @FXML private Button btnMatricula, btnProtocolos, btnSair, btnPerfil;
     @FXML private BorderPane bpaneShellDiscente;
+    @FXML private VBox vboxMenu;
 
     public DiscenteShellView(DiscenteShellController controller, RegistradorBorderPaneSubTelas registrador) {
         super(registrador);
@@ -81,8 +83,9 @@ public class DiscenteShellView extends ShellView {
 
     @FXML
     private void initialize() {
-        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula,btnSair,btnPerfil));
+        configurarShell(bpaneShellDiscente, List.of(btnHome, btnBoletim, btnHorarios, btnHistorico, btnMatricula, btnProtocolos, btnSair, btnPerfil));
         selecionarBotaoMenu(btnHome);
         controller.telaInicial();
+        vboxMenu.prefWidthProperty().bind(bpaneShellDiscente.widthProperty().multiply(0.26));
     }
 }

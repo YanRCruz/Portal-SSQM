@@ -12,14 +12,14 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefWidth="735.0" style="-fx-background-color: #F0F0EB;" vbarPolicy="ALWAYS" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.discente.DiscenteHomeView">
+<ScrollPane fitToWidth="true" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="680.0" style="-fx-background-color: #F0F0EB;" vbarPolicy="ALWAYS" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.discente.DiscenteHomeView">
    <content>
-      <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="1500.0" prefWidth="720.0" spacing="40.0" style="-fx-background-color: #F0F0EB;">
+      <VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="1500.0" spacing="20.0" style="-fx-background-color: #F0F0EB;">
          <children>
-            <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="86.0" prefWidth="737.0" spacing="10.0" VBox.vgrow="NEVER">
+            <HBox alignment="CENTER_LEFT" fillHeight="false" maxWidth="1.7976931348623157E308" prefHeight="86.0" spacing="10.0" VBox.vgrow="NEVER">
                <children>
                   <FontIcon iconColor="#1c1c1c" iconLiteral="fas-home" iconSize="55" text="" wrappingWidth="74.0" />
-                  <Label alignment="BOTTOM_LEFT" minWidth="-Infinity" prefHeight="75.0" text="Início" textFill="#1c1c1c">
+                  <Label alignment="BOTTOM_LEFT" prefHeight="75.0" text="Início" textFill="#1c1c1c">
                      <font>
                         <Font name="SansSerif Bold" size="54.0" />
                      </font>
@@ -32,26 +32,15 @@
                   <Insets left="31.0" />
                </VBox.margin>
             </HBox>
-            <HBox fillHeight="false" prefHeight="51.0" prefWidth="670.0">
+            <Label maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="0.0" text="Olá, [Usuário]!    -   [Curso]     |     Semestre 2026.2" textFill="#1e90ff" wrapText="true">
+               <font>
+                  <Font name="Tahoma Bold" size="22.0" />
+               </font>
                <VBox.margin>
-                  <Insets left="50.0" />
+                  <Insets left="110.0" right="20.0" />
                </VBox.margin>
-               <children>
-                  <HBox prefHeight="41.0" prefWidth="610.0">
-                     <HBox.margin>
-                        <Insets left="60.0" />
-                     </HBox.margin>
-                     <children>
-                        <Label minWidth="-Infinity" prefHeight="41.0" text="Olá, [Usuário]!    -   [Curso]        |     Semestre 2026.2" textFill="#1e90ff">
-                           <font>
-                              <Font name="Tahoma Bold" size="22.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </HBox>
-               </children>
-            </HBox>
-            <HBox prefHeight="110.0" prefWidth="720.0" spacing="40.0" stylesheets="@../../styles/style.css" VBox.vgrow="NEVER">
+            </Label>
+            <HBox maxWidth="1.7976931348623157E308" prefHeight="110.0" spacing="40.0" stylesheets="@../../styles/style.css" VBox.vgrow="NEVER">
                <children>
                   <TabPane fx:id="tabPaneScore" prefHeight="150.0" prefWidth="185.0" tabClosingPolicy="UNAVAILABLE">
                      <HBox.margin>
@@ -60,7 +49,7 @@
                      <tabs>
                         <Tab style="-fx-font-family: Tahoma;" text="Score">
                            <content>
-                              <HBox fx:id="hBoxScore" prefHeight="124.0" prefWidth="167.0" style="-fx-border-color: #dcdcdc;">
+                              <HBox fx:id="hBoxScore" maxWidth="1.7976931348623157E308" prefHeight="124.0" style="-fx-border-color: #dcdcdc;">
                                  <children>
                                     <Label alignment="CENTER" prefHeight="94.0" prefWidth="183.0" text="0.0" textFill="DODGERBLUE">
                                        <font>
@@ -98,7 +87,7 @@
                   <Insets left="60.0" />
                </padding>
             </HBox>
-            <HBox fillHeight="false" prefHeight="305.0" prefWidth="677.0">
+            <HBox fillHeight="false" maxWidth="1.7976931348623157E308" prefHeight="305.0">
                <children>
                   <TabPane fx:id="tabPaneRecados" prefHeight="326.0" prefWidth="257.0" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE">
                      <HBox.margin>
@@ -136,27 +125,27 @@
                   <Insets left="10.0" />
                </VBox.margin>
             </HBox>
-            <HBox fillHeight="false" layoutX="10.0" layoutY="606.0" prefHeight="431.0" prefWidth="720.0" stylesheets="@../../styles/style.css">
+            <HBox fillHeight="false" layoutX="10.0" layoutY="606.0" maxWidth="1.7976931348623157E308" stylesheets="@../../styles/style.css">
                <children>
-                  <VBox alignment="TOP_CENTER" prefHeight="407.0" prefWidth="671.0">
+                  <VBox alignment="TOP_CENTER" HBox.hgrow="ALWAYS">
                      <children>
-                        <TabPane fx:id="tabPaneCalendario" prefHeight="301.0" prefWidth="631.0" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE">
+                        <TabPane fx:id="tabPaneCalendario" maxWidth="1.7976931348623157E308" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE">
                            <VBox.margin>
                               <Insets left="40.0" />
                            </VBox.margin>
                            <tabs>
                               <Tab fx:id="TabCalendario" style="-fx-background-radius: 15; -fx-font-family: Tahoma;" text="Calendário Acadêmico">
                                  <content>
-                                    <VBox fx:id="vBoxCalendario" alignment="CENTER_RIGHT" prefHeight="229.0" prefWidth="430.0" spacing="8.0" style="-fx-border-color: #dcdcdc;">
+                                    <VBox fx:id="vBoxCalendario" alignment="CENTER_RIGHT" spacing="8.0" style="-fx-border-color: #dcdcdc;">
                                        <children>
-                                          <YearMonthView availabilityFill="#2021321a" prefHeight="265.0" prefWidth="428.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" />
+                                          <YearMonthView availabilityFill="#2021321a" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" />
                                        </children>
                                     </VBox>
                                  </content>
                               </Tab>
                            </tabs>
                         </TabPane>
-                        <ListView prefHeight="107.0" prefWidth="698.0" style="-fx-background-color: #f0f0eb; -fx-border-color: #e4e4e4;" VBox.vgrow="ALWAYS">
+                        <ListView minWidth="0.0" style="-fx-background-color: #f0f0eb; -fx-border-color: #e4e4e4;" VBox.vgrow="ALWAYS">
                            <VBox.margin>
                               <Insets left="40.0" />
                            </VBox.margin>
@@ -171,7 +160,7 @@
             <VBox prefHeight="234.0" prefWidth="720.0" />
          </children>
          <padding>
-            <Insets top="20.0" />
+            <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
          </padding>
       </VBox>
    </content>

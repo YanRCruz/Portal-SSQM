@@ -254,51 +254,6 @@
     -fx-border-color: #bcbcbc;
 }
 
-#tabPanePessoais .tab-header-area .tab-header-background {
-    -fx-background-color: transparent;
-}
-
-
-#tabPanePessoais .tab-header-area {
-    -fx-padding: 0 0 0 0;
-}
-
-
-#tabPanePessoais .tab {
-    -fx-background-color: #f2f2f2;
-    -fx-border-color: #c2c0c0;
-    -fx-border-width: 1 1 0 1;
-    
-    
-    -fx-background-radius: 20 20 0 0;
-    -fx-border-radius: 20 20 0 0;
-    
-   
-    -fx-padding: 4 16 4 16;
-    -fx-background-insets: 0;
-}
-
-
-#tabPanePessoais .tab:hover {
-    -fx-background-color: #eaeaea;
-}
-
-
-#tabPanePessoais .tab:selected {
-    -fx-background-color: #f0f0eb;
-    -fx-border-color: #c2c0c0;
-}
-
-
-#tabPanePessoais .tab .tab-label {
-    -fx-text-fill: #666666;
-    -fx-font-size: 12px;
-}
-
-#tabPanePessoais:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
-    -fx-border-color: transparent;
-}
-
 #tabPaneAcademicos .tab-header-area .tab-header-background {
     -fx-background-color: transparent;
 }
@@ -342,4 +297,80 @@
 
 #tabPaneAcademicos:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
     -fx-border-color: transparent;
+}
+
+#tabPanePessoais .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+#tabPanePessoais .tab-header-area {
+    -fx-padding: 0 0 0 0;
+}
+
+#tabPanePessoais .tab {
+    -fx-background-color: #e4e4e0;
+    -fx-border-color: #c2c0c0;
+    -fx-border-width: 1 1 0 1;
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-radius: 10 10 0 0;
+    -fx-padding: 6 20 6 20;
+    -fx-background-insets: 0 4 0 0;
+    -fx-border-insets: 0 4 0 0;
+    -fx-cursor: hand;
+}
+
+#tabPanePessoais .tab:hover {
+    -fx-background-color: #d8d8d4;
+}
+
+#tabPanePessoais .tab .tab-label {
+    -fx-text-fill: #555555;
+    -fx-font-size: 13px;
+}
+
+#tabPanePessoais .tab:selected {
+    -fx-background-color: #5caf5b;
+    -fx-border-color: #5caf5b;
+}
+
+#tabPanePessoais .tab:selected .tab-label {
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+#tabPanePessoais:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+#tabPanePessoais > .tab-content-area {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dcdcdc;
+    -fx-border-width: 1;
+    -fx-background-radius: 0 8 8 8;
+    -fx-border-radius: 0 8 8 8;
+}
+
+#gridDadosPessoais {
+    -fx-background-color: #d6d6d0; /* Divisórias horizontais mais nítidas */
+    -fx-hgap: 0;
+    -fx-vgap: 1;
+    -fx-padding: 1 0 1 0;
+}
+
+#gridDadosPessoais .label {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #2c2c2c;
+    -fx-font-size: 13px;
+    -fx-padding: 10 14 10 14;
+    -fx-alignment: CENTER_LEFT;
+}
+
+#gridDadosPessoais .label.ficha-label {
+    -fx-text-fill: #555555;
+    -fx-font-weight: bold;
+}
+
+/* Maior especificidade e contraste estilo SUAP */
+#gridDadosPessoais .label.linha-cinza {
+    -fx-background-color: #eaeae5;
 }

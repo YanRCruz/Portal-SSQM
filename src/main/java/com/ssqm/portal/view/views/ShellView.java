@@ -29,22 +29,27 @@ public abstract class ShellView {
         if (botaoClicado == null || botaoClicado == botaoAtivo) {
             return false;
         }
+
+        String estiloBase = "-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;";
         if (botoesMenu != null) {
             // Para desmarcar todos os botões da lista:
             for (Button btn : botoesMenu) {
-                btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #f0f0eb;");
-                if (btn.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
+
+                btn.setStyle(estiloBase + "-fx-text-fill: #f0f0eb;");
+
+                if (btn.getParent() instanceof HBox hbox && hbox.getChildren().getFirst() instanceof FontIcon icone) {
                     icone.setIconColor(Color.web("#f0f0eb"));
                 }
             }
         }
 
         // Para destacar o texto e o ícone do botão selecionado em azul:
-        botaoClicado.setStyle("-fx-background-color: transparent; -fx-text-fill: dodgerblue;");
-        if (botaoClicado.getParent() instanceof HBox hbox && hbox.getChildren().get(0) instanceof FontIcon icone) {
+        botaoClicado.setStyle(estiloBase + "-fx-text-fill: dodgerblue;");
+        if (botaoClicado.getParent() instanceof HBox hbox && hbox.getChildren().getFirst() instanceof FontIcon icone) {
             icone.setIconColor(Color.DODGERBLUE);
         }
 
+        this.botaoAtivo = botaoClicado;
         return true;
     }
 }

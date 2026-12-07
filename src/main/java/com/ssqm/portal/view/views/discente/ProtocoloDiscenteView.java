@@ -33,4 +33,9 @@ public class ProtocoloDiscenteView {
 
         cbTipoRequerimento.setItems(opcoes);
     }
+
+    @FXML
+    public void OnNovoProtocoloButtonClick() {
+        controller.criarNovoProtocolo();
+    }
 }

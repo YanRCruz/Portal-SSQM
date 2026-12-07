@@ -8,6 +8,7 @@ import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
 import com.ssqm.portal.view.navigation.loaders.ConteudoIo;
 import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 
