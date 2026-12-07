@@ -37,10 +37,16 @@ public enum SemestreLetivo {
     }
 
     public SemestreLetivo proximoRegular() {
-        return switch (this) {
-            case SEM_1, FERIAS_INVERNO -> SEM_2;
-            case SEM_2, FERIAS_VERAO -> SEM_1;
-        };
+        switch (this) {
+            case SEM_1:
+            case FERIAS_INVERNO:
+                return SEM_2;
+            case SEM_2:
+            case FERIAS_VERAO:
+                return SEM_1;
+            default:
+                throw new IllegalStateException("Semestre letivo inválido.");
+        }
     }
 
     public SemestreLetivo proximo() {

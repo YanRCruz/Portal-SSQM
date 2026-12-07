@@ -380,8 +380,11 @@ public class PapelInstitucionalService {
         if (cpf == null) {
             throw new IllegalArgumentException("O CPF do usuário deve ser informado.");
         }
-        Usuario usuario = usuarioDAO.buscarPorCpf(cpf.numero())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado para o CPF informado."));
+        java.util.Optional<Usuario> resultadoUsuario = usuarioDAO.buscarPorCpf(cpf.numero());
+        if (!resultadoUsuario.isPresent()) {
+            throw new IllegalArgumentException("Usuário não encontrado para o CPF informado.");
+        }
+        Usuario usuario = resultadoUsuario.get();
 
         if (!usuario.isAtivo()) {
             throw new IllegalStateException("Não é possível criar vínculo institucional para usuário inativo.");
@@ -429,19 +432,25 @@ public class PapelInstitucionalService {
 
     private Servidor obterServidor(String siape) {
         validarTexto(siape, "O SIAPE do servidor");
-        PapelInstitucional papel = papelInstitucionalDAO.buscarPorId(siape.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Servidor não encontrado: " + siape));
+        java.util.Optional<PapelInstitucional> resultadoPapel = papelInstitucionalDAO.buscarPorId(siape.trim());
+        if (!resultadoPapel.isPresent()) {
+            throw new IllegalArgumentException("Servidor não encontrado: " + siape);
+        }
+        PapelInstitucional papel = resultadoPapel.get();
 
-        if (!(papel instanceof Servidor servidor)) {
+        if (!(papel instanceof Servidor)) {
             throw new IllegalArgumentException("O vínculo informado não pertence a um servidor (Docente ou TAE).");
         }
-        return servidor;
+        return (Servidor) papel;
     }
 
     private Campus obterCampusAtivo(String campusId) {
         validarTexto(campusId, "O identificador do campus");
-        Campus campus = campusDAO.buscarPorId(campusId.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Campus não encontrado: " + campusId));
+        java.util.Optional<Campus> resultadoCampus = campusDAO.buscarPorId(campusId.trim());
+        if (!resultadoCampus.isPresent()) {
+            throw new IllegalArgumentException("Campus não encontrado: " + campusId);
+        }
+        Campus campus = resultadoCampus.get();
         if (!campus.isAtivo()) {
             throw new IllegalStateException("O campus informado está inativo.");
         }
@@ -450,7 +459,11 @@ public class PapelInstitucionalService {
 
     private Departamento obterDepartamentoAtivo(String departamentoId) {
         validarTexto(departamentoId, "O identificador do departamento");
-        Departamento depto = departamentoDAO.buscarPorId(departamentoId.trim()).orElseThrow(() -> new IllegalArgumentException("Departamento não encontrado: " + departamentoId));
+        java.util.Optional<Departamento> resultadoDepartamento = departamentoDAO.buscarPorId(departamentoId.trim());
+        if (!resultadoDepartamento.isPresent()) {
+            throw new IllegalArgumentException("Departamento não encontrado: " + departamentoId);
+        }
+        Departamento depto = resultadoDepartamento.get();
         if (!depto.isAtivo()) {
             throw new IllegalStateException("O departamento informado está inativo.");
         }
@@ -459,8 +472,11 @@ public class PapelInstitucionalService {
 
     private Curso obterCursoAtivo(String cursoId) {
         validarTexto(cursoId, "O identificador do curso");
-        Curso curso = cursoDAO.buscarPorId(cursoId.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Curso não encontrado: " + cursoId));
+        java.util.Optional<Curso> resultadoCurso = cursoDAO.buscarPorId(cursoId.trim());
+        if (!resultadoCurso.isPresent()) {
+            throw new IllegalArgumentException("Curso não encontrado: " + cursoId);
+        }
+        Curso curso = resultadoCurso.get();
         if (!curso.isAtivo()) {
             throw new IllegalStateException("O curso informado está inativo.");
         }
@@ -469,8 +485,11 @@ public class PapelInstitucionalService {
 
     private MatrizCurricular obterMatrizAtiva(String matrizId) {
         validarTexto(matrizId, "O identificador da matriz curricular");
-        MatrizCurricular matriz = matrizCurricularDAO.buscarPorId(matrizId.trim())
-                .orElseThrow(() -> new IllegalArgumentException("Matriz curricular não encontrada: " + matrizId));
+        java.util.Optional<MatrizCurricular> resultadoMatriz = matrizCurricularDAO.buscarPorId(matrizId.trim());
+        if (!resultadoMatriz.isPresent()) {
+            throw new IllegalArgumentException("Matriz curricular não encontrada: " + matrizId);
+        }
+        MatrizCurricular matriz = resultadoMatriz.get();
         if (!matriz.isAtivo()) {
             throw new IllegalStateException("A matriz curricular informada está inativa.");
         }
@@ -479,15 +498,21 @@ public class PapelInstitucionalService {
 
     private void validarUnidadePorEscopo(EscopoGestao escopo, String unidadeId) {
         switch (escopo) {
-            case REITORIA, CAMPUS -> obterCampusAtivo(unidadeId);
-            case DEPARTAMENTO -> obterDepartamentoAtivo(unidadeId);
-            case CURSO -> obterCursoAtivo(unidadeId);
-            default -> {
-                // Caso haja escopo de SETOR (ex: campusId_TIPOSETOR), valida o campus prefixado
+            case REITORIA:
+            case CAMPUS:
+                obterCampusAtivo(unidadeId);
+                break;
+            case DEPARTAMENTO:
+                obterDepartamentoAtivo(unidadeId);
+                break;
+            case CURSO:
+                obterCursoAtivo(unidadeId);
+                break;
+            default:
                 if (!unidadeId.contains("_")) {
                     throw new IllegalArgumentException("Identificador de setor inválido: " + unidadeId);
                 }
-            }
+                break;
         }
     }
 

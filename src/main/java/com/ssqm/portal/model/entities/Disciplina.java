@@ -1,15 +1,15 @@
 package com.ssqm.portal.model.entities;
 
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 import com.ssqm.portal.model.interfaces.Inativavel;
 import com.ssqm.portal.model.interfaces.Lecionavel;
 import com.ssqm.portal.model.valueobjects.AreaConhecimento;
 import com.ssqm.portal.model.valueobjects.Assunto;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Objects;
 
 public final class Disciplina extends EntidadeRaiz implements Inativavel, Lecionavel {
 
@@ -47,7 +47,7 @@ public final class Disciplina extends EntidadeRaiz implements Inativavel, Lecion
             boolean ativo,
             List<Assunto> assuntos,
             TipoSistemaAvaliacao sistemaAvaliacao
-    ) {
+        ) {
         super(normalizarCodigo(id));
         if (nome == null || nome.isBlank()) {
             throw new IllegalArgumentException("O nome não pode ser vazio.");
@@ -91,7 +91,7 @@ public final class Disciplina extends EntidadeRaiz implements Inativavel, Lecion
         }
 
         List<Assunto> copia = new ArrayList<>(assuntos);
-        copia.sort(Comparator.comparingInt(Assunto::ordem));
+        ordenarAssuntos(copia);
 
         return new Disciplina(
                 id,
@@ -109,22 +109,47 @@ public final class Disciplina extends EntidadeRaiz implements Inativavel, Lecion
 
     public void addAssunto(Assunto assunto) {
         Objects.requireNonNull(assunto, "O assunto não pode ser nulo.");
-        if (assuntos.stream().anyMatch(a -> a.ordem() == assunto.ordem())) {
-            throw new IllegalArgumentException("Já existe assunto com essa ordem.");
+        for (Assunto assuntoAtual : assuntos) {
+            if (assuntoAtual.ordem() == assunto.ordem()) {
+                throw new IllegalArgumentException("Já existe assunto com essa ordem.");
+            }
         }
         assuntos.add(assunto);
-        assuntos.sort(Comparator.comparingInt(Assunto::ordem));
+        ordenarAssuntos(assuntos);
     }
 
     public void removeAssunto(int ordem) {
-        boolean removido = assuntos.removeIf(a -> a.ordem() == ordem);
+        boolean removido = false;
+        for (int i = 0; i < assuntos.size(); i++) {
+            if (assuntos.get(i).ordem() == ordem) {
+                assuntos.remove(i);
+                removido = true;
+                break;
+            }
+        }
         if (!removido) {
             throw new IllegalArgumentException("Não existe assunto com a ordem informada.");
         }
     }
 
     public Duration getCargaHorariaAssuntos() {
-        return assuntos.stream().map(Assunto::cargaHorariaEstimada).reduce(Duration.ZERO, Duration::plus);
+        Duration total = Duration.ZERO;
+        for (Assunto assunto : assuntos) {
+            total = total.plus(assunto.cargaHorariaEstimada());
+        }
+        return total;
+    }
+
+    private static void ordenarAssuntos(List<Assunto> lista) {
+        for (int i = 0; i < lista.size() - 1; i++) {
+            for (int j = i + 1; j < lista.size(); j++) {
+                if (lista.get(i).ordem() > lista.get(j).ordem()) {
+                    Assunto temporario = lista.get(i);
+                    lista.set(i, lista.get(j));
+                    lista.set(j, temporario);
+                }
+            }
+        }
     }
 
     private static String normalizarCodigo(String codigo) {

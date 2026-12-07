@@ -1,9 +1,9 @@
 package com.ssqm.portal.controller.session;
 
+import java.util.List;
+
 import com.ssqm.portal.model.dto.ContextoAcessoDTO;
 import com.ssqm.portal.model.valueobjects.CPF;
-
-import java.util.List;
 
 public record SnapshotSessao(
         EstadoSessao estado, CPF usuarioCpf,
@@ -19,13 +19,13 @@ public record SnapshotSessao(
         contextosDisponiveis = (contextosDisponiveis == null) ? List.of() : List.copyOf(contextosDisponiveis);
 
         switch (estado()) {
-            case DESLOGADO -> {
+            case DESLOGADO:
                 if (trocaSenhaPendente || usuarioCpf != null || (nomeUsuario != null && !nomeUsuario.isBlank()) || contextoAtivo != null || !contextosDisponiveis.isEmpty()) {
                     throw new IllegalArgumentException("Sessão deslogada não pode conter pendências, usuários nem contextos.");
                 }
-            }
+                break;
 
-            case AGUARDANDO_TROCA_SENHA -> {
+            case AGUARDANDO_TROCA_SENHA:
                 if (!trocaSenhaPendente) {
                     throw new IllegalArgumentException("O estado AGUARDANDO_TROCA_SENHA exige troca de senha.");
                 }
@@ -41,9 +41,9 @@ public record SnapshotSessao(
                 if (contextoAtivo != null) {
                     throw new IllegalArgumentException("Não pode haver contexto ativo durante a troca de senha.");
                 }
-            }
+                break;
 
-            case AGUARDANDO_SELECAO_PERFIL -> {
+            case AGUARDANDO_SELECAO_PERFIL:
                 if (trocaSenhaPendente) {
                     throw new IllegalArgumentException("O estado AGUARDANDO_SELECAO_PERFIL exige que não haja troca de senha pendente.");
                 }
@@ -59,8 +59,8 @@ public record SnapshotSessao(
                 if (contextoAtivo != null) {
                     throw new IllegalArgumentException("Não pode haver contexto ativo antes da seleção.");
                 }
-            }
-            case ATIVA -> {
+                break;
+            case ATIVA:
                 if (trocaSenhaPendente) {
                     throw new IllegalArgumentException("Não pode haver sessão ativa com pendência de senha.");
                 }
@@ -76,7 +76,9 @@ public record SnapshotSessao(
                 if (!contextosDisponiveis.contains(contextoAtivo)) {
                     throw new SecurityException("O contexto ativo deve constar nos contextos disponíveis.");
                 }
-            }
+                break;
+            default:
+                throw new IllegalArgumentException("Estado de sessão inválido.");
         }
     }
 
