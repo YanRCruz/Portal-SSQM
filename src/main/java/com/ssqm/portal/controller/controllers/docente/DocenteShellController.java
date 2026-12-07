@@ -45,4 +45,10 @@ public class DocenteShellController extends ShellController {
     public void abrirLancamentoFreq() {
         navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_FREQUENCIA, true);
     }
+    public void irParaAvisos(){
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.AVISOS);
+    }
+    public void irParaPerfilDocente(){
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.PERFIL_DOCENTE);
+    }
 }

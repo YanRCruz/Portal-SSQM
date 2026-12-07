@@ -40,8 +40,7 @@
                         <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnPerfilButtonClick" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="10.0" VBox.vgrow="ALWAYS">
@@ -62,8 +61,7 @@
                         <Button fx:id="btnHome" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHomeButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Início" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0" VBox.vgrow="ALWAYS">
@@ -75,8 +73,7 @@
                         <Button fx:id="btnBoletim" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnBoletimButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Boletim" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0" VBox.vgrow="ALWAYS">
@@ -88,8 +85,7 @@
                         <Button fx:id="btnHorarios" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHorariosButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Horários" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0" VBox.vgrow="ALWAYS">
@@ -101,8 +97,7 @@
                         <Button fx:id="btnHistorico" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnHistoricoButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Histórico" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0" VBox.vgrow="ALWAYS">
@@ -114,8 +109,7 @@
                         <Button fx:id="btnMatricula" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnMatriculaButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Matrícula" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="378.0" minWidth="0.0" spacing="12.0" VBox.vgrow="ALWAYS">
@@ -140,8 +134,7 @@
                         <Button fx:id="btnSair" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnSairButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 16; -fx-font-weight: bold;" text="Sair" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </Button>
+                           </cursor></Button>
                      </children>
                   </HBox>
                </children>

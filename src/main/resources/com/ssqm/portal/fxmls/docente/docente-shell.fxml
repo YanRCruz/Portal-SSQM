@@ -37,7 +37,7 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
-                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
+                        <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnPerfilButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor></Button>
@@ -118,7 +118,7 @@
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-exclamation-triangle" iconSize="20" wrappingWidth="25.0" />
-                        <Button fx:id="btnAvisos" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Avisos" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
+                        <Button fx:id="btnAvisos" alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnAvisosButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-font-size: 15; -fx-font-weight: bold;" text="Avisos" textFill="#f0f0eb" HBox.hgrow="ALWAYS">
                            <cursor>
                               <Cursor fx:constant="HAND" />
                            </cursor></Button>

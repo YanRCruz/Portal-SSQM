@@ -5,14 +5,15 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
-<?import javafx.scene.effect.DropShadow?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
-<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="450.0" spacing="15.0" style="-fx-background-color: #F0F0EB;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.SelecionarPerfilView">
+<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308"
+      minHeight="-Infinity" minWidth="-Infinity" prefHeight="300.0" prefWidth="450.0" spacing="15.0"
+      style="-fx-background-color: #F0F0EB;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.ssqm.portal.view.views.SelecionarPerfilView">
    <children>
       <Label text="Selecione o seu tipo de perfil" textFill="#181818">
          <font>
@@ -22,68 +23,24 @@
             <Insets top="20.0" />
          </VBox.margin>
       </Label>
-      <ScrollPane fitToHeight="true" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="420.0" style="-fx-background-color: #F0F0EB; -fx-background: #F0F0EB;" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+
+      <ScrollPane fitToHeight="true" minHeight="-Infinity" minWidth="-Infinity" prefHeight="140.0" prefWidth="420.0"
+                  style="-fx-background-color: #F0F0EB; -fx-background: #F0F0EB;" vbarPolicy="NEVER" VBox.vgrow="ALWAYS">
          <content>
-            <HBox alignment="CENTER" minWidth="-Infinity" prefHeight="120.0" prefWidth="418.0" spacing="20.0" style="-fx-background-color: #F0F0EB;">
+            <HBox fx:id="containerPerfis" alignment="CENTER" minWidth="-Infinity" prefHeight="120.0" prefWidth="418.0"
+                  spacing="20.0" style="-fx-background-color: #F0F0EB;">
                <padding>
                   <Insets bottom="10.0" left="15.0" right="15.0" top="10.0" />
                </padding>
-               <children>
-                  <Button fx:id="btnDiscente" alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onDiscenteButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Discente" textFill="#000000" HBox.hgrow="NEVER">
-                     <effect>
-                        <DropShadow offsetY="4.0">
-                           <color>
-                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                           </color>
-                        </DropShadow>
-                     </effect>
-                     <cursor>
-                        <Cursor fx:constant="HAND" />
-                     </cursor>
-                     <font>
-                        <Font name="Yu Gothic UI Regular" size="12.0" />
-                     </font>
-                     <graphic>
-                        <FontIcon iconColor="#000000" iconLiteral="fas-user-graduate" iconSize="45" wrappingWidth="36.0" />
-                     </graphic>
-                  </Button>
-                  <Button fx:id="btnDocente" alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onDocenteButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="Docente" textFill="#000000" HBox.hgrow="NEVER">
-                     <effect>
-                        <DropShadow offsetY="4.0">
-                           <color>
-                              <Color red="0.7254902124404907" green="0.7254902124404907" blue="0.7254902124404907" />
-                           </color>
-                        </DropShadow>
-                     </effect>
-                     <cursor>
-                        <Cursor fx:constant="HAND" />
-                     </cursor>
-                     <graphic>
-                        <FontIcon iconColor="#000000" iconLiteral="fas-chalkboard-teacher" iconSize="45" wrappingWidth="54.25" />
-                     </graphic>
-                  </Button>
-                  <Button fx:id="btnTAE" alignment="BOTTOM_CENTER" contentDisplay="TOP" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#onTAEButtonClick" prefHeight="92.0" prefWidth="100.0" style="-fx-background-color: #F0F0EB; -fx-background-radius: 8;" text="TAE" textFill="#000000" HBox.hgrow="NEVER">
-                     <effect>
-                        <DropShadow offsetY="4.0">
-                           <color>
-                              <Color red="0.7200000286102295" green="0.7200000286102295" blue="0.7200000286102295" />
-                           </color>
-                        </DropShadow>
-                     </effect>
-                     <cursor>
-                        <Cursor fx:constant="HAND" />
-                     </cursor>
-                     <graphic>
-                        <FontIcon iconColor="#000000" iconLiteral="far-address-card" iconSize="45" />
-                     </graphic>
-                  </Button>
-               </children>
             </HBox>
          </content>
       </ScrollPane>
+
       <HBox alignment="BOTTOM_RIGHT" minHeight="-Infinity" minWidth="-Infinity" prefHeight="35.0" prefWidth="100.0" spacing="10.0">
          <children>
-            <Button mnemonicParsing="false" onAction="#onCancelarButtonClick" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #F0F0EB; -fx-border-color: #979696;" text="Cancelar" textFill="#1f2937">
+            <Button mnemonicParsing="false" onAction="#onCancelarButtonClick"
+                    style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #F0F0EB; -fx-border-color: #979696;"
+                    text="Cancelar" textFill="#1f2937">
                <font>
                   <Font name="Yu Gothic UI Regular" size="14.0" />
                </font>
@@ -91,7 +48,9 @@
                   <Cursor fx:constant="HAND" />
                </cursor>
             </Button>
-            <Button mnemonicParsing="false" onAction="#OnEntrarButtonClick" style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #E0EBFF; -fx-border-color: #3174FF;" text="Entrar" textFill="#1f2937">
+            <Button fx:id="btnEntrar" mnemonicParsing="false" onAction="#OnEntrarButtonClick"
+                    style="-fx-background-radius: 20; -fx-border-radius: 20; -fx-background-color: #E0EBFF; -fx-border-color: #3174FF;"
+                    text="Entrar" textFill="#1f2937">
                <font>
                   <Font name="Yu Gothic UI Regular" size="14.0" />
                </font>
