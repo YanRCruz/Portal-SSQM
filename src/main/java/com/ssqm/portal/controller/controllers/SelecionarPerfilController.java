@@ -14,10 +14,10 @@ public class SelecionarPerfilController {
     private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
 
-    // Já começa com DISCENTE e DOCENTE por padrão, mas pode ser alterado pelo LoginController
     private List<TipoPerfil> perfisDisponiveis = List.of(
             TipoPerfil.DISCENTE,
-            TipoPerfil.DOCENTE
+            TipoPerfil.DOCENTE,
+            TipoPerfil.TAE
     );
 
     public SelecionarPerfilController(NavegadorTelas navegador, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
@@ -43,16 +43,16 @@ public class SelecionarPerfilController {
         navegador.irParaTela(TelaDestino.DOCENTE_SHELL);
         encerrar();
     }
+    public void entrarTAE(){
+        navegador.irParaTela(TelaDestino.TAE_SHELL);
+        encerrar();
+    }
 
     public void encerrar() {
         navegadorJanelas.fecharJanela(JanelaDestino.SELECIONAR_PERFIL);
     }
 
-    public void informarIndisponibilidade() {
-        exibidor.exibirInfo("Querida Samantha, perdoe-nos!", "B e C ainda estão desenvolvendo essa área!");
-    }
-
     public void alertarAusenciaPreenchimento() {
-        exibidor.exibirAviso("Querida Samantha, atenção!", "Antes de clicar em entrar, você deve escolher um perfil!");
+        exibidor.exibirAviso("Caro usuario, atenção!", "Antes de clicar em entrar, você deve escolher um perfil!");
     }
 }

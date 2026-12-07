@@ -13,7 +13,6 @@ public class DiscenteShellController extends ShellController {
         super(navegador, exibidor);
         this.navegadorSubTelas = navegadorSubTelas;
     }
-
     public void acessarBoletim() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.BOLETIM);
     }
@@ -25,10 +24,6 @@ public class DiscenteShellController extends ShellController {
     public void telaInicial() {
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.DISCENTE_HOME);
     }
-
-   // public void cancelarMatriculaProf() {
-       // navegadorJanelas.abrirJanela(JanelaDestino.CRIAR_TURMA, true);
-   // }
     
     public void acessarHistorico(){
         navegadorSubTelas.mudarSubTelaCentral(SubTelaDiscenteDestino.HISTORICO);
