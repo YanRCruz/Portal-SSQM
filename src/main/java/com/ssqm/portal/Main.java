@@ -80,6 +80,8 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+
 public class Main extends Application {
     boolean erroInicio;
     Exception mensagemErroInicio;
@@ -89,7 +91,13 @@ public class Main extends Application {
     
     @Override
     public void init() {
-        this.daos = GerenciadorDados.criar(ModoPersistencia.ARQUIVO_CSV);
+        try {
+            this.daos = GerenciadorDados.criar(ModoPersistencia.ARQUIVO_CSV);
+
+        } catch (IOException e) {
+            erroInicio = true;
+            mensagemErroInicio = e;
+        }
     }
 
 

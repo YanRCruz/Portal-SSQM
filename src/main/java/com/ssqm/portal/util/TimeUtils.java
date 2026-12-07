@@ -23,8 +23,16 @@ public final class TimeUtils {
         return LocalDate.now(CLOCK);
     }
 
+    public static LocalDate hoje(Clock clock) {
+        return LocalDate.now(clock);
+    }
+
     public static LocalDateTime agora() {
         return LocalDateTime.now(CLOCK);
+    }
+
+    public static LocalDateTime agora(Clock clock) {
+        return LocalDateTime.now(clock);
     }
 
     public static OffsetDateTime agoraComOffset() {
