@@ -1,6 +1,80 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
 
+<BorderPane style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.ssqm.portal.view.views.tae.OfertaTurmasView">
+   <top>
+      <VBox spacing="15.0" BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="15.0" left="25.0" right="25.0" top="25.0" />
+         </padding>
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="15.0">
+               <children>
+                  <Label maxWidth="1.7976931348623157E308" text="Oferta de Turmas" HBox.hgrow="ALWAYS">
+                     <font>
+                        <Font name="Tahoma Bold" size="22.0" />
+                     </font>
+                  </Label>
+                  <Button fx:id="btnCriarTurmas" mnemonicParsing="false" onAction="#onCriarTurmasClick"
+                          prefHeight="36.0"
+                          style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;"
+                          text="+ Criar Turmas">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
+               </children>
+            </HBox>
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" />
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <TextField fx:id="txtBuscaTurma" prefHeight="36.0" promptText="Buscar por código da turma ou código da disciplina..." HBox.hgrow="ALWAYS" />
+                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick"
+                          prefHeight="36.0" prefWidth="110.0"
+                          style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;"
+                          text="Buscar">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
+                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick"
+                          prefHeight="36.0" prefWidth="110.0"
+                          style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;"
+                          text="Remover">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+   </top>
+
+   <center>
+      <TableView fx:id="tabelaTurmas" BorderPane.alignment="CENTER">
+         <columns>
+            <TableColumn fx:id="colCodigoTurma" prefWidth="130.0" text="Código Turma" />
+            <TableColumn fx:id="colCodigoDisciplina" prefWidth="150.0" text="Cód. Disciplina" />
+            <TableColumn fx:id="colSemestre" prefWidth="120.0" text="Semestre" />
+            <TableColumn fx:id="colHorario" prefWidth="180.0" text="Horário" />
+            <TableColumn fx:id="colVagas" prefWidth="100.0" text="Vagas" />
+         </columns>
+         <BorderPane.margin>
+            <Insets bottom="25.0" left="25.0" right="25.0" />
+         </BorderPane.margin>
+      </TableView>
+   </center>
+</BorderPane>

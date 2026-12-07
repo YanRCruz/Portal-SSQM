@@ -82,7 +82,6 @@ public class SelecionarPerfilView {
         sombra.setColor(Color.color(0.725, 0.725, 0.725));
         btn.setEffect(sombra);
 
-        // Aplica o estilo inicial desmarcado (#f0f0eb e #000000)
         aplicarEstilo(btn, false);
 
         btn.setOnAction(event -> selecionarPerfil(btn, tipo));
@@ -109,7 +108,7 @@ public class SelecionarPerfilView {
         switch (tipoSelecionado) {
             case DISCENTE -> controller.entrarDiscente();
             case DOCENTE -> controller.entrarDocente();
-            case TAE -> controller.informarIndisponibilidade();
+            case TAE -> controller.entrarTAE();
         }
     }
     private void selecionarPerfil(Button botao, TipoPerfil tipo) {
