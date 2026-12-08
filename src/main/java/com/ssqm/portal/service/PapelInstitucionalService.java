@@ -1,8 +1,9 @@
+
 package com.ssqm.portal.service;
+
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.Year;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -11,17 +12,16 @@ import com.ssqm.portal.dao.interfaces.CampusDAO;
 import com.ssqm.portal.dao.interfaces.CursoDAO;
 import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
 import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.dao.interfaces.MandatoGestaoDAO;
 import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
 import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
+import com.ssqm.portal.dao.interfaces.SetorDAO;
 import com.ssqm.portal.dao.interfaces.UsuarioDAO;
 import com.ssqm.portal.model.entities.*;
 import com.ssqm.portal.model.enums.Cargo;
 import com.ssqm.portal.model.enums.EscopoGestao;
 import com.ssqm.portal.model.enums.FuncaoGestao;
-import com.ssqm.portal.model.enums.PerfilAcesso;
-import com.ssqm.portal.model.enums.SituacaoDiscente;
 import com.ssqm.portal.model.enums.SituacaoFuncional;
-import com.ssqm.portal.model.enums.TipoSetor;
 import com.ssqm.portal.model.enums.Titulacao;
 import com.ssqm.portal.model.enums.VinculoDocente;
 import com.ssqm.portal.model.valueobjects.*;
@@ -35,20 +35,28 @@ public class PapelInstitucionalService {
     private final DepartamentoDAO departamentoDAO;
     private final CampusDAO campusDAO;
     private final DisciplinaDAO disciplinaDAO;
+    private final SetorDAO setorDAO;
+    private final MandatoGestaoDAO mandatoGestaoDAO;
     private final AutorizacaoService autorizacaoService;
     private final Clock clock;
 
-    public PapelInstitucionalService(PapelInstitucionalDAO papelInstitucionalDAO,
-                                     UsuarioDAO usuarioDAO, CursoDAO cursoDAO,
-                                     MatrizCurricularDAO matrizCurricularDAO,
-                                     DepartamentoDAO departamentoDAO,
-                                     CampusDAO campusDAO, DisciplinaDAO disciplinaDAO,
-                                     AutorizacaoService autorizacaoService,
-                                     Clock clock) {
+    public PapelInstitucionalService(
+            PapelInstitucionalDAO papelInstitucionalDAO,
+            UsuarioDAO usuarioDAO,
+            CursoDAO cursoDAO,
+            MatrizCurricularDAO matrizCurricularDAO,
+            DepartamentoDAO departamentoDAO,
+            CampusDAO campusDAO,
+            DisciplinaDAO disciplinaDAO,
+            AutorizacaoService autorizacaoService,
+            Clock clock,
+            SetorDAO setorDAO,
+            MandatoGestaoDAO mandatoGestaoDAO) {
 
         if (papelInstitucionalDAO == null || usuarioDAO == null || campusDAO == null
                 || departamentoDAO == null || cursoDAO == null || matrizCurricularDAO == null
-                || disciplinaDAO == null || autorizacaoService == null || clock == null) {
+                || disciplinaDAO == null || setorDAO == null || mandatoGestaoDAO == null
+                || autorizacaoService == null || clock == null) {
             throw new IllegalArgumentException("Todas as dependências do PapelInstitucionalService devem ser informadas.");
         }
 
@@ -59,6 +67,8 @@ public class PapelInstitucionalService {
         this.departamentoDAO = departamentoDAO;
         this.campusDAO = campusDAO;
         this.disciplinaDAO = disciplinaDAO;
+        this.setorDAO = setorDAO;
+        this.mandatoGestaoDAO = mandatoGestaoDAO;
         this.autorizacaoService = autorizacaoService;
         this.clock = clock;
     }
@@ -86,26 +96,28 @@ public class PapelInstitucionalService {
 
         for (Discente existente : papelInstitucionalDAO.listarApenasDiscentes()) {
             if (existente.getIdUsuario().equals(usuario.getId()) && existente.isAtivo()) {
-                Optional<MatrizCurricular> matrizExistente = matrizCurricularDAO.buscarPorId(existente.getMatrizCurricularId());
-                if (matrizExistente.isPresent() && matrizExistente.get().getCursoId().equals(curso.getId())) {
+                Optional<MatrizCurricular> matrizExistente =
+                        matrizCurricularDAO.buscarPorId(existente.getMatrizCurricularId());
+
+                if (matrizExistente.isPresent()
+                        && matrizExistente.get().getCursoId().equals(curso.getId())) {
                     throw new IllegalStateException("O usuário já possui vínculo discente ativo neste curso.");
                 }
             }
         }
 
-        LocalDate hoje = LocalDate.now(clock);
+        LocalDateTime dataHora = LocalDateTime.now(clock);
+
         Discente discente = new Discente(
                 numeroMatricula.trim(),
                 usuario.getId(),
-                hoje.atTime(LocalTime.now()),
+                dataHora,
                 ingresso,
                 matriz.getId());
 
         papelInstitucionalDAO.salvar(discente);
         return discente;
     }
-
-
 
     public void registrarConclusao(String matricula, PeriodoLetivo periodo, RegistroConclusao dados) {
         autorizacaoService.exigirSessaoAtiva();
@@ -115,7 +127,6 @@ public class PapelInstitucionalService {
         }
 
         Discente discente = obterDiscente(matricula);
-
         discente.registrarConclusao(dados, periodo);
         papelInstitucionalDAO.atualizar(discente);
     }
@@ -124,6 +135,7 @@ public class PapelInstitucionalService {
         autorizacaoService.exigirSessaoAtiva();
 
         Discente discente = obterDiscente(matricula);
+
         if (!discente.isAtivo()) {
             throw new IllegalStateException("Apenas discentes com vínculo ativo podem solicitar trancamento.");
         }
@@ -136,6 +148,7 @@ public class PapelInstitucionalService {
         autorizacaoService.exigirSessaoAtiva();
 
         Discente discente = obterDiscente(matricula);
+
         if (discente.isAtivo()) {
             throw new IllegalStateException("O discente já possui vínculo ativo.");
         }
@@ -150,8 +163,8 @@ public class PapelInstitucionalService {
         if (periodo == null) {
             throw new IllegalArgumentException("O período letivo do jubilamento deve ser informado.");
         }
-        Discente discente = obterDiscente(matricula);
 
+        Discente discente = obterDiscente(matricula);
         discente.jubilar(periodo);
         papelInstitucionalDAO.atualizar(discente);
     }
@@ -164,23 +177,22 @@ public class PapelInstitucionalService {
         }
 
         Discente discente = obterDiscente(matricula);
-
         discente.desligar(periodo);
         papelInstitucionalDAO.atualizar(discente);
     }
 
     public void registrarAtividadeExtra(String matricula, AproveitamentoCH atividadeExtra) {
         autorizacaoService.exigirSessaoAtiva();
+
         if (atividadeExtra == null) {
             throw new IllegalArgumentException("Os dados da atividade complementar devem ser informados.");
         }
 
         Discente discente = obterDiscente(matricula);
+
         if (!discente.isAtivo()) {
-            throw new IllegalStateException("Não é possível registrar aproveitamento de carga horaria para discente inativo.");
+            throw new IllegalStateException("Não é possível registrar aproveitamento de carga horária para discente inativo.");
         }
-
-
 
         discente.adicionarAproveitamento(atividadeExtra);
         papelInstitucionalDAO.atualizar(discente);
@@ -204,15 +216,16 @@ public class PapelInstitucionalService {
             throw new IllegalArgumentException("Já existe um servidor cadastrado com esse SIAPE.");
         }
 
-        Departamento departamento = obterDepartamentoAtivo(departamentoId);
+        obterDepartamentoAtivo(departamentoId);
 
-        LocalDate hoje = LocalDate.now(clock);
-        Docente docente = new Docente(usuario.getId(),
-                hoje.atTime(LocalTime.now()),
+        Docente docente = new Docente(
+                usuario.getId(),
+                LocalDateTime.now(clock),
                 siape,
-                SituacaoFuncional.ATIVO, vinculo,
+                SituacaoFuncional.ATIVO,
+                vinculo,
                 titulacao,
-                departamentoId);
+                departamentoId.trim());
 
         papelInstitucionalDAO.salvar(docente);
         return docente;
@@ -220,13 +233,19 @@ public class PapelInstitucionalService {
 
     public void adicionarHabilitacaoDocente(String siapeDocente, HabilitacaoDocente habilitacao) {
         autorizacaoService.exigirSessaoAtiva();
+
         if (habilitacao == null) {
             throw new IllegalArgumentException("A habilitação docente deve ser informada.");
         }
 
         Docente docente = obterDocente(siapeDocente);
+
         if (!docente.isAtivo()) {
             throw new IllegalStateException("Não é possível adicionar habilitação a um docente inativo.");
+        }
+
+        if (docentePossuiHabilitacao(docente, habilitacao)) {
+            throw new IllegalArgumentException("Essa habilitação já está vinculada ao docente.");
         }
 
         docente.adicionarHabilitacao(habilitacao);
@@ -235,13 +254,19 @@ public class PapelInstitucionalService {
 
     public void inativarHabilitacaoDocente(String siapeDocente, HabilitacaoDocente habilitacao) {
         autorizacaoService.exigirSessaoAtiva();
+
         if (habilitacao == null) {
             throw new IllegalArgumentException("A habilitação docente deve ser informada.");
         }
 
         Docente docente = obterDocente(siapeDocente);
+
         if (!docente.isAtivo()) {
-            throw new IllegalStateException("Não é possível adicionar habilitação a um docente inativo.");
+            throw new IllegalStateException("Não é possível inativar habilitação de um docente inativo.");
+        }
+
+        if (!docentePossuiHabilitacao(docente, habilitacao)) {
+            throw new IllegalArgumentException("A habilitação informada não pertence a esse docente.");
         }
 
         docente.inativarHabilitacao(habilitacao);
@@ -250,34 +275,34 @@ public class PapelInstitucionalService {
 
     public void promoverTitulacao(String siapeDocente, Titulacao titulacao) {
         autorizacaoService.exigirSessaoAtiva();
+
         if (titulacao == null) {
-            throw new IllegalArgumentException("A habilitação docente deve ser informada.");
+            throw new IllegalArgumentException("A titulação do docente deve ser informada.");
         }
 
         Docente docente = obterDocente(siapeDocente);
+
         if (!docente.isAtivo()) {
-            throw new IllegalStateException("Não é possível adicionar habilitação a um docente inativo.");
+            throw new IllegalStateException("Não é possível alterar a titulação de um docente inativo.");
         }
 
         docente.promoverTitulacao(titulacao);
         papelInstitucionalDAO.atualizar(docente);
     }
 
-    public void transferirPara(String siapeDocente, String departamentiId) {
+    public void transferirPara(String siapeDocente, String departamentoId) {
         autorizacaoService.exigirSessaoAtiva();
-        if (departamentiId == null) {
-            throw new IllegalArgumentException("A habilitação docente deve ser informada.");
-        }
+        obterDepartamentoAtivo(departamentoId);
 
         Docente docente = obterDocente(siapeDocente);
+
         if (!docente.isAtivo()) {
-            throw new IllegalStateException("Não é possível adicionar habilitação a um docente inativo.");
+            throw new IllegalStateException("Não é possível transferir um docente inativo.");
         }
 
-        docente.transferirParaDepartamento(departamentiId);
+        docente.transferirParaDepartamento(departamentoId.trim());
         papelInstitucionalDAO.atualizar(docente);
     }
-
 
     public TAE vincularTae(
             CPF cpfUsuario,
@@ -290,38 +315,58 @@ public class PapelInstitucionalService {
         autorizacaoService.exigirSessaoAtiva();
         Usuario usuario = obterUsuarioAtivo(cpfUsuario);
 
-        if (siape == null || cargo == null || setorId == null) {
-            throw new IllegalArgumentException("SIAPE, cargo e setor do TAE devem ser informados.");
+        if (siape == null || cargo == null) {
+            throw new IllegalArgumentException("SIAPE e cargo do TAE devem ser informados.");
         }
+
+        validarTexto(setorId, "O identificador do setor");
 
         if (papelInstitucionalDAO.buscarPorId(siape.valor()).isPresent()) {
             throw new IllegalArgumentException("Já existe um servidor cadastrado com esse SIAPE.");
         }
 
         Campus campus = obterCampusAtivo(campusId);
+        Setor setor = obterSetorAtivo(setorId);
+
+        if (!setor.getCampusId().equals(campus.getId())) {
+            throw new IllegalArgumentException("O setor informado não pertence ao campus do TAE.");
+        }
+
+        TAE tae = new TAE(
+                usuario.getId(),
+                LocalDateTime.now(clock),
+                siape,
+                SituacaoFuncional.ATIVO,
+                cargo,
+                setor.getId());
 
         if (cursoVinculadoId != null && !cursoVinculadoId.trim().isEmpty()) {
             Curso curso = obterCursoAtivo(cursoVinculadoId);
+
             if (!curso.getCampusId().equals(campus.getId())) {
                 throw new IllegalArgumentException("O curso vinculado não pertence ao campus do TAE.");
             }
-        }
 
-        LocalDate hoje = LocalDate.now(clock);
-        TAE tae = new TAE(usuario.getId(),hoje.atTime(LocalTime.now()), siape, SituacaoFuncional.ATIVO, cargo, setorId);
+            tae.alocarEm(curso.getId());
+        }
 
         papelInstitucionalDAO.salvar(tae);
         return tae;
     }
 
-    public void alocarTae(String siape,String cursoId) {
+    public void alocarTae(String siape, String cursoId) {
         autorizacaoService.exigirSessaoAtiva();
-        if (cursoId == null) {
-            throw new IllegalArgumentException("O novo setor deve ser informado.");
-        }
+        validarTexto(cursoId, "O curso");
 
         TAE servidor = obterTae(siape);
-        servidor.alocarEm(cursoId);
+        Curso curso = obterCursoAtivo(cursoId);
+        Setor setor = obterSetorAtivo(servidor.getSetorId());
+
+        if (!curso.getCampusId().equals(setor.getCampusId())) {
+            throw new IllegalArgumentException("O curso não pertence ao mesmo campus do setor do TAE.");
+        }
+
+        servidor.alocarEm(curso.getId());
         papelInstitucionalDAO.atualizar(servidor);
     }
 
@@ -348,172 +393,263 @@ public class PapelInstitucionalService {
         if (!servidor.isAtivo()) {
             throw new IllegalStateException("Não é possível atribuir mandato de gestão a servidor inativo.");
         }
-        if (funcao == null || portariaNomeacao == null || dataInicio == null || unidade == null) {
-            throw new IllegalArgumentException("Função, escopo, unidade e data de início do mandato devem ser informados.");
+
+        if (funcao == null || portariaNomeacao == null || dataInicio == null
+                || dataFim == null || unidade == null) {
+            throw new IllegalArgumentException("Função, unidade, portaria e datas de início e fim do mandato devem ser informadas.");
         }
+
         validarTexto(portariaNomeacao, "A portaria de designação");
 
-        if (dataFim != null && dataFim.isBefore(dataInicio)) {
+        if (funcao.isSomenteDocente() && !(servidor instanceof Docente)) {
+            throw new IllegalArgumentException("A função de gestão informada só pode ser ocupada por docente.");
+        }
+
+        if (unidade.escopo() != funcao.getEscopo()) {
+            throw new IllegalArgumentException("O escopo da unidade não corresponde à função de gestão.");
+        }
+
+        validarUnidadePorEscopo(unidade);
+
+        if (dataFim.isBefore(dataInicio)) {
             throw new IllegalArgumentException("A data de término do mandato não pode ser anterior ao início.");
         }
 
-        MandatoGestao mandato = new MandatoGestao( servidorId,
-                 unidade,
-                 funcao,
-                 portariaNomeacao,
-                 dataInicio,
-                 dataFim,
-                 dataEncerramento);
+        if (dataEncerramento != null && (dataEncerramento.isBefore(dataInicio) || dataEncerramento.isAfter(dataFim))) {
+            throw new IllegalArgumentException("A data de encerramento deve estar dentro do período do mandato.");
+        }
 
-        papelInstitucionalDAO.atualizar(servidor);
+        MandatoGestao mandato = new MandatoGestao(
+                servidor.getId(),
+                unidade,
+                funcao,
+                portariaNomeacao.trim(),
+                dataInicio,
+                dataFim,
+                dataEncerramento);
+
+        mandatoGestaoDAO.salvar(mandato);
         return mandato;
     }
 
     public List<PapelInstitucional> listarPapeisPorUsuario(String usuarioId) {
         autorizacaoService.exigirSessaoAtiva();
         validarTexto(usuarioId, "O identificador do usuário");
+
         return new ArrayList<>(papelInstitucionalDAO.listarPorUsuario(usuarioId.trim()));
     }
-
 
     private Usuario obterUsuarioAtivo(CPF cpf) {
         if (cpf == null) {
             throw new IllegalArgumentException("O CPF do usuário deve ser informado.");
         }
-        java.util.Optional<Usuario> resultadoUsuario = usuarioDAO.buscarPorCpf(cpf.numero());
+
+        Optional<Usuario> resultadoUsuario = usuarioDAO.buscarPorCpf(cpf.numero());
+
         if (!resultadoUsuario.isPresent()) {
             throw new IllegalArgumentException("Usuário não encontrado para o CPF informado.");
         }
+
         Usuario usuario = resultadoUsuario.get();
 
         if (!usuario.isAtivo()) {
             throw new IllegalStateException("Não é possível criar vínculo institucional para usuário inativo.");
         }
+
         return usuario;
     }
 
     private Discente obterDiscente(String matricula) {
         validarTexto(matricula, "A matrícula do discente");
-        for (Discente d : papelInstitucionalDAO.listarApenasDiscentes()) {
-            if (d.getId().equals(matricula.trim())) {
-                return d;
+
+        for (Discente discente : papelInstitucionalDAO.listarApenasDiscentes()) {
+            if (discente.getId().equals(matricula.trim())) {
+                return discente;
             }
         }
+
         throw new IllegalArgumentException("Discente não encontrado: " + matricula);
     }
 
     private Docente obterDocente(String siape) {
         validarTexto(siape, "O SIAPE do docente");
-        for (Docente d : papelInstitucionalDAO.listarApenasDocentes()) {
-            if (d.getId().equals(siape.trim())) {
-                return d;
+
+        for (Docente docente : papelInstitucionalDAO.listarApenasDocentes()) {
+            if (docente.getId().equals(siape.trim())) {
+                return docente;
             }
         }
+
         throw new IllegalArgumentException("Docente não encontrado: " + siape);
     }
 
     private TAE obterTae(String taeId) {
         validarTexto(taeId, "O identificador do TAE");
 
-        TAE tae = null;
-
-        for (TAE t: papelInstitucionalDAO.listarApenasTAEs()) {
-            if (t.getId().equals(taeId.trim())) {
-                tae = t;
+        for (TAE tae : papelInstitucionalDAO.listarApenasTAEs()) {
+            if (tae.getId().equals(taeId.trim())) {
+                return tae;
             }
         }
 
-        if (tae== null) {
-            throw new IllegalArgumentException("TAE não encontrado: " + taeId);
-        }
-
-        return tae;
+        throw new IllegalArgumentException("TAE não encontrado: " + taeId);
     }
 
     private Servidor obterServidor(String siape) {
         validarTexto(siape, "O SIAPE do servidor");
-        java.util.Optional<PapelInstitucional> resultadoPapel = papelInstitucionalDAO.buscarPorId(siape.trim());
+
+        Optional<PapelInstitucional> resultadoPapel =
+                papelInstitucionalDAO.buscarPorId(siape.trim());
+
         if (!resultadoPapel.isPresent()) {
             throw new IllegalArgumentException("Servidor não encontrado: " + siape);
         }
+
         PapelInstitucional papel = resultadoPapel.get();
 
         if (!(papel instanceof Servidor)) {
             throw new IllegalArgumentException("O vínculo informado não pertence a um servidor (Docente ou TAE).");
         }
+
         return (Servidor) papel;
     }
 
     private Campus obterCampusAtivo(String campusId) {
         validarTexto(campusId, "O identificador do campus");
-        java.util.Optional<Campus> resultadoCampus = campusDAO.buscarPorId(campusId.trim());
+
+        Optional<Campus> resultadoCampus = campusDAO.buscarPorId(campusId.trim());
+
         if (!resultadoCampus.isPresent()) {
             throw new IllegalArgumentException("Campus não encontrado: " + campusId);
         }
+
         Campus campus = resultadoCampus.get();
+
         if (!campus.isAtivo()) {
             throw new IllegalStateException("O campus informado está inativo.");
         }
+
         return campus;
     }
 
     private Departamento obterDepartamentoAtivo(String departamentoId) {
         validarTexto(departamentoId, "O identificador do departamento");
-        java.util.Optional<Departamento> resultadoDepartamento = departamentoDAO.buscarPorId(departamentoId.trim());
+
+        Optional<Departamento> resultadoDepartamento =
+                departamentoDAO.buscarPorId(departamentoId.trim());
+
         if (!resultadoDepartamento.isPresent()) {
             throw new IllegalArgumentException("Departamento não encontrado: " + departamentoId);
         }
-        Departamento depto = resultadoDepartamento.get();
-        if (!depto.isAtivo()) {
+
+        Departamento departamento = resultadoDepartamento.get();
+
+        if (!departamento.isAtivo()) {
             throw new IllegalStateException("O departamento informado está inativo.");
         }
-        return depto;
+
+        return departamento;
     }
 
     private Curso obterCursoAtivo(String cursoId) {
         validarTexto(cursoId, "O identificador do curso");
-        java.util.Optional<Curso> resultadoCurso = cursoDAO.buscarPorId(cursoId.trim());
+
+        Optional<Curso> resultadoCurso = cursoDAO.buscarPorId(cursoId.trim());
+
         if (!resultadoCurso.isPresent()) {
             throw new IllegalArgumentException("Curso não encontrado: " + cursoId);
         }
+
         Curso curso = resultadoCurso.get();
+
         if (!curso.isAtivo()) {
             throw new IllegalStateException("O curso informado está inativo.");
         }
+
         return curso;
     }
 
     private MatrizCurricular obterMatrizAtiva(String matrizId) {
         validarTexto(matrizId, "O identificador da matriz curricular");
-        java.util.Optional<MatrizCurricular> resultadoMatriz = matrizCurricularDAO.buscarPorId(matrizId.trim());
+
+        Optional<MatrizCurricular> resultadoMatriz =
+                matrizCurricularDAO.buscarPorId(matrizId.trim());
+
         if (!resultadoMatriz.isPresent()) {
             throw new IllegalArgumentException("Matriz curricular não encontrada: " + matrizId);
         }
+
         MatrizCurricular matriz = resultadoMatriz.get();
+
         if (!matriz.isAtivo()) {
             throw new IllegalStateException("A matriz curricular informada está inativa.");
         }
+
         return matriz;
     }
 
-    private void validarUnidadePorEscopo(EscopoGestao escopo, String unidadeId) {
-        switch (escopo) {
-            case REITORIA:
-            case CAMPUS:
-                obterCampusAtivo(unidadeId);
-                break;
-            case DEPARTAMENTO:
-                obterDepartamentoAtivo(unidadeId);
-                break;
-            case CURSO:
-                obterCursoAtivo(unidadeId);
-                break;
-            default:
-                if (!unidadeId.contains("_")) {
-                    throw new IllegalArgumentException("Identificador de setor inválido: " + unidadeId);
-                }
-                break;
+    private Setor obterSetorAtivo(String setorId) {
+        validarTexto(setorId, "O identificador do setor");
+
+        Optional<Setor> resultadoSetor = setorDAO.buscarPorId(setorId.trim());
+
+        if (!resultadoSetor.isPresent()) {
+            throw new IllegalArgumentException("Setor não encontrado: " + setorId);
         }
+
+        Setor setor = resultadoSetor.get();
+
+        if (!setor.isAtivo()) {
+            throw new IllegalStateException("O setor informado está inativo.");
+        }
+
+        obterCampusAtivo(setor.getCampusId());
+
+        return setor;
+    }
+
+    private void validarUnidadePorEscopo(UnidadeReferencia unidade) {
+        if (unidade == null || unidade.escopo() == null) {
+            throw new IllegalArgumentException("A unidade de gestão deve possuir um escopo válido.");
+        }
+
+        validarTexto(unidade.unidadeId(), "O identificador da unidade de gestão");
+
+        if (unidade.escopo() == EscopoGestao.REITORIA) {
+            Campus campus = obterCampusAtivo(unidade.unidadeId());
+
+            if (!campus.isReitoria()) {
+                throw new IllegalArgumentException("A unidade informada não é a Reitoria.");
+            }
+
+        } else if (unidade.escopo() == EscopoGestao.CAMPUS) {
+            obterCampusAtivo(unidade.unidadeId());
+
+        } else if (unidade.escopo() == EscopoGestao.DEPARTAMENTO) {
+            obterDepartamentoAtivo(unidade.unidadeId());
+
+        } else if (unidade.escopo() == EscopoGestao.CURSO) {
+            obterCursoAtivo(unidade.unidadeId());
+
+        } else if (unidade.escopo() == EscopoGestao.SETOR) {
+            obterSetorAtivo(unidade.unidadeId());
+
+        } else {
+            throw new IllegalArgumentException("O escopo da unidade de gestão é inválido.");
+        }
+    }
+
+    private boolean docentePossuiHabilitacao(
+            Docente docente,
+            HabilitacaoDocente habilitacao) {
+
+        for (HabilitacaoDocente habilitacaoAtual : docente.getHabilitacoes()) {
+            if (habilitacaoAtual.equals(habilitacao)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void validarTexto(String valor, String campo) {

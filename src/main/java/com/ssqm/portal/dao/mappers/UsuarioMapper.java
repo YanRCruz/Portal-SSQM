@@ -88,8 +88,7 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             return lerFormatoAntigo(colunas);
         }
 
-        if (colunas == null || colunas.length != CABECALHO.length
-                || !"USUARIO".equals(colunas[0])) {
+        if (colunas == null || colunas.length != CABECALHO.length || !"USUARIO".equals(colunas[0])) {
             throw new IllegalArgumentException("Registro de usuário inválido.");
         }
 

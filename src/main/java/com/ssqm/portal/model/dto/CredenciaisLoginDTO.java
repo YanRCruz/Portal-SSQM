@@ -2,7 +2,7 @@ package com.ssqm.portal.model.dto;
 
 import com.ssqm.portal.util.SecurityUtil;
 
-public record CredenciaisLoginDTO(String identificador, char[] senha) { // O char[] é uma recomendação oficial da Oracle.
+public record CredenciaisLoginDTO(String identificador, char[] senha) { /*O char[] é uma recomendação oficial da Oracle */ 
 
     public CredenciaisLoginDTO {
         if (identificador == null || identificador.isBlank()) {

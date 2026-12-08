@@ -3,8 +3,8 @@ package com.ssqm.portal.model.dto;
 import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.enums.TipoPapel;
 
-public record ContextoAcessoDTO(String papelId, TipoPapel tipoPapel, PerfilAcesso permissao,
-                                String unidadeId, String nomeUnidade, String rotuloExibicao) {
+public record ContextoAcessoDTO(String papelId, TipoPapel tipoPapel, PerfilAcesso permissao, String unidadeId,
+    String nomeUnidade, String rotuloExibicao) {
 
 
     public ContextoAcessoDTO {
