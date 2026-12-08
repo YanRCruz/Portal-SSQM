@@ -1,21 +1,54 @@
 package com.ssqm.portal.controller.controllers.docente;
 
 import com.ssqm.portal.controller.controllers.ShellController;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.SubTelaDocenteDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 
 public class DocenteShellController extends ShellController {
-    private final NavegadorTelas navegador;
     private final NavegadorSubTelas subNavegador;
     private final NavegadorJanelas navegadorJanelas;
-    private final ExibidorMensagem exibidor;
 
-    public DocenteShellController(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
-        this.navegador = navegador;
+    public DocenteShellController(NavegadorTelas navegador, NavegadorSubTelas subNavegador,
+            NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
+        super(navegador, exibidor);
         this.subNavegador = subNavegador;
         this.navegadorJanelas = navegadorJanelas;
-        this.exibidor = exibidor;
+    }
+
+    public void telaInicial() {
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.DOCENTE_HOME);
+    }
+
+    public void irParaHome() {
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.DOCENTE_HOME);
+    }
+
+    // public void irParaAvisos(){
+    // subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.AVISOS);
+    // }
+    public void irParaConteudo() {
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.CONTEUDO);
+    }
+
+    public void abrirLancamentoNotas() {
+        navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_NOTAS, true);
+    }
+
+    public void irParaTurmas() {
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.TURMAS);
+    }
+
+    public void abrirLancamentoFreq() {
+        navegadorJanelas.abrirJanela(JanelaDestino.LANCAMENTO_FREQUENCIA, true);
+    }
+    public void irParaAvisos(){
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.AVISOS);
+    }
+    public void irParaPerfilDocente(){
+        subNavegador.mudarSubTelaCentral(SubTelaDocenteDestino.PERFIL_DOCENTE);
     }
 }

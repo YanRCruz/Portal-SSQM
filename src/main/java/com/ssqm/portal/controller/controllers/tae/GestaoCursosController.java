@@ -1,14 +1,17 @@
 package com.ssqm.portal.controller.controllers.tae;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class GestaoCursosController {
     private final NavegadorSubTelas navegadorSubTelas;
+    private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
 
-    public GestaoCursosController(NavegadorSubTelas navegadorSubTelas, ExibidorMensagem exibidor) {
+    public GestaoCursosController(NavegadorSubTelas navegadorSubTelas, NavegadorJanelas navegadorJanelas, ExibidorMensagem exibidor) {
         this.navegadorSubTelas = navegadorSubTelas;
+        this.navegadorJanelas = navegadorJanelas;
         this.exibidor = exibidor;
     }
 }

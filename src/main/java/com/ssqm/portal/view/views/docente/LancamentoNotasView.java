@@ -1,6 +1,9 @@
 package com.ssqm.portal.view.views.docente;
 
 import com.ssqm.portal.controller.controllers.docente.LancamentoNotasController;
+import com.ssqm.portal.controller.navigation.navigators.ControllerParametrizado;
+import com.ssqm.portal.controller.navigation.parameters.LancamentoNotasNav;
+import com.ssqm.portal.view.navigation.loaders.ViewControllerParametrizado;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -20,7 +23,7 @@ import javafx.util.converter.DoubleStringConverter;
 import java.util.Arrays;
 import java.util.List;
 
-public class LancamentoNotasView {
+public class LancamentoNotasView implements ViewControllerParametrizado<LancamentoNotasNav> {
     private final LancamentoNotasController controller;
 
     @FXML private Button btnCancelar;
@@ -111,5 +114,10 @@ public class LancamentoNotasView {
                 linha[indice] = evento.getNewValue();
             }
         });
+    }
+
+    @Override
+    public LancamentoNotasController controladorParametrizado() {
+        return controller;
     }
 }
