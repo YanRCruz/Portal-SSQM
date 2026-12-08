@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="680.0" prefWidth="735.0" spacing="20.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:id="vBoxAvisos" alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="680.0" prefWidth="735.0" spacing="20.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
       <HBox alignment="CENTER" fillHeight="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" style="-fx-background-color: #c0c0c0;">
          <children>
@@ -38,7 +38,7 @@
                         <Insets left="15.0" />
                      </VBox.margin>
                   </Label>
-                  <ComboBox prefWidth="150.0">
+                  <ComboBox fx:id="cbxTurma" prefWidth="150.0">
                      <VBox.margin>
                         <Insets left="15.0" />
                      </VBox.margin>
@@ -57,7 +57,7 @@
                         <Insets left="15.0" />
                      </VBox.margin>
                      <children>
-                        <TextField prefHeight="23.0" prefWidth="305.0" />
+                        <TextField fx:id="txtTitulo" prefHeight="23.0" prefWidth="305.0" />
                      </children>
                   </HBox>
                </children>
@@ -74,14 +74,14 @@
                         <Insets left="15.0" />
                      </VBox.margin>
                      <children>
-                        <TextArea prefHeight="37.0" prefWidth="304.0" />
+                        <TextArea fx:id="txaMensagem" prefHeight="37.0" prefWidth="304.0" />
                      </children>
                   </HBox>
                </children>
             </VBox>
             <HBox alignment="BOTTOM_RIGHT" fillHeight="false" prefHeight="35.0" prefWidth="703.0">
                <children>
-                  <Button mnemonicParsing="false" style="-fx-background-color: #5caf5b; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Novo Aviso">
+                  <Button fx:id="btnAviso" mnemonicParsing="false" style="-fx-background-color: #5caf5b; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Adicionar aviso">
                      <HBox.margin>
                         <Insets bottom="5.0" right="15.0" />
                      </HBox.margin>

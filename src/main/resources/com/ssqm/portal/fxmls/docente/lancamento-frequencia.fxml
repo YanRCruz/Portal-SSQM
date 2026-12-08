@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="650.0" prefWidth="1024.0" spacing="25.0" style="-fx-background-color: #f0f0eb;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+<VBox fx:id="vboxLancamentoFreq" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="650.0" prefWidth="1024.0" spacing="25.0" style="-fx-background-color: #f0f0eb;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
    <children>
       <HBox fillHeight="false" prefHeight="100.0" prefWidth="200.0">
          <children>
@@ -36,7 +36,7 @@
                         <Font name="SansSerif Regular" size="15.0" />
                      </font>
                   </Label>
-                  <ComboBox prefHeight="25.0" prefWidth="271.0" />
+                  <ComboBox fx:id="cbxDisciplina" prefHeight="25.0" prefWidth="271.0" />
                </children>
             </VBox>
             <VBox layoutX="10.0" layoutY="10.0" prefHeight="75.0" prefWidth="1024.0">
@@ -46,14 +46,14 @@
                         <Font name="SansSerif Regular" size="15.0" />
                      </font>
                   </Label>
-                  <ComboBox prefHeight="25.0" prefWidth="271.0" />
+                  <ComboBox fx:id="cbxMes" prefHeight="25.0" prefWidth="271.0" />
                </children>
             </VBox>
          </children>
       </HBox>
       <HBox fillHeight="false" prefHeight="314.0" prefWidth="1024.0">
          <children>
-            <TableView prefHeight="306.0" prefWidth="1024.0" stylesheets="@../../styles/style.css">
+            <TableView fx:id="tblFrequencia" prefHeight="306.0" prefWidth="1024.0" stylesheets="@../../styles/style.css">
               <columns>
                 <TableColumn prefWidth="75.0" text="Matrícula" />
                 <TableColumn prefWidth="75.0" text="Aluno" />
@@ -72,12 +72,12 @@
       </HBox>
       <HBox alignment="BOTTOM_RIGHT" fillHeight="false" prefHeight="100.0" prefWidth="200.0">
          <children>
-            <Button alignment="BOTTOM_LEFT" contentDisplay="BOTTOM" mnemonicParsing="false" style="-fx-background-color: #c2c2c2; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Cancelar">
+            <Button fx:id="btnCancelar" alignment="BOTTOM_LEFT" contentDisplay="BOTTOM" mnemonicParsing="false" style="-fx-background-color: #c2c2c2; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Cancelar">
                <HBox.margin>
                   <Insets bottom="20.0" right="20.0" />
                </HBox.margin>
             </Button>
-            <Button alignment="BOTTOM_LEFT" contentDisplay="BOTTOM" layoutX="962.0" layoutY="77.0" mnemonicParsing="false" style="-fx-background-color: #5caf5b; -fx-background-radius: 20; -fx-text-fill: #f0f0eb; -fx-border-radius: 20;" text="Lançar">
+            <Button fx:id="btnLancar" alignment="BOTTOM_LEFT" contentDisplay="BOTTOM" layoutX="962.0" layoutY="77.0" mnemonicParsing="false" style="-fx-background-color: #5caf5b; -fx-background-radius: 20; -fx-text-fill: #f0f0eb; -fx-border-radius: 20;" text="Lançar">
                <HBox.margin>
                   <Insets bottom="20.0" right="20.0" />
                </HBox.margin>
