@@ -8,23 +8,34 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-
-<HBox alignment="CENTER" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #1C1C1C;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.LoginView">
+<HBox alignment="CENTER" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #1C1C1C;" stylesheets="@../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.LoginView">
    <children>
       <VBox alignment="CENTER" style="-fx-background-color: #1C1C1C;" HBox.hgrow="ALWAYS">
-         <children>
-            <Label alignment="CENTER" prefHeight="51.0" prefWidth="344.0" text="LOGO" textAlignment="JUSTIFY" textFill="WHITE" VBox.vgrow="ALWAYS">
-               <font>
-                  <Font name="Segoe UI Bold" size="41.0" />
-               </font>
-            </Label>
-         </children>
          <padding>
             <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
          </padding>
+         <children>
+            <StackPane maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="404.0" prefWidth="404.0">
+               <children>
+                  <Region fx:id="logoVazadaCelinaLogin" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="440.0" prefWidth="450.0" />
+                  <Region fx:id="logoCelina" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="425.0" prefWidth="447.0" />
+               </children>
+               <VBox.margin>
+                  <Insets />
+               </VBox.margin>
+            </StackPane>
+            <Label alignment="CENTER" contentDisplay="CENTER" layoutX="98.0" layoutY="445.0" prefHeight="206.0" prefWidth="463.0" style="-fx-font-family: Helvetica; -fx-font-size: 85;" text="PORTAL CELINA" textAlignment="CENTER" textFill="#f0f0eb" wrapText="true">
+               <font>
+                  <Font name="Arial Rounded MT Bold" size="18.0" />
+               </font>
+            </Label>
+         </children>
       </VBox>
       <VBox alignment="CENTER" prefHeight="430.0" prefWidth="355.0" spacing="20.0" style="-fx-background-color: #F0F0EB;" HBox.hgrow="ALWAYS">
          <children>
@@ -39,10 +50,26 @@
                         </Label>
                      </children>
                   </VBox>
-                  <TextField blendMode="SRC_ATOP" promptText="Usuário" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
+                  <TextField fx:id="txtUsuario" blendMode="SRC_ATOP" promptText="Usuário" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
                   <VBox>
                      <children>
-                        <PasswordField blendMode="DARKEN" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB;" />
+                        <StackPane alignment="CENTER_RIGHT">
+                           <children>
+                              <TextField fx:id="txtSenhaVisivel" managed="false" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB; -fx-padding: 5 35 5 8;" visible="false" />
+                              <PasswordField fx:id="txtSenhaOculta" promptText="Senha" style="-fx-background-color: #F0F0EB; -fx-border-color: #ABABAB; -fx-padding: 5 35 5 8;" />
+                              <Button mnemonicParsing="false" onAction="#onAlternarSenhaClick" style="-fx-background-color: transparent; -fx-border-color: transparent;">
+                                 <graphic>
+                                    <FontIcon fx:id="iconeOlhoSenha" iconColor="#555555" iconLiteral="fas-eye" iconSize="15" />
+                                 </graphic>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                                 <StackPane.margin>
+                                    <Insets right="4.0" />
+                                 </StackPane.margin>
+                              </Button>
+                           </children>
+                        </StackPane>
                         <HBox alignment="CENTER_LEFT">
                            <children>
                               <Hyperlink maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Esqueci minha senha" textFill="#ababab" HBox.hgrow="ALWAYS" />

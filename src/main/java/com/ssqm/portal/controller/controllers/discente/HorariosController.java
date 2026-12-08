@@ -1,7 +1,7 @@
 package com.ssqm.portal.controller.controllers.discente;
 
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
 
 public class HorariosController {
     private final NavegadorSubTelas navegadorSubTelas;
