@@ -29,11 +29,11 @@ import com.ssqm.portal.controller.controllers.tae.ProtocoloController;
 import com.ssqm.portal.controller.controllers.tae.RelatoriosController;
 import com.ssqm.portal.controller.controllers.tae.TAEHomeController;
 import com.ssqm.portal.controller.controllers.tae.TAEShellController;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 import com.ssqm.portal.controller.session.SessaoUsuario;
 import com.ssqm.portal.dao.DAOs;
 import com.ssqm.portal.dao.GerenciadorDados;
@@ -42,18 +42,11 @@ import com.ssqm.portal.controller.controllers.*;
 import com.ssqm.portal.controller.controllers.discente.*;
 import com.ssqm.portal.controller.controllers.docente.*;
 import com.ssqm.portal.controller.controllers.tae.*;
-import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
-import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
-import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
 import com.ssqm.portal.view.factory.ViewFactory;
 import com.ssqm.portal.view.navigation.*;
 import com.ssqm.portal.view.navigation.loaders.InicializadorIo;
 import com.ssqm.portal.view.navigation.loaders.Roteador;
 import com.ssqm.portal.view.navigation.RegistradorBorderPaneSubTelas;
-import com.ssqm.portal.view.navigation.loader.InicializadorIo;
-import com.ssqm.portal.view.navigation.loader.Roteador;
 import com.ssqm.portal.view.navigation.managers.GerenciadorAlerts;
 import com.ssqm.portal.view.navigation.managers.GerenciadorCenas;
 import com.ssqm.portal.view.navigation.managers.GerenciadorPalcos;
@@ -95,8 +88,6 @@ import com.ssqm.portal.view.views.tae.TAEShellView;
 
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.time.Clock;
@@ -167,9 +158,7 @@ public class Main extends Application {
             return;
         }
 
-        inicializarViewsControllers(navegador, subNavegador, navegadorJanelas, mensageiroCentral, subNavegador, factory);
-        NavegadorJanelas navegadorJanelas = new GerenciadorPalcos(inicializador, mensageiroCentral, stage);
-        GerenciadorSubBorderPane subNavegador = new GerenciadorSubBorderPane(inicializador, mensageiroCentral);
+        inicializarViewsControllers(navegador, subNavegador, navegadorJanelas, mensageiroCentral, subNavegador, factory, autenticacaoService, sessaoUsuario);
 
         inicializarViewsControllers(
                 navegador, subNavegador, navegadorJanelas, mensageiroCentral,
@@ -200,17 +189,12 @@ public class Main extends Application {
                                              ViewFactory factory, AutenticacaoService autenticacaoService,
                                              SessaoUsuario sessaoUsuario) {
 
-        LoginController loginController = new LoginController(
-                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
-        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(
-                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
         LoginController loginController = new LoginController(navegador, navegadorJanelas, exibidor);
         TrocaSenhaObrigatoriaController trocaSenhaObrigatoriaController = new TrocaSenhaObrigatoriaController(navegador, exibidor);
-        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(navegador, exibidor);
+        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
         VisualizadorDocController visualizadorDocController = new VisualizadorDocController(navegador, exibidor);
 
-        SelecionarPerfilController selecionarPerfilController = new SelecionarPerfilController(
-                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
+        SelecionarPerfilController selecionarPerfilController = new SelecionarPerfilController(navegador, navegadorJanelas, exibidor);
 
         factory.registrar(LoginView.class, () -> new LoginView(loginController));
         factory.registrar(TrocaSenhaObrigatoriaView.class, () -> new TrocaSenhaObrigatoriaView(trocaSenhaObrigatoriaController));
@@ -227,8 +211,8 @@ public class Main extends Application {
     private void inicializarServicos() {
         Clock clock = Clock.systemDefaultZone();
 
-        autorizacaoService = new AutorizacaoService(sessaoUsuario);
-        autenticacaoService = new AutenticacaoService(daos.usuarios(), daos.papeis(), sessaoUsuario);
+        autorizacaoService = new AutorizacaoService();
+        autenticacaoService = new AutenticacaoService(daos, sessaoUsuario, clock);
 
         disciplinaService = new DisciplinaService(
                 daos.disciplinas(), daos.departamentos(), autorizacaoService);

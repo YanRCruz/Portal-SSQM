@@ -2,11 +2,11 @@ package com.ssqm.portal.controller.controllers;
 
 import java.util.Arrays;
 
-import com.ssqm.portal.controller.navigation.enums.JanelaDestino;
-import com.ssqm.portal.controller.navigation.enums.TelaDestino;
-import com.ssqm.portal.controller.navigation.interfaces.ExibidorMensagem;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorJanelas;
-import com.ssqm.portal.controller.navigation.interfaces.NavegadorTelas;
+import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
+import com.ssqm.portal.controller.navigation.iointerfaces.TelaDestino;
+import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
+import com.ssqm.portal.controller.navigation.navigators.NavegadorTelas;
 import com.ssqm.portal.controller.session.EstadoSessao;
 import com.ssqm.portal.controller.session.SessaoUsuario;
 import com.ssqm.portal.model.dto.ContextoAcessoDTO;
