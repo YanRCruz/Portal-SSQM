@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.web.WebView?>
 
+<BorderPane prefHeight="600.0" prefWidth="800.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.ssqm.portal.gui.views.comum.VisualizadorDocView">
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" />
+    <!-- Barra Superior -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="15.0" style="-fx-padding: 12; -fx-background-color: #f4f4f4;">
+            <Label fx:id="lblTituloDoc" text="Documento" style="-fx-font-weight: bold; -fx-font-size: 16px;" />
+            <Pane HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnBaixar" text="Baixar" onAction="#onBaixarClick" />
+            <Button fx:id="btnFechar" text="Fechar" onAction="#onFecharClick" />
+        </HBox>
+    </top>
+
+    <!-- Área de Visualização -->
+    <center>
+        <StackPane fx:id="containerVisualizacao">
+            <WebView fx:id="webViewDocumento" />
+        </StackPane>
+    </center>
+
+</BorderPane>
