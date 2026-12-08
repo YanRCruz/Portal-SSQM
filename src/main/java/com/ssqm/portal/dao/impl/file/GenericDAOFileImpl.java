@@ -51,8 +51,8 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
             for (int i = 1; i < registros.size(); i++) {
                 String[] colunas = registros.get(i);
 
-                if (colunas.length != cabecalho.length) {
-                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha "+ (i + 1));
+                if (!mapper.aceitaQuantidadeColunas(colunas, cabecalho.length)) {
+                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha " + (i + 1));
                 }
 
                 T entidade = mapper.deColunas(colunas);
@@ -74,10 +74,10 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
         }
     }
 
-    protected void persistirParaArquivo() {
+    private void persistirParaArquivo(Map<String, T> dados) {
         List<String[]> registros = new ArrayList<>();
 
-        for (T entidade : cacheEmMemoria.values()) {
+        for (T entidade : dados.values()) {
             registros.add(mapper.paraColunas(entidade));
         }
 
@@ -88,18 +88,28 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
         }
     }
 
+    protected T copiarEntidade(T entidade) {
+        if (entidade == null) {
+            return null;
+        }
+        return mapper.deColunas(mapper.paraColunas(entidade));
+    }
+
     @Override
     public void salvar(T entidade) {
         validar(entidade);
 
-        String id = validarIdentificador(obterIdentificador(entidade));
+        T copia = copiarEntidade(entidade);
+        String id = validarIdentificador(obterIdentificador(copia));
 
         if (cacheEmMemoria.containsKey(id)) {
             throw new IllegalArgumentException("Registro já cadastrado: " + id);
         }
 
-        cacheEmMemoria.put(id, entidade);
-        persistirParaArquivo();
+        Map<String, T> novosDados = new LinkedHashMap<>(cacheEmMemoria);
+        novosDados.put(id, copia);
+        persistirParaArquivo(novosDados);
+        cacheEmMemoria.put(id, copia);
     }
 
     @Override
@@ -108,26 +118,33 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(cacheEmMemoria.get(id.trim()));
+        return Optional.ofNullable(copiarEntidade(cacheEmMemoria.get(id.trim())));
     }
 
     @Override
     public List<T> listarTodos() {
-        return new ArrayList<>(cacheEmMemoria.values());
+        List<T> resultado = new ArrayList<>();
+        for (T entidade : cacheEmMemoria.values()) {
+            resultado.add(copiarEntidade(entidade));
+        }
+        return resultado;
     }
 
     @Override
     public void atualizar(T entidade) {
         validar(entidade);
 
-        String id = validarIdentificador(obterIdentificador(entidade));
+        T copia = copiarEntidade(entidade);
+        String id = validarIdentificador(obterIdentificador(copia));
 
         if (!cacheEmMemoria.containsKey(id)) {
             throw new IllegalArgumentException("Registro não encontrado: " + id);
         }
 
-        cacheEmMemoria.put(id, entidade);
-        persistirParaArquivo();
+        Map<String, T> novosDados = new LinkedHashMap<>(cacheEmMemoria);
+        novosDados.put(id, copia);
+        persistirParaArquivo(novosDados);
+        cacheEmMemoria.put(id, copia);
     }
 
     @Override
@@ -136,8 +153,15 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
             return;
         }
 
-        cacheEmMemoria.remove(id.trim());
-        persistirParaArquivo();
+        String idLimpo = id.trim();
+        if (!cacheEmMemoria.containsKey(idLimpo)) {
+            return;
+        }
+
+        Map<String, T> novosDados = new LinkedHashMap<>(cacheEmMemoria);
+        novosDados.remove(idLimpo);
+        persistirParaArquivo(novosDados);
+        cacheEmMemoria.remove(idLimpo);
     }
 
     private void validar(T entidade) {

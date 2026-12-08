@@ -22,7 +22,7 @@ public class PresencaDAOFileImpl extends GenericDAOFileImpl<RegistroAula> implem
     public List<RegistroAula> listarPorTurma(String turmaId) {
         List<RegistroAula> resultado = new ArrayList<>();
         for (RegistroAula registro : cacheEmMemoria.values()) {
-            if (registro.getTurmaId().equals(turmaId)) resultado.add(registro);
+            if (registro.getTurmaId().equals(turmaId)) resultado.add(copiarEntidade(registro));
         }
         return resultado;
     }
@@ -31,7 +31,7 @@ public class PresencaDAOFileImpl extends GenericDAOFileImpl<RegistroAula> implem
     public List<RegistroAula> listarPorMatricula(String matriculaId) {
         List<RegistroAula> resultado = new ArrayList<>();
         for (RegistroAula registro : cacheEmMemoria.values()) {
-            if (registro.getPresencas().containsKey(matriculaId)) resultado.add(registro);
+            if (registro.getPresencas().containsKey(matriculaId)) resultado.add(copiarEntidade(registro));
         }
         return resultado;
     }
@@ -39,7 +39,7 @@ public class PresencaDAOFileImpl extends GenericDAOFileImpl<RegistroAula> implem
     @Override
     public Optional<RegistroAula> buscarPorTurmaEData(String turmaId, LocalDate data) {
         for (RegistroAula registro : cacheEmMemoria.values()) {
-            if (registro.getTurmaId().equals(turmaId) && registro.getData().equals(data)) return Optional.of(registro);
+            if (registro.getTurmaId().equals(turmaId) && registro.getData().equals(data)) return Optional.of(copiarEntidade(registro));
         }
         return Optional.empty();
     }

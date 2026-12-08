@@ -80,7 +80,16 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 
-import java.io.IOException;
+import java.time.Clock;
+
+import com.ssqm.portal.service.AutenticacaoService;
+import com.ssqm.portal.service.AutorizacaoService;
+import com.ssqm.portal.service.DisciplinaService;
+import com.ssqm.portal.service.EstruturaAcademicaService;
+import com.ssqm.portal.service.MatriculaService;
+import com.ssqm.portal.service.PapelInstitucionalService;
+import com.ssqm.portal.service.TurmaService;
+import com.ssqm.portal.service.UsuarioService;
 
 public class Main extends Application {
     boolean erroInicio;
@@ -88,13 +97,22 @@ public class Main extends Application {
     private DAOs daos;
     private SessaoUsuario sessaoUsuario;
 
+    private AutenticacaoService autenticacaoService;
+    private AutorizacaoService autorizacaoService;
+    private DisciplinaService disciplinaService;
+    private EstruturaAcademicaService estruturaAcademicaService;
+    private MatriculaService matriculaService;
+    private PapelInstitucionalService papelInstitucionalService;
+    private TurmaService turmaService;
+    private UsuarioService usuarioService;
+
     
     @Override
     public void init() {
         try {
             this.daos = GerenciadorDados.criar(ModoPersistencia.ARQUIVO_CSV);
 
-        } catch (IOException e) {
+        } catch (RuntimeException e) {
             erroInicio = true;
             mensagemErroInicio = e;
         }
@@ -114,6 +132,7 @@ public class Main extends Application {
         }
 
         this.sessaoUsuario = new SessaoUsuario();
+        inicializarServicos();
 
         Roteador roteador = new Roteador();
         InicializadorIo inicializador = new InicializadorIo(roteador);
@@ -130,7 +149,9 @@ public class Main extends Application {
         NavegadorJanelas navegadorJanelas = new GerenciadorPalcos(inicializador, mensageiroCentral, stage);
         GerenciadorSubBorderPane subNavegador = new GerenciadorSubBorderPane(inicializador, mensageiroCentral);
 
-        inicializarViewsControllers(navegador, subNavegador, navegadorJanelas, mensageiroCentral, subNavegador, factory);
+        inicializarViewsControllers(
+                navegador, subNavegador, navegadorJanelas, mensageiroCentral,
+                subNavegador, factory, autenticacaoService, sessaoUsuario);
         inicializador.setControllerInicializador(factory);
 
         if (!navegador.irParaTela(TelaDestino.LOGIN)) {
@@ -153,13 +174,18 @@ public class Main extends Application {
     }
 
     private void inicializarViewsControllers(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
-                                             ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
+                                             ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador,
+                                             ViewFactory factory, AutenticacaoService autenticacaoService,
+                                             SessaoUsuario sessaoUsuario) {
 
-        LoginController loginController = new LoginController(navegador, navegadorJanelas, exibidor);
-        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(navegador, exibidor);
+        LoginController loginController = new LoginController(
+                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
+        RecuperarSenhaController recuperarSenhaController = new RecuperarSenhaController(
+                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
         VisualizadorDocController visualizadorDocController = new VisualizadorDocController(navegador, exibidor);
 
-        SelecionarPerfilController selecionarPerfilController = new SelecionarPerfilController(navegador, navegadorJanelas, exibidor);
+        SelecionarPerfilController selecionarPerfilController = new SelecionarPerfilController(
+                navegador, navegadorJanelas, exibidor, autenticacaoService, sessaoUsuario);
 
         factory.registrar(LoginView.class, () -> new LoginView(loginController));
         factory.registrar(RecuperarSenhaView.class, () -> new RecuperarSenhaView(recuperarSenhaController));
@@ -170,6 +196,36 @@ public class Main extends Application {
         inicializarPortalDiscente(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
         inicializarPortalDocente(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
         inicializarPortalTAE(navegador, subNavegador, navegadorJanelas, exibidor, registrador, factory);
+    }
+
+    private void inicializarServicos() {
+        Clock clock = Clock.systemDefaultZone();
+
+        autorizacaoService = new AutorizacaoService(sessaoUsuario);
+        autenticacaoService = new AutenticacaoService(daos.usuarios(), daos.papeis(), sessaoUsuario);
+
+        disciplinaService = new DisciplinaService(
+                daos.disciplinas(), daos.departamentos(), autorizacaoService);
+
+        estruturaAcademicaService = new EstruturaAcademicaService(
+                daos.campi(), daos.departamentos(), daos.cursos(), daos.matrizes(),
+                daos.disciplinas(), autorizacaoService);
+
+        matriculaService = new MatriculaService(
+                daos.matriculas(), daos.turmas(), daos.papeis(), daos.matrizes(),
+                daos.presencas(), daos.diarios(), daos.regrasInstitucionais(),
+                autorizacaoService, clock);
+
+        papelInstitucionalService = new PapelInstitucionalService(
+                daos.papeis(), daos.usuarios(), daos.cursos(), daos.matrizes(),
+                daos.departamentos(), daos.campi(), daos.disciplinas(),
+                autorizacaoService, clock, daos.setores(), daos.mandatos());
+
+        turmaService = new TurmaService(
+                daos.turmas(), daos.disciplinas(), daos.papeis(),
+                daos.presencas(), autorizacaoService);
+
+        usuarioService = new UsuarioService(daos.usuarios(), autorizacaoService);
     }
 
     private void inicializarPortalDiscente(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,

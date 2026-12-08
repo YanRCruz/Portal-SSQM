@@ -2,9 +2,7 @@ package com.ssqm.portal.dao.mappers;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
 import com.ssqm.portal.model.entities.RegrasInstitucionais;
 import com.ssqm.portal.model.enums.Conceito;
@@ -82,7 +80,7 @@ public class RegrasInstitucionaisMapper implements CsvMapper<RegrasInstitucionai
         );
     }
 
-    private String serializarBlocos(Set<BlocoHorario> blocos) {
+    private String serializarBlocos(List<BlocoHorario> blocos) {
         List<String> itens = new ArrayList<>();
 
         for (BlocoHorario bloco : blocos) {
@@ -99,8 +97,8 @@ public class RegrasInstitucionaisMapper implements CsvMapper<RegrasInstitucionai
         return CsvUtils.juntarCamposInternos(itens.toArray(new String[0]));
     }
 
-    private Set<BlocoHorario> desserializarBlocos(String valor) {
-        Set<BlocoHorario> blocos = new LinkedHashSet<>();
+    private List<BlocoHorario> desserializarBlocos(String valor) {
+        List<BlocoHorario> blocos = new ArrayList<>();
         String[] itens = CsvUtils.separarCamposInternos(valor);
 
         for (String item : itens) {

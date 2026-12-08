@@ -1,17 +1,17 @@
 package com.ssqm.portal.model.entities;
 
-import com.ssqm.portal.model.enums.NaturezaDisciplina;
-import com.ssqm.portal.model.enums.Periodicidade;
-import com.ssqm.portal.model.enums.RegimeEnsino;
-import com.ssqm.portal.model.interfaces.Inativavel;
-import com.ssqm.portal.model.valueobjects.CargaHoraria;
-import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
-import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
-
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import com.ssqm.portal.model.enums.NaturezaDisciplina;
+import com.ssqm.portal.model.enums.Periodicidade;
+import com.ssqm.portal.model.enums.RegimeEnsino;
+import com.ssqm.portal.model.interfaces.Inativavel;
+import com.ssqm.portal.model.interfaces.PrazoIntegralizacao;
+import com.ssqm.portal.model.valueobjects.CargaHoraria;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 
 public class MatrizCurricular extends EntidadeRaiz implements Inativavel{
     private final GrafoDisciplinas grafo;
@@ -82,7 +82,7 @@ public class MatrizCurricular extends EntidadeRaiz implements Inativavel{
     }
 
     public List<CompCurricular> getPreRequisitos(CompCurricular disciplina) {
-        return new ArrayList<>(grafo.getPreRequisitos(disciplina));
+        return List.copyOf(grafo.getPreRequisitos(disciplina));
     }
 
     public void addComponente(String disciplinaId, NaturezaDisciplina natureza, int periodoOtimo) {

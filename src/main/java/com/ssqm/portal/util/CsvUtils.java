@@ -73,6 +73,7 @@ public final class CsvUtils {
                     } else {
                         dentroDeAspas = false;
                         inicioDeCampo = true;
+                        aposFecharAspas = true;
                     }
                 } else if (inicioDeCampo) {
                     dentroDeAspas = true;

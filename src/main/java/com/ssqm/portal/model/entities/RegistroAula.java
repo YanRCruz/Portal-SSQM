@@ -39,13 +39,11 @@ public class RegistroAula extends EntidadeRaiz {
             BlocoHorario blocoHorario,
             String conteudo) {
         super(id);
-        Objects.requireNonNull(presencas);
-        Objects.requireNonNull(turmaId);
-        Objects.requireNonNull(data);
-        Objects.requireNonNull(blocoHorario);
-        Objects.requireNonNull(conteudo);
+        validarObrigatorios(turmaId, data, blocoHorario, conteudo);
+        Objects.requireNonNull(presencas, "As presenças não podem ser nulas.");
+        validarPresencas(presencas, blocoHorario);
         this.presencas = new HashMap<>(presencas);
-        this.turmaId = turmaId;
+        this.turmaId = turmaId.trim();
         this.data = data;
         this.blocoHorario = blocoHorario;
         this.conteudo = conteudo;
@@ -100,15 +98,20 @@ public class RegistroAula extends EntidadeRaiz {
     }
 
     public void registrarPresenca(String matriculaTurmaId, RegistroPresenca registro) {
-        if (matriculaTurmaId == null || registro == null) {
-            throw new IllegalArgumentException("Os dados da presença não podem ser nulos.");
+        if (matriculaTurmaId == null || matriculaTurmaId.trim().isEmpty() || registro == null) {
+            throw new IllegalArgumentException("Os dados da presença não podem ser nulos ou vazios.");
         }
-        presencas.put(matriculaTurmaId, registro);
+        if (registro.getQuantidadeFaltas() > getQuantidadeAulas()) {
+            throw new IllegalArgumentException("A quantidade de faltas não pode superar a quantidade de aulas do registro.");
+        }
+        presencas.put(matriculaTurmaId.trim(), registro);
     }
 
     public void adicionarChamada(Map<String, RegistroPresenca> chamada) {
-        Objects.requireNonNull(chamada);
-        presencas.putAll(chamada);
+        Objects.requireNonNull(chamada, "A chamada não pode ser nula.");
+        for (Map.Entry<String, RegistroPresenca> entrada : chamada.entrySet()) {
+            registrarPresenca(entrada.getKey(), entrada.getValue());
+        }
     }
 
     public void removerPresenca(String matriculaTurmaId) {
@@ -151,6 +154,18 @@ public class RegistroAula extends EntidadeRaiz {
                 || blocoHorario == null
                 || conteudo == null) {
             throw new IllegalArgumentException("Os dados obrigatórios não podem ser nulos.");
+        }
+    }
+
+
+    private static void validarPresencas(Map<String, RegistroPresenca> presencas, BlocoHorario blocoHorario) {
+        for (Map.Entry<String, RegistroPresenca> entrada : presencas.entrySet()) {
+            if (entrada.getKey() == null || entrada.getKey().trim().isEmpty() || entrada.getValue() == null) {
+                throw new IllegalArgumentException("A chamada contém uma matrícula ou presença inválida.");
+            }
+            if (entrada.getValue().getQuantidadeFaltas() > blocoHorario.getQteAulas()) {
+                throw new IllegalArgumentException("Uma presença contém mais faltas que a quantidade de aulas do bloco.");
+            }
         }
     }
 

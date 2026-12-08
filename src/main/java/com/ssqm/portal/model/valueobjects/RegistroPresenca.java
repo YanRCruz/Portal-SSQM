@@ -8,6 +8,31 @@ public record RegistroPresenca(int quantidadeFaltas, TipoPresenca tipo, String j
 
     public RegistroPresenca {
         Objects.requireNonNull(tipo, "O tipo de presença não pode ser nulo.");
+
+        if (quantidadeFaltas < 0) {
+            throw new IllegalArgumentException("A quantidade de faltas não pode ser negativa.");
+        }
+
+        if (justificativa != null) {
+            justificativa = justificativa.trim();
+            if (justificativa.isEmpty()) {
+                justificativa = null;
+            }
+        }
+
+        if (tipo == TipoPresenca.PRESENCA) {
+            if (quantidadeFaltas != 0 || justificativa != null) {
+                throw new IllegalArgumentException("Presença não pode possuir faltas nem justificativa.");
+            }
+        } else if (tipo == TipoPresenca.FALTA) {
+            if (quantidadeFaltas <= 0 || justificativa != null) {
+                throw new IllegalArgumentException("Falta deve possuir quantidade positiva e não pode ter justificativa.");
+            }
+        } else if (tipo == TipoPresenca.FALTA_JUSTIFICADA) {
+            if (quantidadeFaltas <= 0 || justificativa == null) {
+                throw new IllegalArgumentException("Falta justificada exige quantidade positiva e justificativa.");
+            }
+        }
     }
 
     public static RegistroPresenca criarPresenca() {

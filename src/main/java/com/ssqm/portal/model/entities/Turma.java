@@ -40,17 +40,46 @@ public class Turma extends EntidadeRaiz {
             RegraRecuperacao regraRecuperacao,
             boolean restauracao) {
         super(id);
-        if (tipoTurma == null
-                || codigo == null
-                || disciplinaId == null
-                || periodo == null
-                || docentesId == null
-                || horarios == null
-                || status == null) {
+        if (tipoTurma == null || codigo == null || disciplinaId == null
+                || periodo == null || docentesId == null || horarios == null || status == null) {
             throw new IllegalArgumentException("Os dados da turma não podem ser nulos.");
         }
+        validarCodigo(codigo);
+        if (disciplinaId.trim().isEmpty()) {
+            throw new IllegalArgumentException("A disciplina da turma deve ser informada.");
+        }
+        validarVagas(vagasTotais);
+        if (vagasDisponiveis < 0 || vagasDisponiveis > vagasTotais) {
+            throw new IllegalArgumentException("As vagas disponíveis devem estar entre zero e o total de vagas.");
+        }
+        if (horarios.isEmpty()) {
+            throw new IllegalArgumentException("A turma deve possuir pelo menos um horário.");
+        }
+        for (String docenteId : docentesId) {
+            if (docenteId == null || docenteId.trim().isEmpty()) {
+                throw new IllegalArgumentException("A lista de docentes contém identificador inválido.");
+            }
+        }
+        for (HorarioAula horario : horarios) {
+            if (horario == null) {
+                throw new IllegalArgumentException("A lista de horários contém valor nulo.");
+            }
+        }
+        if (tipoTurma == TipoTurma.PRATICA) {
+            if (turmaPaiId == null || turmaPaiId.trim().isEmpty() || regraRecuperacao != null) {
+                throw new IllegalArgumentException("Turma prática exige turma-pai e não pode possuir regra de recuperação.");
+            }
+        } else if (tipoTurma == TipoTurma.TEORICA) {
+            if (turmaPaiId != null && !turmaPaiId.trim().isEmpty()) {
+                throw new IllegalArgumentException("Turma teórica não pode possuir turma-pai.");
+            }
+            if (regraRecuperacao == null) {
+                throw new IllegalArgumentException("Turma teórica deve possuir regra de recuperação.");
+            }
+        }
+
         this.tipoTurma = tipoTurma;
-        this.turmaPaiId = turmaPaiId;
+        this.turmaPaiId = tipoTurma == TipoTurma.PRATICA ? turmaPaiId.trim() : null;
         this.codigo = codigo.trim().toUpperCase();
         this.disciplinaId = disciplinaId.trim();
         this.periodo = periodo;
@@ -194,6 +223,7 @@ public class Turma extends EntidadeRaiz {
     }
 
     public void alterarVagasTotais(int novoTotal) {
+        validarVagas(novoTotal);
         int ocupadas = vagasTotais - vagasDisponiveis;
         if (novoTotal <= ocupadas) {
             throw new IllegalArgumentException("O novo total deve ser maior que as vagas ocupadas.");
@@ -258,8 +288,8 @@ public class Turma extends EntidadeRaiz {
     }
 
     private static void validarVagas(int vagas) {
-        if (vagas < 0) {
-            throw new IllegalArgumentException("A quantidade de vagas não pode ser negativa.");
+        if (vagas <= 0) {
+            throw new IllegalArgumentException("A quantidade total de vagas deve ser positiva.");
         }
     }
 

@@ -5,8 +5,12 @@ import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import com.ssqm.portal.dao.interfaces.DiarioAvaliacoesDAO;
 import com.ssqm.portal.dao.interfaces.MatriculaDAO;
@@ -37,7 +41,9 @@ import com.ssqm.portal.model.enums.StatusTurma;
 import com.ssqm.portal.model.enums.TipoAvaliacao;
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
 import com.ssqm.portal.model.interfaces.Nota;
+import com.ssqm.portal.model.valueobjects.NotaNumerica;
 import com.ssqm.portal.model.valueobjects.Percentual;
+import com.ssqm.portal.model.valueobjects.PeriodoLetivo;
 import com.ssqm.portal.model.valueobjects.RegistroPresenca;
 import com.ssqm.portal.model.valueobjects.ResultadoConclusaoMatricula;
 
@@ -82,53 +88,159 @@ public class MatriculaService {
     }
 
     public MatriculaTurma matricularDiscente(String discenteId, String turmaId) {
-        autorizacaoService.exigirSessaoAtiva();
+        List<String> turmas = new ArrayList<>();
+        turmas.add(turmaId);
+        return matricularDiscenteEmTurmas(discenteId, turmas).get(0);
+    }
 
+    public List<MatriculaTurma> matricularDiscenteEmTurmas(String discenteId, List<String> turmasIds) {
+        autorizacaoService.exigirSessaoAtiva();
         validarTexto(discenteId, "O identificador do discente");
-        validarTexto(turmaId, "O identificador da turma");
+
+        if (turmasIds == null || turmasIds.isEmpty()) {
+            throw new IllegalArgumentException("Informe pelo menos uma turma para a matrícula.");
+        }
 
         Discente discente = obterDiscente(discenteId);
         if (!discente.isAtivo()) {
             throw new IllegalStateException("O discente não possui vínculo ativo.");
         }
 
-        Turma turma = obterTurma(turmaId);
-        if (turma.getStatus() == StatusTurma.CANCELADA || turma.getStatus() == StatusTurma.CONCLUIDA) {
-            throw new IllegalStateException("Não é possível realizar matrícula em uma turma encerrada ou cancelada.");
-        }
-
-        if (!turma.temVaga()) {
-            throw new IllegalStateException("A turma não possui vagas disponíveis.");
-        }
-
-        if (matriculaDAO.buscarPorDiscenteETurma(discenteId, turmaId).isPresent()) {
-            throw new IllegalStateException("O discente já possui um registro de matrícula nessa turma.");
-        }
-
         MatrizCurricular matriz = obterMatriz(discente.getMatrizCurricularId());
-
         if (!matriz.isAtivo()) {
             throw new IllegalStateException("A matriz curricular do discente está inativa.");
         }
 
-        Optional<CompCurricular> componenteEncontrado = matriz.buscarComponente(turma.getDisciplinaId());
-        if (componenteEncontrado.isEmpty()) {
-            throw new IllegalStateException("A disciplina da turma não pertence à matriz curricular do discente.");
+        List<MatriculaTurma> historico = matriculaDAO.listarPorDiscente(discente.getId());
+        List<Turma> turmasSelecionadas = new ArrayList<>();
+        List<CompCurricular> componentesSelecionados = new ArrayList<>();
+        List<MatriculaTurma> novasMatriculas = new ArrayList<>();
+        Set<String> idsTurmas = new HashSet<>();
+        Set<String> disciplinasSelecionadas = new HashSet<>();
+
+        for (String turmaId : turmasIds) {
+            validarTexto(turmaId, "O identificador da turma");
+            if (!idsTurmas.add(turmaId.trim())) {
+                throw new IllegalArgumentException("A mesma turma foi informada mais de uma vez.");
+            }
+
+            Turma turma = obterTurma(turmaId);
+            if (turma.getTipoTurma() != com.ssqm.portal.model.enums.TipoTurma.TEORICA) {
+                throw new IllegalArgumentException("A matrícula deve ser feita na turma teórica. A turma prática é vinculada depois.");
+            }
+            if (turma.getStatus() == StatusTurma.CANCELADA || turma.getStatus() == StatusTurma.CONCLUIDA) {
+                throw new IllegalStateException("Não é possível realizar matrícula em uma turma encerrada ou cancelada.");
+            }
+            if (!turma.temVaga()) {
+                throw new IllegalStateException("A turma não possui vagas disponíveis.");
+            }
+            if (matriculaDAO.buscarPorDiscenteETurma(discente.getId(), turma.getId()).isPresent()) {
+                throw new IllegalStateException("O discente já possui matrícula nessa turma.");
+            }
+            if (!disciplinasSelecionadas.add(turma.getDisciplinaId())) {
+                throw new IllegalArgumentException("Não é possível matricular o discente em duas turmas da mesma disciplina neste conjunto.");
+            }
+
+            Optional<CompCurricular> componenteEncontrado = matriz.buscarComponente(turma.getDisciplinaId());
+            if (componenteEncontrado.isEmpty()) {
+                throw new IllegalStateException("A disciplina da turma não pertence à matriz curricular do discente.");
+            }
+
+            CompCurricular componente = componenteEncontrado.get();
+            validarPreRequisitos(discente, matriz, componente);
+            DiarioAvaliacoes diario = obterDiario(turma.getId());
+
+            MatriculaTurma matricula = new MatriculaTurma(
+                    discente.getId(), turma.getId(), diario.getSistemaAvaliacao());
+            matricula.confirmarMatricula();
+
+            turmasSelecionadas.add(turma);
+            componentesSelecionados.add(componente);
+            novasMatriculas.add(matricula);
         }
-        CompCurricular componente = componenteEncontrado.get();
 
-        validarPreRequisitos(discente, matriz, componente);
+        validarCoRequisitos(matriz, turmasSelecionadas, componentesSelecionados, historico);
 
-        DiarioAvaliacoes diario = obterDiario(turmaId);
+        List<Turma> vagasAtualizadas = new ArrayList<>();
+        List<MatriculaTurma> matriculasSalvas = new ArrayList<>();
 
-        MatriculaTurma matricula = new MatriculaTurma(discente.getId(), turma.getId(), diario.getSistemaAvaliacao());
-        matricula.confirmarMatricula();
+        try {
+            for (Turma turma : turmasSelecionadas) {
+                turma.reservarVaga();
+                turmaDAO.atualizar(turma);
+                vagasAtualizadas.add(turma);
+            }
 
-        turma.reservarVaga();
-        matriculaDAO.salvar(matricula);
-        turmaDAO.atualizar(turma);
+            for (MatriculaTurma matricula : novasMatriculas) {
+                matriculaDAO.salvar(matricula);
+                matriculasSalvas.add(matricula);
+            }
+        } catch (RuntimeException e) {
+            for (MatriculaTurma matricula : matriculasSalvas) {
+                try {
+                    matriculaDAO.deletar(matricula.getId());
+                } catch (RuntimeException erroRollback) {
+                    e.addSuppressed(erroRollback);
+                }
+            }
+            for (Turma turma : vagasAtualizadas) {
+                try {
+                    turma.liberarVaga();
+                    turmaDAO.atualizar(turma);
+                } catch (RuntimeException erroRollback) {
+                    e.addSuppressed(erroRollback);
+                }
+            }
+            throw e;
+        }
 
-        return matricula;
+        return List.copyOf(novasMatriculas);
+    }
+
+    public void vincularSubTurmaPratica(String matriculaId, String subTurmaId) {
+        autorizacaoService.exigirSessaoAtiva();
+        MatriculaTurma matricula = obterMatricula(matriculaId);
+
+        if (!matricula.ocupaVaga()) {
+            throw new IllegalStateException("A matrícula não está ativa para receber uma subturma prática.");
+        }
+        if (matricula.getSubTurmaId().isPresent()) {
+            throw new IllegalStateException("A matrícula já possui uma subturma prática vinculada.");
+        }
+
+        Turma turmaTeorica = obterTurma(matricula.getTurmaId());
+        Turma subturma = obterTurma(subTurmaId);
+        if (turmaTeorica.getTipoTurma() != com.ssqm.portal.model.enums.TipoTurma.TEORICA
+                || subturma.getTipoTurma() != com.ssqm.portal.model.enums.TipoTurma.PRATICA
+                || subturma.getTurmaPaiId().isEmpty()
+                || !subturma.getTurmaPaiId().get().equals(turmaTeorica.getId())) {
+            throw new IllegalArgumentException("A subturma prática não pertence à turma teórica da matrícula.");
+        }
+        if (!turmaTeorica.getDisciplinaId().equals(subturma.getDisciplinaId())
+                || !turmaTeorica.getPeriodo().equals(subturma.getPeriodo())) {
+            throw new IllegalArgumentException("A subturma deve ter a mesma disciplina e período da turma teórica.");
+        }
+        if (subturma.getStatus() == StatusTurma.CANCELADA || subturma.getStatus() == StatusTurma.CONCLUIDA) {
+            throw new IllegalStateException("A subturma prática está encerrada ou cancelada.");
+        }
+        if (!subturma.temVaga()) {
+            throw new IllegalStateException("A subturma prática não possui vagas disponíveis.");
+        }
+
+        subturma.reservarVaga();
+        turmaDAO.atualizar(subturma);
+        matricula.alterarSubTurma(subturma.getId());
+        try {
+            matriculaDAO.atualizar(matricula);
+        } catch (RuntimeException e) {
+            try {
+                subturma.liberarVaga();
+                turmaDAO.atualizar(subturma);
+            } catch (RuntimeException erroRollback) {
+                e.addSuppressed(erroRollback);
+            }
+            throw e;
+        }
     }
 
     public void trancarMatricula(String matriculaId) {
@@ -139,20 +251,54 @@ public class MatriculaService {
             throw new IllegalStateException("A matrícula não ocupa uma vaga e não pode ser trancada.");
         }
 
+        List<Turma> turmasLiberadas = new ArrayList<>();
         Turma turma = obterTurma(matricula.getTurmaId());
-        turma.liberarVaga();
-        turmaDAO.atualizar(turma);
 
         Optional<String> subTurmaId = matricula.getSubTurmaId();
+        Turma subTurma = null;
+        if (subTurmaId.isPresent()) {
+            subTurma = obterTurma(subTurmaId.get());
+            if (subTurma.getTipoTurma() != com.ssqm.portal.model.enums.TipoTurma.PRATICA
+                    || subTurma.getTurmaPaiId().isEmpty()
+                    || !subTurma.getTurmaPaiId().get().equals(turma.getId())) {
+                throw new IllegalStateException("A subturma vinculada à matrícula está inconsistente.");
+            }
+        }
 
-        if (subTurmaId.isPresent() && !subTurmaId.get().equals(turma.getId())) {
-            Turma subTurma = obterTurma(subTurmaId.get());
+        turma.liberarVaga();
+        turmaDAO.atualizar(turma);
+        turmasLiberadas.add(turma);
+
+        if (subTurma != null) {
             subTurma.liberarVaga();
-            turmaDAO.atualizar(subTurma);
+            try {
+                turmaDAO.atualizar(subTurma);
+                turmasLiberadas.add(subTurma);
+            } catch (RuntimeException e) {
+                try {
+                    turma.reservarVaga();
+                    turmaDAO.atualizar(turma);
+                } catch (RuntimeException erroRollback) {
+                    e.addSuppressed(erroRollback);
+                }
+                throw e;
+            }
         }
 
         matricula.trancar();
-        matriculaDAO.atualizar(matricula);
+        try {
+            matriculaDAO.atualizar(matricula);
+        } catch (RuntimeException e) {
+            for (Turma turmaLiberada : turmasLiberadas) {
+                try {
+                    turmaLiberada.reservarVaga();
+                    turmaDAO.atualizar(turmaLiberada);
+                } catch (RuntimeException erroRollback) {
+                    e.addSuppressed(erroRollback);
+                }
+            }
+            throw e;
+        }
     }
 
     public void lancarNotas(String matriculaId, String avaliacaoId, Nota nota) {
@@ -177,6 +323,13 @@ public class MatriculaService {
         }
         if (!diario.getSistemaAvaliacao().compativelCom(nota)) {
             throw new IllegalArgumentException("A nota não é compatível com o sistema de avaliação da turma.");
+        }
+        if (nota instanceof NotaNumerica) {
+            RegrasInstitucionais regras = obterRegrasInstitucionais();
+            NotaNumerica notaNumerica = (NotaNumerica) nota;
+            if (notaNumerica.valor().compareTo(regras.getNotaMaxEscala()) > 0) {
+                throw new IllegalArgumentException("A nota não pode ultrapassar a escala máxima institucional.");
+            }
         }
 
         matricula.adicionarNota(avaliacaoId, nota);
@@ -249,15 +402,76 @@ public class MatriculaService {
             }
         }
 
-        turma.encerrarTurma();
-        turmaDAO.atualizar(turma);
+        encerrarTurmaEFamilia(turma);
+    }
+
+    private void encerrarTurmaEFamilia(Turma turma) {
+        List<Turma> familia = new ArrayList<>();
+        Turma teorica = turma;
+
+        if (turma.getTipoTurma() == com.ssqm.portal.model.enums.TipoTurma.PRATICA) {
+            teorica = obterTurma(turma.getTurmaPaiId().orElse(null));
+        }
+
+        familia.add(teorica);
+        for (Turma outra : turmaDAO.listarTodos()) {
+            if (outra.getTurmaPaiId().isPresent()
+                    && outra.getTurmaPaiId().get().equals(teorica.getId())) {
+                familia.add(outra);
+            }
+        }
+
+        Map<String, StatusTurma> estadosOriginais = new LinkedHashMap<>();
+        for (Turma integrante : familia) {
+            estadosOriginais.put(integrante.getId(), integrante.getStatus());
+        }
+
+        List<String> atualizadas = new ArrayList<>();
+        try {
+            for (Turma integrante : familia) {
+                if (integrante.getStatus() == StatusTurma.CANCELADA
+                        || integrante.getStatus() == StatusTurma.CONCLUIDA) {
+                    continue;
+                }
+                integrante.encerrarTurma();
+                turmaDAO.atualizar(integrante);
+                atualizadas.add(integrante.getId());
+            }
+        } catch (RuntimeException erro) {
+            for (String id : atualizadas) {
+                try {
+                    restaurarStatusTurma(id, estadosOriginais.get(id));
+                } catch (RuntimeException erroRollback) {
+                    erro.addSuppressed(erroRollback);
+                }
+            }
+            throw erro;
+        }
+    }
+
+    private void restaurarStatusTurma(String turmaId, StatusTurma statusOriginal) {
+        Turma atual = obterTurma(turmaId);
+        Turma restaurada = Turma.recriar(
+                atual.getId(),
+                atual.getTurmaPaiId().orElse(null),
+                statusOriginal,
+                atual.getVagasDisponiveis(),
+                atual.getDocentesId(),
+                atual.getHorarios(),
+                atual.getRegraRecuperacao().orElse(null),
+                atual.getTipoTurma(),
+                atual.getCodigo(),
+                atual.getDisciplinaId(),
+                atual.getPeriodo(),
+                atual.getVagasTotais());
+        turmaDAO.atualizar(restaurada);
     }
 
     public List<MatriculaTurma> gerarBoletimDiscente(String discenteId) {
         autorizacaoService.exigirSessaoAtiva();
         Discente discente = obterDiscente(discenteId);
 
-        return new ArrayList<>(matriculaDAO.listarPorDiscente(discente.getId()));
+        return List.copyOf(matriculaDAO.listarPorDiscente(discente.getId()));
     }
 
     public List<MatriculaTurma> gerarHistoricoEscolar(String discenteId) {
@@ -271,7 +485,7 @@ public class MatriculaService {
             }
         }
 
-        return historico;
+        return List.copyOf(historico);
     }
 
     private void validarPreRequisitos(Discente discente, MatrizCurricular matriz, CompCurricular componente) {
@@ -299,6 +513,61 @@ public class MatriculaService {
                 throw new IllegalStateException("O discente ainda não foi aprovado em um dos pré-requisitos da disciplina.");
             }
         }
+    }
+
+    private void validarCoRequisitos(
+            MatrizCurricular matriz,
+            List<Turma> turmasSelecionadas,
+            List<CompCurricular> componentesSelecionados,
+            List<MatriculaTurma> historico) {
+
+        for (int i = 0; i < componentesSelecionados.size(); i++) {
+            CompCurricular componente = componentesSelecionados.get(i);
+            PeriodoLetivo periodo = turmasSelecionadas.get(i).getPeriodo();
+
+            for (CompCurricular coRequisito : matriz.getGrafo().getCoRequisitos(componente)) {
+                String disciplinaId = coRequisito.getDisciplinaId();
+                if (disciplinaSelecionadaOuAprovada(disciplinaId, periodo, turmasSelecionadas, historico)) {
+                    continue;
+                }
+                throw new IllegalStateException("O discente deve cursar junto ou já ter sido aprovado no co-requisito "
+                        + disciplinaId + ". Para matrícula simultânea, informe as duas turmas no mesmo pedido.");
+            }
+        }
+    }
+
+    private boolean disciplinaSelecionadaOuAprovada(
+            String disciplinaId,
+            PeriodoLetivo periodo,
+            List<Turma> turmasSelecionadas,
+            List<MatriculaTurma> historico) {
+
+        for (Turma selecionada : turmasSelecionadas) {
+            if (selecionada.getDisciplinaId().equals(disciplinaId)
+                    && selecionada.getPeriodo().equals(periodo)) {
+                return true;
+            }
+        }
+
+        for (MatriculaTurma anterior : historico) {
+            Optional<Turma> turmaAnteriorResultado = turmaDAO.buscarPorId(anterior.getTurmaId());
+            if (turmaAnteriorResultado.isEmpty()) {
+                continue;
+            }
+            Turma turmaAnterior = turmaAnteriorResultado.get();
+            if (!turmaAnterior.getDisciplinaId().equals(disciplinaId)) {
+                continue;
+            }
+            if (anterior.getSituacao() == SituacaoMatriculaTurma.CONCLUIDA
+                    && anterior.getResultado().isPresent()
+                    && anterior.getResultado().get().getDesfecho() == DesfechoMatricula.APROVADO) {
+                return true;
+            }
+            if (anterior.ocupaVaga() && turmaAnterior.getPeriodo().equals(periodo)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Percentual calcularFrequencia(MatriculaTurma matricula) {

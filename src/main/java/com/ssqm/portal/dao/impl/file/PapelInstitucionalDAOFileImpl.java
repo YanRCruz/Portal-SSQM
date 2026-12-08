@@ -35,7 +35,7 @@ public class PapelInstitucionalDAOFileImpl
         List<PapelInstitucional> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel.getIdUsuario().equals(idUsuario)) {
-                resultado.add(papel);
+                resultado.add(copiarEntidade(papel));
             }
         }
         return resultado;
@@ -46,7 +46,7 @@ public class PapelInstitucionalDAOFileImpl
         List<PapelInstitucional> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel.getPerfilAcesso() == perfil) {
-                resultado.add(papel);
+                resultado.add(copiarEntidade(papel));
             }
         }
         return resultado;
@@ -57,7 +57,7 @@ public class PapelInstitucionalDAOFileImpl
         List<Discente> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel instanceof Discente) {
-                resultado.add((Discente) papel);
+                resultado.add((Discente) copiarEntidade(papel));
             }
         }
         return resultado;
@@ -68,7 +68,7 @@ public class PapelInstitucionalDAOFileImpl
         List<Docente> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel instanceof Docente) {
-                resultado.add((Docente) papel);
+                resultado.add((Docente) copiarEntidade(papel));
             }
         }
         return resultado;
@@ -79,7 +79,7 @@ public class PapelInstitucionalDAOFileImpl
         List<TAE> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel instanceof TAE) {
-                resultado.add((TAE) papel);
+                resultado.add((TAE) copiarEntidade(papel));
             }
         }
         return resultado;
@@ -90,7 +90,7 @@ public class PapelInstitucionalDAOFileImpl
         List<Servidor> resultado = new ArrayList<>();
         for (PapelInstitucional papel : cacheEmMemoria.values()) {
             if (papel instanceof Servidor) {
-                resultado.add((Servidor) papel);
+                resultado.add((Servidor) copiarEntidade(papel));
             }
         }
         return resultado;

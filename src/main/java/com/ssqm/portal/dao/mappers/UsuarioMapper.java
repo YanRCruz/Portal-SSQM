@@ -27,8 +27,10 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
         "IDENTIDADE_VALOR", "IDENTIDADE_ORGAO", "IDENTIDADE_UF", "SEXO", "NOME_PAI",
         "NOME_MAE", "ESTADO_CIVIL", "NACIONALIDADE", "NATURALIDADE", "TITULO_ELEITOR",
         "TITULO_DATA_EXPEDICAO", "DOC_MILITAR_NUMERO", "DOC_MILITAR_TIPO",
-        "DOC_MILITAR_ORGAO", "DOC_MILITAR_DATA_EXPEDICAO"
+        "DOC_MILITAR_ORGAO", "DOC_MILITAR_DATA_EXPEDICAO", "TROCA_SENHA_PENDENTE"
     };
+
+    private static final String[] CABECALHO_ANTERIOR = Arrays.copyOf(CABECALHO, CABECALHO.length - 1);
 
     private static final String[] CABECALHO_ANTIGO = {
         "TIPO_DISCRIMINADOR", "CPF", "NOME_COMPLETO", "EMAIL", "SENHA_HASH",
@@ -37,7 +39,16 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
 
     @Override
     public boolean aceitaCabecalho(String[] lido, String[] atual) {
-        return Arrays.equals(lido, atual) || Arrays.equals(lido, CABECALHO_ANTIGO);
+        return Arrays.equals(lido, atual)
+                || Arrays.equals(lido, CABECALHO_ANTERIOR)
+                || Arrays.equals(lido, CABECALHO_ANTIGO);
+    }
+
+    @Override
+    public boolean aceitaQuantidadeColunas(String[] colunas, int quantidadeAtual) {
+        return colunas != null && (colunas.length == quantidadeAtual
+                || colunas.length == CABECALHO_ANTERIOR.length
+                || colunas.length == CABECALHO_ANTIGO.length);
     }
 
     @Override
@@ -78,7 +89,8 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             identidade.orgaoExpedidor(), identidade.ufEmissao().name(), dados.sexo().name(),
             dados.nomePai().orElse(""), dados.nomeMae().orElse(""), dados.estadoCivil().name(),
             dados.nacionalidade(), dados.naturalidade(), numeroTitulo, dataTitulo,
-            numeroMilitar, tipoMilitar, orgaoMilitar, dataMilitar
+            numeroMilitar, tipoMilitar, orgaoMilitar, dataMilitar,
+            Boolean.toString(usuario.isTrocaSenhaPendente())
         };
     }
 
@@ -88,7 +100,9 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             return lerFormatoAntigo(colunas);
         }
 
-        if (colunas == null || colunas.length != CABECALHO.length || !"USUARIO".equals(colunas[0])) {
+        if (colunas == null || (colunas.length != CABECALHO.length
+                && colunas.length != CABECALHO_ANTERIOR.length)
+                || !"USUARIO".equals(colunas[0])) {
             throw new IllegalArgumentException("Registro de usuário inválido.");
         }
 
@@ -120,11 +134,16 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             colunas[24], colunas[25], titulo, militar
         );
 
-        return Usuario.recriar(
+        Usuario usuario = Usuario.recriar(
             lerBooleano(colunas[7]), colunas[2], valorOuNulo(colunas[3]),
             LocalDate.parse(colunas[4]), colunas[5], new Email(colunas[6]),
             new CPF(colunas[1]), telefone, endereco, dados
         );
+
+        if (colunas.length == CABECALHO.length) {
+            usuario.setTrocaSenhaPendente(lerBooleano(colunas[32]));
+        }
+        return usuario;
     }
 
     private Usuario lerFormatoAntigo(String[] colunas) {

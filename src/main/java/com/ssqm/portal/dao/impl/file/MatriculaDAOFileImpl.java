@@ -26,7 +26,7 @@ public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> imp
         List<MatriculaTurma> resultado = new ArrayList<>();
         for (MatriculaTurma matricula : cacheEmMemoria.values()) {
             if (matricula.getDiscenteId().equals(discenteId)) {
-                resultado.add(matricula);
+                resultado.add(copiarEntidade(matricula));
             }
         }
         return resultado;
@@ -37,7 +37,7 @@ public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> imp
         List<MatriculaTurma> resultado = new ArrayList<>();
         for (MatriculaTurma matricula : cacheEmMemoria.values()) {
             if (matricula.getTurmaId().equals(turmaId)) {
-                resultado.add(matricula);
+                resultado.add(copiarEntidade(matricula));
             }
         }
         return resultado;
@@ -48,7 +48,7 @@ public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> imp
         List<MatriculaTurma> resultado = new ArrayList<>();
         for (MatriculaTurma matricula : cacheEmMemoria.values()) {
             if (matricula.getSituacao() == situacao) {
-                resultado.add(matricula);
+                resultado.add(copiarEntidade(matricula));
             }
         }
         return resultado;
@@ -60,7 +60,7 @@ public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> imp
         for (MatriculaTurma matricula : cacheEmMemoria.values()) {
             if (matricula.getDiscenteId().equals(discenteId)
                     && matricula.getSituacao() == SituacaoMatriculaTurma.EM_CURSO) {
-                resultado.add(matricula);
+                resultado.add(copiarEntidade(matricula));
             }
         }
         return resultado;
@@ -71,7 +71,7 @@ public class MatriculaDAOFileImpl extends GenericDAOFileImpl<MatriculaTurma> imp
         for (MatriculaTurma matricula : cacheEmMemoria.values()) {
             if (matricula.getDiscenteId().equals(discenteId)
                     && matricula.getTurmaId().equals(turmaId)) {
-                return Optional.of(matricula);
+                return Optional.of(copiarEntidade(matricula));
             }
         }
         return Optional.empty();

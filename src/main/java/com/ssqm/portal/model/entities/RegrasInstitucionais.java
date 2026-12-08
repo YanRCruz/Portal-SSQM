@@ -1,7 +1,8 @@
 package com.ssqm.portal.model.entities;
 
 import java.math.BigDecimal;
-import java.util.Set;
+import java.util.List;
+import java.util.Optional;
 
 import com.ssqm.portal.model.enums.Conceito;
 import com.ssqm.portal.model.valueobjects.BlocoHorario;
@@ -20,7 +21,7 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
     private final Conceito conceitoMinimoFinal;
     private final int minutosHoraAula;
     private final int quantidadeUnidades;
-    private final Set<BlocoHorario> blocosHorario;
+    private final List<BlocoHorario> blocosHorario;
     private final boolean permiteProvaFinalConceito;
     private final ConversaoConceitoNum conversaoNota;
     private static RegrasInstitucionais instancia;
@@ -37,7 +38,7 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
             Conceito conceitoMinimoFinal,
             int minutosHoraAula,
             int quantidadeUnidades,
-            Set<BlocoHorario> blocosHorario,
+            List<BlocoHorario> blocosHorario,
             boolean permiteProvaFinalConceito,
             ConversaoConceitoNum conversaoNota,
             boolean restauracao) {
@@ -64,7 +65,7 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
         this.conceitoMinimoFinal = conceitoMinimoFinal;
         this.minutosHoraAula = minutosHoraAula;
         this.quantidadeUnidades = quantidadeUnidades;
-        this.blocosHorario = Set.copyOf(blocosHorario);
+        this.blocosHorario = List.copyOf(blocosHorario);
         this.permiteProvaFinalConceito = permiteProvaFinalConceito;
         this.conversaoNota = conversaoNota;
     }
@@ -81,7 +82,7 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
             Conceito conceitoMinimoFinal,
             int minutosHoraAula,
             int quantidadeUnidades,
-            Set<BlocoHorario> blocosHorario,
+            List<BlocoHorario> blocosHorario,
             boolean permiteProvaFinalConceito,
             ConversaoConceitoNum conversaoNota) {
         if (id == null
@@ -123,16 +124,16 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
         return instancia;
     }
 
-    public BlocoHorario getBloco(String codigo) {
-        if (codigo == null) {
-            throw new IllegalArgumentException("O código não pode ser nulo.");
+    public Optional<BlocoHorario> getBloco(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
         }
-        for (BlocoHorario b : blocosHorario) {
-            if (codigo.equals(b.getCodigo())) {
-                return b;
+        for (BlocoHorario bloco : blocosHorario) {
+            if (codigo.trim().equals(bloco.getCodigo())) {
+                return Optional.of(bloco);
             }
         }
-        throw new IllegalArgumentException("Bloco horário não encontrado: " + codigo);
+        return Optional.empty();
     }
 
     public Percentual getFrequenciaMinima() {
@@ -175,8 +176,8 @@ public final class RegrasInstitucionais extends EntidadeRaiz {
         return quantidadeUnidades;
     }
 
-    public Set<BlocoHorario> getBlocosHorario() {
-        return Set.copyOf(blocosHorario);
+    public List<BlocoHorario> getBlocosHorario() {
+        return List.copyOf(blocosHorario);
     }
 
     public boolean isPermiteProvaFinalConceito() {

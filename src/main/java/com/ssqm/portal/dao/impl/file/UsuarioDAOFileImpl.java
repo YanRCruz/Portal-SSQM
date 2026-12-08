@@ -35,7 +35,7 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
 
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.getEmail().endereco().equalsIgnoreCase(email.trim())) {
-                return Optional.of(usuario);
+                return Optional.of(copiarEntidade(usuario));
             }
         }
 
@@ -48,7 +48,7 @@ public class UsuarioDAOFileImpl extends GenericDAOFileImpl<Usuario> implements U
 
         for (Usuario usuario : cacheEmMemoria.values()) {
             if (usuario.isAtivo()) {
-                ativos.add(usuario);
+                ativos.add(copiarEntidade(usuario));
             }
         }
 

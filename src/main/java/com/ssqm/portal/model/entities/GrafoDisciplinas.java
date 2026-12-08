@@ -106,7 +106,7 @@ public class GrafoDisciplinas extends Entidade {
     }
 
     public Set<CompCurricular> getVertices() {
-        return Collections.unmodifiableSet(vertices);
+        return Set.copyOf(vertices);
     }
 
     public List<CompCurricular> getPreRequisitos(CompCurricular componente) {

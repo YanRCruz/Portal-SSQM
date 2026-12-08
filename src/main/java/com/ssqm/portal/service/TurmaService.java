@@ -4,7 +4,9 @@ package com.ssqm.portal.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -117,6 +119,16 @@ public class TurmaService {
 
         } else if (tipoTurma == TipoTurma.PRATICA) {
             Turma turmaPai = obterTurma(turmaPaiId);
+            if (turmaPai.getTipoTurma() != TipoTurma.TEORICA) {
+                throw new IllegalArgumentException("A turma-pai de uma turma prática deve ser teórica.");
+            }
+            if (!turmaPai.getDisciplinaId().equals(disciplinaId.trim())
+                    || !turmaPai.getPeriodo().equals(periodo)) {
+                throw new IllegalArgumentException("A turma prática deve pertencer à mesma disciplina e período da turma teórica.");
+            }
+            if (turmaPai.getStatus() == StatusTurma.CANCELADA || turmaPai.getStatus() == StatusTurma.CONCLUIDA) {
+                throw new IllegalArgumentException("Não é possível criar turma prática para uma turma-pai encerrada ou cancelada.");
+            }
             turma = Turma.criarPratica(
                     turmaPai.getId(),
                     codigo,
@@ -201,8 +213,16 @@ public class TurmaService {
         presencaDAO.salvar(registro);
 
         if (turma.getStatus() == StatusTurma.ABERTA) {
-            turma.iniciarTurma();
-            turmaDAO.atualizar(turma);
+            try {
+                alterarStatusDaFamilia(turma, StatusTurma.ANDAMENTO);
+            } catch (RuntimeException erro) {
+                try {
+                    presencaDAO.deletar(registro.getId());
+                } catch (RuntimeException erroRollback) {
+                    erro.addSuppressed(erroRollback);
+                }
+                throw erro;
+            }
         }
         return registro;
     }
@@ -214,12 +234,98 @@ public class TurmaService {
         if (turma.getStatus() == StatusTurma.CANCELADA) {
             throw new IllegalStateException("Uma turma cancelada não pode ser encerrada.");
         }
-
         if (turma.getStatus() == StatusTurma.CONCLUIDA) {
             throw new IllegalStateException("A turma já está encerrada.");
         }
-        turma.encerrarTurma();
-        turmaDAO.atualizar(turma);
+
+        alterarStatusDaFamilia(turma, StatusTurma.CONCLUIDA);
+    }
+
+    public void cancelarTurma(String turmaId) {
+        autorizacaoService.exigirSessaoAtiva();
+        Turma turma = obterTurma(turmaId);
+
+        if (turma.getStatus() == StatusTurma.CONCLUIDA) {
+            throw new IllegalStateException("Uma turma concluída não pode ser cancelada.");
+        }
+        if (turma.getStatus() == StatusTurma.CANCELADA) {
+            throw new IllegalStateException("A turma já está cancelada.");
+        }
+
+        alterarStatusDaFamilia(turma, StatusTurma.CANCELADA);
+    }
+
+    private void alterarStatusDaFamilia(Turma turma, StatusTurma novoStatus) {
+        List<Turma> familia = listarFamilia(turma);
+        List<String> atualizadas = new ArrayList<>();
+        Map<String, StatusTurma> statusOriginais = new LinkedHashMap<>();
+
+        for (Turma integrante : familia) {
+            statusOriginais.put(integrante.getId(), integrante.getStatus());
+        }
+
+        try {
+            for (Turma integrante : familia) {
+                if (integrante.getStatus() == StatusTurma.CONCLUIDA
+                        || integrante.getStatus() == StatusTurma.CANCELADA) {
+                    continue;
+                }
+
+                if (novoStatus == StatusTurma.ANDAMENTO) {
+                    if (integrante.getStatus() == StatusTurma.ABERTA) {
+                        integrante.iniciarTurma();
+                    }
+                } else if (novoStatus == StatusTurma.CONCLUIDA) {
+                    integrante.encerrarTurma();
+                } else if (novoStatus == StatusTurma.CANCELADA) {
+                    integrante.cancelarTurma();
+                }
+
+                turmaDAO.atualizar(integrante);
+                atualizadas.add(integrante.getId());
+            }
+        } catch (RuntimeException erro) {
+            for (String id : atualizadas) {
+                try {
+                    restaurarStatus(id, statusOriginais.get(id));
+                } catch (RuntimeException erroRestauracao) {
+                    erro.addSuppressed(erroRestauracao);
+                }
+            }
+            throw erro;
+        }
+    }
+
+    private List<Turma> listarFamilia(Turma turma) {
+        List<Turma> resultado = new ArrayList<>();
+        Turma teorica = turma;
+
+        if (turma.getTipoTurma() == TipoTurma.PRATICA) {
+            String turmaPaiId = turma.getTurmaPaiId().orElse(null);
+            teorica = obterTurma(turmaPaiId);
+        }
+
+        resultado.add(teorica);
+        resultado.addAll(listarSubturmas(teorica.getId()));
+        return resultado;
+    }
+
+    private void restaurarStatus(String turmaId, StatusTurma statusOriginal) {
+        Turma atual = obterTurma(turmaId);
+        Turma restaurada = Turma.recriar(
+                atual.getId(),
+                atual.getTurmaPaiId().orElse(null),
+                statusOriginal,
+                atual.getVagasDisponiveis(),
+                atual.getDocentesId(),
+                atual.getHorarios(),
+                atual.getRegraRecuperacao().orElse(null),
+                atual.getTipoTurma(),
+                atual.getCodigo(),
+                atual.getDisciplinaId(),
+                atual.getPeriodo(),
+                atual.getVagasTotais());
+        turmaDAO.atualizar(restaurada);
     }
 
     public List<Turma> listarTurmasPorDocente(String docenteId) {
@@ -241,6 +347,17 @@ public class TurmaService {
         }
 
         return new ArrayList<>(turmaDAO.listarPorPeriodo(periodo));
+    }
+
+    private List<Turma> listarSubturmas(String turmaPaiId) {
+        List<Turma> resultado = new ArrayList<>();
+        for (Turma turma : turmaDAO.listarTodos()) {
+            if (turma.getTurmaPaiId().isPresent()
+                    && turma.getTurmaPaiId().get().equals(turmaPaiId)) {
+                resultado.add(turma);
+            }
+        }
+        return resultado;
     }
 
     private Turma obterTurma(String turmaId) {

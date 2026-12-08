@@ -7,4 +7,8 @@ public interface CsvMapper<T> {
     default boolean aceitaCabecalho(String[] cabecalhoLido, String[] cabecalhoAtual) {
         return java.util.Arrays.equals(cabecalhoLido, cabecalhoAtual);
     }
+
+    default boolean aceitaQuantidadeColunas(String[] colunas, int quantidadeAtual) {
+        return colunas != null && colunas.length == quantidadeAtual;
+    }
 }

@@ -34,7 +34,7 @@ public class DisciplinaDAOFileImpl extends GenericDAOFileImpl<Disciplina> implem
         List<Disciplina> resultado = new ArrayList<>();
         for (Disciplina disciplina : cacheEmMemoria.values()) {
             if (disciplina.isAtivo()) {
-                resultado.add(disciplina);
+                resultado.add(copiarEntidade(disciplina));
             }
         }
         return resultado;
@@ -48,7 +48,7 @@ public class DisciplinaDAOFileImpl extends GenericDAOFileImpl<Disciplina> implem
         List<Disciplina> resultado = new ArrayList<>();
         for (Disciplina disciplina : cacheEmMemoria.values()) {
             if (disciplina.getDepartamentoId().equals(departamentoId.trim())) {
-                resultado.add(disciplina);
+                resultado.add(copiarEntidade(disciplina));
             }
         }
         return resultado;
