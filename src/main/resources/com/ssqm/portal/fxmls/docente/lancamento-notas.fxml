@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<TabPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="650.0" prefWidth="1024.0" style="-fx-background-color: #FDFBF7;" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.docente.LancamentoNotasView">
+<TabPane fx:id="tabPaneNotas" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="650.0" prefWidth="1024.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" tabClosingPolicy="UNAVAILABLE" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.docente.LancamentoNotasView">
    <tabs>
       <Tab text="Unidade I">
          <content>
@@ -19,28 +19,12 @@
                <children>
                   <VBox layoutX="250.0" layoutY="86.0" prefHeight="200.0" prefWidth="100.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                      <children>
-                        <TableView fx:id="tblNotas1" editable="true" prefHeight="640.0" prefWidth="570.0" style="-fx-border-color: #DFD3BC;">
+                        <TableView fx:id="tblNotas2" prefHeight="640.0" prefWidth="570.0" VBox.vgrow="NEVER">
                            <columns>
-                              <TableColumn fx:id="col1Aluno" prefWidth="510.0">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #E6D7B9;" text="Aluno" />
-                                 </graphic>
-                              </TableColumn>
-                              <TableColumn fx:id="col1Nota1" minWidth="0.0" prefWidth="122.13336181640625">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 1 " />
-                                 </graphic>
-                              </TableColumn>
-                              <TableColumn fx:id="col1Nota2" prefWidth="89.60003662109375">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 2" />
-                                 </graphic>
-                              </TableColumn>
-                              <TableColumn fx:id="col1Nota3" prefWidth="88.0">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 3" />
-                                 </graphic>
-                              </TableColumn>
+                              <TableColumn prefWidth="510.0" text="Aluno" />
+                              <TableColumn minWidth="0.0" prefWidth="122.13336181640625" text="Nota 1" />
+                              <TableColumn prefWidth="89.60003662109375" text="Nota 2" />
+                              <TableColumn prefWidth="88.0" text="Nota 3" />
                            </columns>
                            <columnResizePolicy>
                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -51,8 +35,8 @@
                               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                            </VBox.margin>
                            <children>
-                              <Button fx:id="btnCancelar1" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #EFE6D5; -fx-background-radius: 20;" text="Cancelar" textFill="#6e5d4f" />
-                              <Button fx:id="btnLancar1" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: D9B36C; -fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #3B2D1F;" text="Lançar" textFill="#3b2d1f" />
+                              <Button fx:id="btnCancelar" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #c2c2c2; -fx-text-fill: #f0f0eb; -fx-background-radius: 20;" text="Cancelar" textFill="#6e5d4f" />
+                              <Button fx:id="btnLancar2" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: #5caf5b; -fx-background-radius: 20; -fx-border-radius: 20; -fx-text-fill: #f0f0eb;" text="Lançar" textFill="#3b2d1f" />
                            </children>
                         </HBox>
                      </children>
@@ -70,24 +54,12 @@
                <children>
                   <VBox layoutX="250.0" layoutY="86.0" prefHeight="200.0" prefWidth="100.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                      <children>
-                        <TableView fx:id="tblNotas2" prefHeight="640.0" prefWidth="570.0" style="-fx-border-color: #DFD3BC;">
+                        <TableView fx:id="tblNotas3" prefHeight="640.0" prefWidth="570.0">
                            <columns>
-                              <TableColumn prefWidth="510.0">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #E6D7B9;" text="Aluno" />
-                                 </graphic></TableColumn>
-                              <TableColumn minWidth="0.0" prefWidth="122.13336181640625">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 1 " />
-                                 </graphic></TableColumn>
-                              <TableColumn prefWidth="89.60003662109375">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 2" />
-                                 </graphic></TableColumn>
-                              <TableColumn prefWidth="88.0">
-                                 <graphic>
-                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #EFE5D1;" text="Nota 3" />
-                                 </graphic></TableColumn>
+                              <TableColumn prefWidth="510.0" text="Aluno" />
+                              <TableColumn minWidth="0.0" prefWidth="122.13336181640625" text="Nota 1" />
+                              <TableColumn prefWidth="89.60003662109375" text="Nota 2" />
+                              <TableColumn prefWidth="88.0" text="Nota 3" />
                            </columns>
                            <columnResizePolicy>
                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -98,8 +70,8 @@
                               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                            </VBox.margin>
                            <children>
-                              <Button fx:id="btnCancelar" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #EFE6D5; -fx-background-radius: 20;" text="Cancelar" textFill="#6e5d4f" />
-                              <Button fx:id="btnLancar2" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: D9B36C; -fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #3B2D1F;" text="Lançar" textFill="#3b2d1f" />
+                              <Button fx:id="btnCancelar" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #c2c2c2; -fx-background-radius: 20; -fx-text-fill: #f0f0eb;" text="Cancelar" textFill="#6e5d4f" />
+                              <Button fx:id="btnLancar3" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: #5caf5b; -fx-background-radius: 20; -fx-border-radius: 20; -fx-text-fill: #f0f0eb;" text="Lançar" textFill="#3b2d1f" />
                            </children>
                         </HBox>
                      </children>
@@ -117,12 +89,28 @@
                <children>
                   <VBox layoutX="250.0" layoutY="86.0" prefHeight="200.0" prefWidth="100.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                      <children>
-                        <TableView fx:id="tblNotas3" prefHeight="640.0" prefWidth="570.0" style="-fx-border-color: #DFD3BC;">
+                        <TableView fx:id="tblNotas1" editable="true" prefHeight="640.0" prefWidth="570.0" VBox.vgrow="NEVER">
                            <columns>
-                              <TableColumn prefWidth="510.0" style="-fx-background-color: #E6D7B9;" text="Aluno" />
-                              <TableColumn prefWidth="89.86672973632812" style="-fx-background-color: #EFE5D1;" text="Nota 1" />
-                              <TableColumn prefWidth="89.60003662109375" style="-fx-background-color: #EFE5D1;" text="Nota 2" />
-                              <TableColumn prefWidth="88.0" style="-fx-background-color: #EFE5D1;" text="Nota 3" />
+                              <TableColumn fx:id="col1Aluno" prefWidth="510.0">
+                                 <graphic>
+                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Aluno" />
+                                 </graphic>
+                              </TableColumn>
+                              <TableColumn fx:id="col1Nota1" minWidth="0.0" prefWidth="122.13336181640625">
+                                 <graphic>
+                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Nota 1 " />
+                                 </graphic>
+                              </TableColumn>
+                              <TableColumn fx:id="col1Nota2" prefWidth="89.60003662109375">
+                                 <graphic>
+                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Nota 2" />
+                                 </graphic>
+                              </TableColumn>
+                              <TableColumn fx:id="col1Nota3" prefWidth="88.0">
+                                 <graphic>
+                                    <Label maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" text="Nota 3" />
+                                 </graphic>
+                              </TableColumn>
                            </columns>
                            <columnResizePolicy>
                               <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -133,8 +121,8 @@
                               <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
                            </VBox.margin>
                            <children>
-                              <Button fx:id="btnCancelar" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #EFE6D5; -fx-background-radius: 20;" text="Cancelar" textFill="#6e5d4f" />
-                              <Button fx:id="btnLancar3" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: D9B36C; -fx-background-radius: 20; -fx-border-radius: 20; -fx-border-color: #3B2D1F;" text="Lançar" textFill="#3b2d1f" />
+                              <Button fx:id="btnCancelar1" alignment="CENTER_RIGHT" mnemonicParsing="false" onAction="#OnCancelarButtonClick" style="-fx-background-color: #c2c2c2; -fx-text-fill: #f0f0eb; -fx-background-radius: 20;" text="Cancelar" textFill="#6e5d4f" />
+                              <Button fx:id="btnLancar1" alignment="CENTER_RIGHT" layoutX="499.0" layoutY="12.0" mnemonicParsing="false" onAction="#OnLancarButtonClick" style="-fx-background-color: #5caf5b; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Lançar" textFill="#3b2d1f" />
                            </children>
                         </HBox>
                      </children>
