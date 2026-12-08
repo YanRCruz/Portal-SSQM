@@ -1,6 +1,8 @@
 package com.ssqm.portal.service;
 
 import java.time.Period;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -266,5 +268,9 @@ public class EstruturaAcademicaService {
         if (valor == null || valor.trim().isEmpty()) {
             throw new IllegalArgumentException(campo + " deve ser informado.");
         }
+    }
+    public List<Departamento> listarDepartamentos() {
+        autorizacaoService.exigirSessaoAtiva();
+        return new ArrayList<>(departamentoDAO.listarTodos());
     }
 }

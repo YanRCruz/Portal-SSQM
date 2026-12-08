@@ -3,7 +3,10 @@ package com.ssqm.portal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Set;
 
+import com.ssqm.portal.service.DisciplinaService;
+import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
 import com.ssqm.portal.controller.controllers.LoginController;
 import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
 import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
@@ -54,6 +57,7 @@ import com.ssqm.portal.dao.DAOs;
 import com.ssqm.portal.dao.GerenciadorDados;
 import com.ssqm.portal.dao.ModoPersistencia;
 import com.ssqm.portal.model.entities.Campus;
+import com.ssqm.portal.model.entities.Departamento;
 import com.ssqm.portal.model.entities.Setor;
 import com.ssqm.portal.model.entities.TAE;
 import com.ssqm.portal.model.entities.Usuario;
@@ -174,6 +178,15 @@ public class Main extends Application {
         Setor setor = new Setor("RH01", campus.getId(), TipoSetor.RECURSOS_HUMANOS);
         if (daos.setores().listarTodos().isEmpty()) {
             daos.setores().salvar(setor);
+        }
+
+        if (daos.departamentos().listarTodos().isEmpty()) {
+            Departamento depto = new Departamento(
+                    "DCET",
+                    "Departamento de Ciências Exatas e Tecnológicas",
+                    Set.of(),
+                    campus.getId());
+            daos.departamentos().salvar(depto);
         }
 
         CPF cpfTae = new CPF("52998224725");
@@ -368,17 +381,20 @@ public class Main extends Application {
         CalendarioAcademicoController calendarioAcademicoController = new CalendarioAcademicoController(subNavegador, exibidor);
 
         GestaoDiscentesController gestaoDiscentesController = new GestaoDiscentesController(subNavegador, navegadorJanelas, exibidor);
-        GestaoDocentesController gestaoDocentesController = new GestaoDocentesController(subNavegador, navegadorJanelas, exibidor,papelInstitucionalService,usuarioService);
+        GestaoDocentesController gestaoDocentesController = new GestaoDocentesController(
+                subNavegador, navegadorJanelas, exibidor, papelInstitucionalService, usuarioService);
         GestaoTAEsController gestaoTAEsController = new GestaoTAEsController(subNavegador, navegadorJanelas, exibidor);
-        GestaoCursosController gestaoCursosController = new GestaoCursosController(subNavegador, navegadorJanelas, exibidor);
-        OfertaTurmasController ofertaTurmasController = new OfertaTurmasController(subNavegador, navegadorJanelas, exibidor);
+        GestaoCursosController gestaoCursosController = new GestaoCursosController(subNavegador, navegadorJanelas, exibidor,disciplinaService);
+        OfertaTurmasController ofertaTurmasController = new OfertaTurmasController(subNavegador, navegadorJanelas, exibidor,turmaService);
 
         CadastroDiscenteController cadastroDiscenteController = new CadastroDiscenteController(navegadorJanelas, exibidor);
-        CadastroDocenteController cadastroDocenteController = new CadastroDocenteController(navegadorJanelas, exibidor);
+        CadastroDocenteController cadastroDocenteController = new CadastroDocenteController(
+                navegadorJanelas, exibidor, papelInstitucionalService, usuarioService, estruturaAcademicaService);
         CadastroTAEController cadastroTAEController = new CadastroTAEController(navegadorJanelas, exibidor);
-        CadastroDisciplinaController cadastroDisciplinaController = new CadastroDisciplinaController(navegadorJanelas, exibidor);
+        CadastroDisciplinaController cadastroDisciplinaController = new CadastroDisciplinaController(
+            navegadorJanelas, exibidor, disciplinaService, daos.departamentos());
         MatrizCurricularController matrizCurricularController = new MatrizCurricularController(navegadorJanelas, exibidor);
-        CriarTurmaController criarTurmaController = new CriarTurmaController(navegadorJanelas, exibidor);
+        CriarTurmaController criarTurmaController = new CriarTurmaController(navegadorJanelas, exibidor,turmaService,disciplinaService);
 
         ProtocoloController protocoloController = new ProtocoloController(subNavegador, exibidor);
         RelatoriosController relatoriosController = new RelatoriosController(subNavegador, exibidor);

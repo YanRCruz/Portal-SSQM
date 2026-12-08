@@ -447,4 +447,8 @@ public class TurmaService {
             }
         }
     }
+    public List<Turma> listarTodasTurmas() {
+        autorizacaoService.exigirSessaoAtiva();
+        return new ArrayList<>(turmaDAO.listarTodos());
+    }
 }
