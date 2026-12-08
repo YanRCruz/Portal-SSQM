@@ -1,0 +1,50 @@
+package com.ssqm.portal.dao.impl.memory;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.model.entities.Disciplina;
+
+public class DisciplinaDAOMemoryImpl extends GenericDAOMemoryImpl<Disciplina> implements DisciplinaDAO {
+
+    @Override
+    protected String obterIdentificador(Disciplina disciplina) {
+        return disciplina.getCodigo();
+    }
+
+    @Override
+    public Optional<Disciplina> buscarPorCodigo(String codigo) {
+        if (codigo == null || codigo.trim().isEmpty()) {
+            return Optional.empty();
+        }
+        return buscarPorId(codigo.trim().toUpperCase(Locale.ROOT));
+    }
+
+    @Override
+    public List<Disciplina> listarAtivas() {
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.isAtivo()) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+
+    @Override
+    public List<Disciplina> listarPorDepartamento(String departamentoId) {
+        if (departamentoId == null || departamentoId.trim().isEmpty()) {
+            throw new IllegalArgumentException("O departamentoId não pode ser vazio.");
+        }
+        List<Disciplina> resultado = new ArrayList<>();
+        for (Disciplina disciplina : cacheEmMemoria.values()) {
+            if (disciplina.getDepartamentoId().equals(departamentoId.trim())) {
+                resultado.add(disciplina);
+            }
+        }
+        return resultado;
+    }
+}
