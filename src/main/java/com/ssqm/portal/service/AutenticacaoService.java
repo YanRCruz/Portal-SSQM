@@ -13,6 +13,7 @@ import com.ssqm.portal.model.enums.FuncaoGestao;
 import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.enums.TipoPapel;
 import com.ssqm.portal.model.enums.TipoSetor;
+import com.ssqm.portal.model.valueobjects.CPF;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 import com.ssqm.portal.util.SecurityUtil;
 import com.ssqm.portal.util.TimeUtils;
@@ -26,7 +27,6 @@ public class AutenticacaoService {
     private final DAOs daos;
     private final SessaoUsuario sessaoUsuario;
     private final Clock clock;
-
 
     public AutenticacaoService(DAOs daos, SessaoUsuario sessaoUsuario, Clock clock) {
         if (daos == null) {
@@ -53,7 +53,8 @@ public class AutenticacaoService {
 
         char[] copiaDaSenha = credenciais.senha().clone();
         try {
-            Usuario usuario = buscarUsuarioPorIdentificador(credenciais.identificador()).orElseThrow(() -> new AutenticacaoException("Identificador ou senha inválidos."));
+            Usuario usuario = buscarUsuarioPorIdentificador(credenciais.identificador())
+                    .orElseThrow(() -> new AutenticacaoException("Identificador ou senha inválidos."));
 
             if (!SecurityUtil.verificarSenha(copiaDaSenha, usuario.getSenhaHash())) {
                 throw new AutenticacaoException("Identificador ou senha inválidos.");
@@ -70,7 +71,8 @@ public class AutenticacaoService {
 
             String nomeExibicao = usuario.getNomeExibir();
 
-            this.sessaoUsuario.iniciarSessaoAutenticada(usuario.getCpf(), nomeExibicao, usuario.isTrocaSenhaPendente(), contextos);
+            this.sessaoUsuario.iniciarSessaoAutenticada(usuario.getCpf(), nomeExibicao, usuario.isTrocaSenhaPendente(),
+                    contextos);
 
             return this.sessaoUsuario.getSnapshotSessao();
         } finally {
@@ -123,7 +125,8 @@ public class AutenticacaoService {
                 throw new AutenticacaoException("A nova senha deve ser diferente da atual.");
             }
 
-            Usuario usuario = daos.usuarios().buscarPorCpf(alteracaoSenhaDTO.usuarioCpf().numero()).orElseThrow(() -> new AutenticacaoException("Usuário não encontrado."));
+            Usuario usuario = daos.usuarios().buscarPorCpf(alteracaoSenhaDTO.usuarioCpf().numero())
+                    .orElseThrow(() -> new AutenticacaoException("Usuário não encontrado."));
 
             if (!usuario.isAtivo()) {
                 throw new AutenticacaoException("Não é possível alterar a senha de uma conta inativa.");
@@ -184,7 +187,7 @@ public class AutenticacaoService {
 
         Set<ContextoAcessoDTO> contextosUnicos = new LinkedHashSet<>();
 
-        for (PapelInstitucional papel: papeis) {
+        for (PapelInstitucional papel : papeis) {
             if (!isPapelAtivo(papel)) {
                 continue;
             }
@@ -199,11 +202,12 @@ public class AutenticacaoService {
         return List.copyOf(contextosUnicos);
     }
 
-    private void adicionarContextosMandatosVigentes(Servidor servidor, List<MandatoGestao> mandatos, LocalDate dataAtual, Set<ContextoAcessoDTO> contextosUnicos) {
+    private void adicionarContextosMandatosVigentes(Servidor servidor, List<MandatoGestao> mandatos,
+            LocalDate dataAtual, Set<ContextoAcessoDTO> contextosUnicos) {
         TipoPapel tipo = (servidor instanceof Docente) ? TipoPapel.DOCENTE : TipoPapel.TAE;
         String siape = servidor.getMatriculaSiape().valor();
 
-        for (MandatoGestao mandato: mandatos) {
+        for (MandatoGestao mandato : mandatos) {
             if (!servidor.getId().equals(mandato.getServidorId()) || !mandato.isVigente(dataAtual)) {
                 continue;
             }
@@ -214,14 +218,16 @@ public class AutenticacaoService {
             }
 
             if (mandato.getUnidade() == null || funcao.getEscopo() != mandato.getUnidade().escopo()) {
-                throw new IllegalStateException("O escopo da unidade do mandato " + mandato.getId() + " não corresponde à função: " + funcao);
+                throw new IllegalStateException(
+                        "O escopo da unidade do mandato " + mandato.getId() + " não corresponde à função: " + funcao);
             }
 
             PerfilAcesso perfil = converterFuncaoParaPerfil(funcao, mandato.getUnidade());
             UnidadeResolvida unidade = resolverUnidadePorReferencia(mandato.getUnidade());
             String rotulo = formatarRotuloContexto(tipo, perfil, siape, unidade.nome()) + "-" + funcao.getDescricao();
 
-            contextosUnicos.add(new ContextoAcessoDTO(servidor.getId(), tipo, perfil, unidade.id(), unidade.nome(), rotulo));
+            contextosUnicos
+                    .add(new ContextoAcessoDTO(servidor.getId(), tipo, perfil, unidade.id(), unidade.nome(), rotulo));
         }
     }
 
@@ -229,9 +235,12 @@ public class AutenticacaoService {
         return switch (funcao) {
             case COORDENADOR_CURSO, VICE_COORDENADOR_CURSO -> PerfilAcesso.COORDENADOR_CURSO;
             case CHEFE_SETOR -> {
-                Setor setor = daos.setores().buscarPorId(unidade.unidadeId()).orElseThrow(() -> new IllegalStateException("Setor " + unidade.unidadeId() + " não encontrado para o mandato."));
+                Setor setor = daos.setores().buscarPorId(unidade.unidadeId())
+                        .orElseThrow(() -> new IllegalStateException(
+                                "Setor " + unidade.unidadeId() + " não encontrado para o mandato."));
                 // Só para retornar o valor entre as chaves desse tipo de switch
-                yield (setor.getTipoSetor() ==  TipoSetor.RECURSOS_HUMANOS) ? PerfilAcesso.ADMIN_RH : PerfilAcesso.ADMIN_ACADEMICO;
+                yield (setor.getTipoSetor() == TipoSetor.RECURSOS_HUMANOS) ? PerfilAcesso.ADMIN_RH
+                        : PerfilAcesso.ADMIN_ACADEMICO;
             }
             case CHEFE_DEPARTAMENTO, DIRETOR_ENSINO -> PerfilAcesso.ADMIN_ACADEMICO;
             case REITOR, PRO_REITOR, DIRETOR_GERAL -> PerfilAcesso.GESTOR_INSTITUCIONAL;
@@ -239,7 +248,8 @@ public class AutenticacaoService {
     }
 
     private UnidadeResolvida resolverUnidadePorReferencia(UnidadeReferencia referencia) {
-        if (referencia == null || referencia.escopo() == null || referencia.unidadeId() == null || referencia.unidadeId().isBlank()) {
+        if (referencia == null || referencia.escopo() == null || referencia.unidadeId() == null
+                || referencia.unidadeId().isBlank()) {
             throw new IllegalStateException("Referência da unidade incompleta.");
         }
 
@@ -252,7 +262,7 @@ public class AutenticacaoService {
                 if (reitoriaOptional.isPresent() && reitoriaOptional.get().isReitoria()) {
                     reitoria = reitoriaOptional.get();
                 } else {
-                    for (Campus c: daos.campi().listarTodos()) {
+                    for (Campus c : daos.campi().listarTodos()) {
                         if (c.isReitoria()) {
                             reitoria = c;
                             break;
@@ -311,29 +321,34 @@ public class AutenticacaoService {
         switch (papel) {
             case Discente discente -> {
                 UnidadeResolvida unidade = resolverUnidadeDiscente(discente);
-                String rotulo = formatarRotuloContexto(TipoPapel.DISCENTE, perfilAcesso, discente.getId(), unidade.nome());
-                return new ContextoAcessoDTO(papel.getId(), TipoPapel.DISCENTE, perfilAcesso, unidade.id(), unidade.nome(), rotulo);
+                String rotulo = formatarRotuloContexto(TipoPapel.DISCENTE, perfilAcesso, discente.getId(),
+                        unidade.nome());
+                return new ContextoAcessoDTO(papel.getId(), TipoPapel.DISCENTE, perfilAcesso, unidade.id(),
+                        unidade.nome(), rotulo);
             }
 
             case Docente docente -> {
                 UnidadeResolvida unidade = resolverUnidadeDocente(docente);
-                String rotulo = formatarRotuloContexto(TipoPapel.DOCENTE, perfilAcesso, docente.getMatriculaSiape().valor(), unidade.nome());
-                return new ContextoAcessoDTO(papel.getId(), TipoPapel.DOCENTE, perfilAcesso, unidade.id(), unidade.nome(), rotulo);
+                String rotulo = formatarRotuloContexto(TipoPapel.DOCENTE, perfilAcesso,
+                        docente.getMatriculaSiape().valor(), unidade.nome());
+                return new ContextoAcessoDTO(papel.getId(), TipoPapel.DOCENTE, perfilAcesso, unidade.id(),
+                        unidade.nome(), rotulo);
             }
 
             case TAE tae -> {
                 UnidadeResolvida unidade = resolverUnidadeTAE(tae);
-                String rotulo = formatarRotuloContexto(TipoPapel.TAE, perfilAcesso, tae.getMatriculaSiape().valor(), unidade.nome());
-                return new ContextoAcessoDTO(papel.getId(), TipoPapel.TAE, perfilAcesso, unidade.id(), unidade.nome(), rotulo);
+                String rotulo = formatarRotuloContexto(TipoPapel.TAE, perfilAcesso, tae.getMatriculaSiape().valor(),
+                        unidade.nome());
+                return new ContextoAcessoDTO(papel.getId(), TipoPapel.TAE, perfilAcesso, unidade.id(), unidade.nome(),
+                        rotulo);
             }
 
             default -> {
-                throw new IllegalArgumentException("Instância de PapelInstitucional inválida: " + papel.getClass().getName());
+                throw new IllegalArgumentException(
+                        "Instância de PapelInstitucional inválida: " + papel.getClass().getName());
             }
         }
     }
-
-
 
     private String formatarRotuloContexto(TipoPapel tipoPapel, PerfilAcesso perfilAcesso, String id, String nome) {
         return switch (tipoPapel) {
@@ -370,7 +385,8 @@ public class AutenticacaoService {
                 return new UnidadeResolvida(departamentoOptional.get().getId(), departamentoOptional.get().getNome());
             }
 
-            throw new IllegalStateException("Departamento " + departamentoId + " desconhecido referenciado pro docente.");
+            throw new IllegalStateException(
+                    "Departamento " + departamentoId + " desconhecido referenciado pro docente.");
         }
         return new UnidadeResolvida("INSTITUIÇÂO", "Corpo Docente Institucional");
     }
@@ -403,5 +419,81 @@ public class AutenticacaoService {
             case TAE tae -> tae.isAtivo();
             default -> true;
         };
+    }
+
+    public void solicitarRecuperacaoSenha(String matricula) {
+        if (matricula == null || matricula.isBlank()) {
+            throw new IllegalArgumentException("Informe a matrícula ou SIAPE.");
+        }
+    
+        String valor = matricula.trim();
+        Optional<String> usuarioIdOpt = Optional.empty();
+    
+        for (PapelInstitucional papel : daos.papeis().listarTodos()) {
+            if (papel instanceof Discente discente && discente.getId().equalsIgnoreCase(valor)) {
+                usuarioIdOpt = Optional.of(discente.getIdUsuario());
+                break;
+            } else if (papel instanceof Servidor servidor
+                    && servidor.getMatriculaSiape().valor().equalsIgnoreCase(valor)) {
+                usuarioIdOpt = Optional.of(servidor.getIdUsuario());
+                break;
+            }
+        }
+    
+        if (usuarioIdOpt.isPresent()) {
+            Optional<Usuario> usuarioOpt = daos.usuarios().buscarPorCpf(usuarioIdOpt.get());
+            if (usuarioOpt.isPresent()) {
+                Usuario usuario = usuarioOpt.get();
+                if (!usuario.isAtivo()) {
+                    throw new IllegalStateException("Usuário inativo. Procure a secretaria ou o RH.");
+                }
+                daos.usuarios().alterarTrocaSenhaPendente(usuario.getCpf().numero(), true);
+            }
+        }
+    }
+    public SnapshotSessao redefinirSenhaObrigatoria(CPF usuarioCpf, char[] novaSenha) {
+        if (usuarioCpf == null || novaSenha == null || novaSenha.length == 0) {
+            throw new IllegalArgumentException("O CPF do usuário e a nova senha são obrigatórios.");
+        }
+
+        SnapshotSessao snapshotSessao = sessaoUsuario.getSnapshotSessao();
+        if (snapshotSessao.estado() != EstadoSessao.AGUARDANDO_TROCA_SENHA) {
+            throw new AutenticacaoException("Não há troca obrigatória de senha pendente para esta sessão.");
+        }
+
+        if (!usuarioCpf.equals(snapshotSessao.usuarioCpf())) {
+            throw new AutenticacaoException("Não é permitido alterar a senha de outro usuário.");
+        }
+
+        char[] novaSenhaCopia = novaSenha.clone();
+        try {
+            Usuario usuario = daos.usuarios().buscarPorCpf(usuarioCpf.numero())
+                    .orElseThrow(() -> new AutenticacaoException("Usuário não encontrado."));
+
+            if (!usuario.isAtivo()) {
+                throw new AutenticacaoException("Não é possível alterar a senha de uma conta inativa.");
+            }
+
+            if (SecurityUtil.verificarSenha(novaSenhaCopia, usuario.getSenhaHash())) {
+                throw new AutenticacaoException("A nova senha deve ser diferente da atual.");
+            }
+
+            try {
+                ValidadorSenhaUtil.validar(novaSenhaCopia);
+            } catch (IllegalArgumentException e) {
+                throw new AutenticacaoException(e.getMessage());
+            }
+
+            String novoHash = SecurityUtil.gerarHash(novaSenhaCopia);
+            usuario.alterarSenha(novoHash);
+            usuario.setTrocaSenhaPendente(false);
+            daos.usuarios().atualizar(usuario);
+
+            sessaoUsuario.concluirTrocaSenhaObrigatoria();
+
+            return sessaoUsuario.getSnapshotSessao();
+        } finally {
+            SecurityUtil.limparSenha(novaSenhaCopia);
+        }
     }
 }

@@ -57,9 +57,11 @@ public class LoginView {
     public LoginView(LoginController controller) {
         this.controller = controller;
     }
-
     @FXML
     void OnEntrarButtonClick(ActionEvent event) {
-        controller.fazerLogin();
+        String usuario = txtUsuario.getText();
+        char[] senha = txtSenhaOculta.getText().toCharArray();
+        controller.fazerLogin(usuario, senha);
+        txtSenhaOculta.clear();
     }
 }

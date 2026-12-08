@@ -657,4 +657,17 @@ public class PapelInstitucionalService {
             throw new IllegalArgumentException(campo + " deve ser informado.");
         }
     }
+    public List<Docente> listarDocentes() {
+        autorizacaoService.exigirSessaoAtiva();
+        return new ArrayList<>(papelInstitucionalDAO.listarApenasDocentes());
+    }
+    public void inativarDocente(String siapeDocente) {
+        autorizacaoService.exigirSessaoAtiva();
+        Docente docente = obterDocente(siapeDocente);
+        if (!docente.isAtivo()) {
+            throw new IllegalStateException("O docente já está inativo.");
+        }
+        docente.desligar();
+        papelInstitucionalDAO.atualizar(docente);
+    }
 }

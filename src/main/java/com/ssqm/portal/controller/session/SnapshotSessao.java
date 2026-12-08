@@ -18,7 +18,7 @@ public record SnapshotSessao(
 
         contextosDisponiveis = (contextosDisponiveis == null) ? List.of() : List.copyOf(contextosDisponiveis);
 
-        switch (estado()) {
+        switch (estado) {
             case DESLOGADO:
                 if (trocaSenhaPendente || usuarioCpf != null || (nomeUsuario != null && !nomeUsuario.isBlank()) || contextoAtivo != null || !contextosDisponiveis.isEmpty()) {
                     throw new IllegalArgumentException("Sessão deslogada não pode conter pendências, usuários nem contextos.");

@@ -9,7 +9,7 @@
       style="-fx-background-color: #ffffff; -fx-padding: 30;"
       xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.ssqm.portal.gui.views.comum.RecuperarSenhaView">
+      fx:controller="com.ssqm.portal.view.views.RecuperarSenhaView">
 
     <Label text="Recuperar Senha">
         <font>

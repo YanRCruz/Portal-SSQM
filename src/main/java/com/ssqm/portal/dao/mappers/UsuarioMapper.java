@@ -54,28 +54,50 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
     @Override
     public String[] paraColunas(Usuario usuario) {
         DadosCivis dados = usuario.getDadosCivis();
-        Identidade identidade = dados.identidade();
         Endereco endereco = usuario.getEndereco();
         Telefone telefone = usuario.getTelefone();
-        TituloEleitor titulo = dados.tituloEleitor().orElse(null);
-        DocMilitar militar = dados.docMilitar().orElse(null);
 
+        String identidadeValor = "";
+        String identidadeOrgao = "";
+        String identidadeUf = "";
+        String sexo = "";
+        String nomePai = "";
+        String nomeMae = "";
+        String estadoCivil = "";
+        String nacionalidade = "";
+        String naturalidade = "";
         String numeroTitulo = "";
         String dataTitulo = "";
-        if (titulo != null) {
-            numeroTitulo = titulo.numero();
-            dataTitulo = titulo.dataExpedicao().toString();
-        }
-
         String numeroMilitar = "";
         String tipoMilitar = "";
         String orgaoMilitar = "";
         String dataMilitar = "";
-        if (militar != null) {
-            numeroMilitar = militar.numeroRA();
-            tipoMilitar = militar.tipo().name();
-            orgaoMilitar = valorOuVazio(militar.orgaoExpedidor());
-            dataMilitar = militar.dataExpedicao().toString();
+
+        if (dados != null) {
+            Identidade identidade = dados.identidade();
+            identidadeValor = identidade.valor();
+            identidadeOrgao = identidade.orgaoExpedidor();
+            identidadeUf = identidade.ufEmissao().name();
+            sexo = dados.sexo().name();
+            nomePai = dados.nomePai().orElse("");
+            nomeMae = dados.nomeMae().orElse("");
+            estadoCivil = dados.estadoCivil().name();
+            nacionalidade = dados.nacionalidade();
+            naturalidade = dados.naturalidade();
+
+            TituloEleitor titulo = dados.tituloEleitor().orElse(null);
+            if (titulo != null) {
+                numeroTitulo = titulo.numero();
+                dataTitulo = titulo.dataExpedicao().toString();
+            }
+
+            DocMilitar militar = dados.docMilitar().orElse(null);
+            if (militar != null) {
+                numeroMilitar = militar.numeroRA();
+                tipoMilitar = militar.tipo().name();
+                orgaoMilitar = valorOuVazio(militar.orgaoExpedidor());
+                dataMilitar = militar.dataExpedicao().toString();
+            }
         }
 
         return new String[] {
@@ -85,10 +107,10 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             Boolean.toString(usuario.isAtivo()), telefone.numero(),
             Boolean.toString(telefone.nacional()), endereco.cep(), endereco.logradouro(),
             endereco.numero(), endereco.complemento().orElse(""), endereco.cidade(),
-            endereco.bairro(), endereco.uf().name(), identidade.valor(),
-            identidade.orgaoExpedidor(), identidade.ufEmissao().name(), dados.sexo().name(),
-            dados.nomePai().orElse(""), dados.nomeMae().orElse(""), dados.estadoCivil().name(),
-            dados.nacionalidade(), dados.naturalidade(), numeroTitulo, dataTitulo,
+            endereco.bairro(), endereco.uf().name(), identidadeValor,
+            identidadeOrgao, identidadeUf, sexo,
+            nomePai, nomeMae, estadoCivil,
+            nacionalidade, naturalidade, numeroTitulo, dataTitulo,
             numeroMilitar, tipoMilitar, orgaoMilitar, dataMilitar,
             Boolean.toString(usuario.isTrocaSenhaPendente())
         };
@@ -111,28 +133,32 @@ public class UsuarioMapper implements CsvMapper<Usuario> {
             colunas[14], colunas[15], UF.valueOf(colunas[16])
         );
         Telefone telefone = new Telefone(colunas[8], lerBooleano(colunas[9]));
-        Identidade identidade = new Identidade(
-            colunas[17], colunas[18], UF.valueOf(colunas[19])
-        );
 
-        TituloEleitor titulo = null;
-        if (!colunas[26].isEmpty()) {
-            titulo = new TituloEleitor(colunas[26], LocalDate.parse(colunas[27]));
-        }
+        DadosCivis dados = null;
+        if (!colunas[17].isEmpty()) {
+            Identidade identidade = new Identidade(
+                colunas[17], colunas[18], UF.valueOf(colunas[19])
+            );
 
-        DocMilitar militar = null;
-        if (!colunas[28].isEmpty()) {
-            militar = new DocMilitar(
-                colunas[28], TipoDocMilitar.valueOf(colunas[29]),
-                valorOuNulo(colunas[30]), LocalDate.parse(colunas[31])
+            TituloEleitor titulo = null;
+            if (!colunas[26].isEmpty()) {
+                titulo = new TituloEleitor(colunas[26], LocalDate.parse(colunas[27]));
+            }
+
+            DocMilitar militar = null;
+            if (!colunas[28].isEmpty()) {
+                militar = new DocMilitar(
+                    colunas[28], TipoDocMilitar.valueOf(colunas[29]),
+                    valorOuNulo(colunas[30]), LocalDate.parse(colunas[31])
+                );
+            }
+
+            dados = new DadosCivis(
+                identidade, Sexo.valueOf(colunas[20]), valorOuNulo(colunas[21]),
+                valorOuNulo(colunas[22]), EstadoCivil.valueOf(colunas[23]),
+                colunas[24], colunas[25], titulo, militar
             );
         }
-
-        DadosCivis dados = new DadosCivis(
-            identidade, Sexo.valueOf(colunas[20]), valorOuNulo(colunas[21]),
-            valorOuNulo(colunas[22]), EstadoCivil.valueOf(colunas[23]),
-            colunas[24], colunas[25], titulo, militar
-        );
 
         Usuario usuario = Usuario.recriar(
             lerBooleano(colunas[7]), colunas[2], valorOuNulo(colunas[3]),

@@ -6,6 +6,7 @@ import java.util.Objects;
 import com.ssqm.portal.model.enums.PerfilAcesso;
 import com.ssqm.portal.model.enums.SituacaoFuncional;
 import com.ssqm.portal.model.interfaces.StatusAtividade;
+import com.ssqm.portal.model.valueobjects.CPF;
 import com.ssqm.portal.model.valueobjects.Siape;
 import com.ssqm.portal.model.valueobjects.UnidadeReferencia;
 
@@ -58,5 +59,9 @@ public abstract sealed class Servidor extends PapelInstitucional implements Stat
     @Override
     public boolean isAtivo() {
         return situacao.isVinculoAtivo();
+    }
+
+    public CPF getSiape() {
+        throw new UnsupportedOperationException("Unimplemented method 'getSiape'");
     }
 }
