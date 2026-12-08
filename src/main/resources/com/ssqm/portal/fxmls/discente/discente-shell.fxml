@@ -28,12 +28,12 @@
                         <Insets />
                      </HBox.margin>
                   </StackPane>
-                  <Label minWidth="0.0" prefHeight="75.0" prefWidth="139.0" style="-fx-text-fill: #1e90ff;" text="CELINA DISCENTE" textAlignment="CENTER" textFill="RED" wrapText="true">
+                  <Label minWidth="0.0" prefHeight="75.0" prefWidth="139.0" style="-fx-text-fill: #1e90ff;" text="Celina Discentes" textFill="RED" wrapText="true">
                      <font>
-                        <Font name="Cambria Bold" size="20.0" />
+                        <Font name="Tahoma Bold" size="19.0" />
                      </font>
                      <HBox.margin>
-                        <Insets right="15.0" top="20.0" />
+                        <Insets />
                      </HBox.margin>
                   </Label>
                </children>
@@ -44,9 +44,6 @@
             <VBox alignment="TOP_LEFT" spacing="12.0" VBox.vgrow="ALWAYS">
                <children>
                   <HBox alignment="CENTER_LEFT" prefWidth="80.0" spacing="12.0" VBox.vgrow="ALWAYS">
-                     <padding>
-                        <Insets left="20.0" />
-                     </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
                         <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnPerfilButtonClick" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
@@ -54,6 +51,12 @@
                               <Cursor fx:constant="HAND" />
                            </cursor></Button>
                      </children>
+                     <VBox.margin>
+                        <Insets />
+                     </VBox.margin>
+                     <padding>
+                        <Insets left="20.0" />
+                     </padding>
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="10.0" VBox.vgrow="ALWAYS">
                      <padding>

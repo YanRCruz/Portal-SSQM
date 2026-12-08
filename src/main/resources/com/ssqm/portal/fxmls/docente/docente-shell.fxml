@@ -13,21 +13,21 @@
 <?import javafx.scene.text.Font?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<BorderPane fx:id="bpaneShellDocente" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="680.0" prefWidth="1024.0" style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.docente.DocenteShellView">
+<BorderPane fx:id="bpaneShellDocente" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.docente.DocenteShellView">
    <left>
       <VBox prefWidth="289.0" spacing="40.0" style="-fx-background-color: #1C1C1C;" BorderPane.alignment="CENTER">
          <children>
-            <HBox alignment="CENTER" fillHeight="false" prefHeight="119.0" prefWidth="269.0" spacing="10.0" stylesheets="@../../styles/style.css">
+            <HBox alignment="CENTER" fillHeight="false" spacing="10.0">
                <children>
-                  <StackPane prefHeight="77.0" prefWidth="174.0" stylesheets="@../../styles/style.css">
+                  <StackPane prefHeight="164.0" prefWidth="189.0" stylesheets="@../../styles/style.css" HBox.hgrow="NEVER">
                      <children>
-                        <Region fx:id="logoVazadaCelina" prefHeight="200.0" prefWidth="200.0" />
-                        <Region fx:id="logoCelina" prefHeight="200.0" prefWidth="200.0" />
+                        <Region fx:id="logoVazadaCelina" prefHeight="131.0" prefWidth="112.0" />
+                        <Region fx:id="logoCelina" prefHeight="129.0" prefWidth="148.0" />
                      </children>
                   </StackPane>
-                  <Label style="-fx-text-fill: #f0f0eb;" text="Celina Docentes" textFill="RED" wrapText="true">
+                  <Label minWidth="0.0" prefHeight="75.0" prefWidth="139.0" style="-fx-text-fill: #1e90ff;" text="Celina Docentes" textFill="RED" wrapText="true">
                      <font>
-                        <Font name="Tahoma Bold" size="25.0" />
+                        <Font name="Tahoma Bold" size="19.0" />
                      </font>
                   </Label>
                </children>
@@ -35,12 +35,9 @@
                   <Insets top="15.0" />
                </VBox.margin>
             </HBox>
-            <VBox alignment="TOP_LEFT" prefHeight="569.0" prefWidth="269.0" spacing="12.0">
+            <VBox alignment="TOP_LEFT" spacing="12.0">
                <children>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="70.0" prefWidth="269.0" spacing="12.0">
-                     <padding>
-                        <Insets left="20.0" />
-                     </padding>
+                  <HBox alignment="CENTER_LEFT" prefWidth="80.0" spacing="12.0" VBox.vgrow="ALWAYS">
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-user-circle" iconSize="35" />
                         <Button fx:id="btnPerfil" alignment="CENTER_LEFT" minWidth="-Infinity" mnemonicParsing="false" onAction="#OnPerfilButtonClick" prefHeight="45.0" style="-fx-background-color: transparent; -fx-font-size: 16; -fx-font-weight: bold; -fx-border-color: transparent;" text="Usuário" textFill="#f0f0eb">
@@ -49,8 +46,11 @@
                            </cursor>
                         </Button>
                      </children>
+                     <padding>
+                        <Insets left="20.0" />
+                     </padding>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="46.0" prefWidth="269.0" spacing="10.0">
+                  <HBox alignment="CENTER_LEFT" spacing="10.0" VBox.vgrow="ALWAYS">
                      <padding>
                         <Insets left="15.0" right="15.0" />
                      </padding>
@@ -59,9 +59,9 @@
                         <TextField prefHeight="28.0" promptText="Buscar Item de Menu" HBox.hgrow="ALWAYS" />
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-home" iconSize="20" wrappingWidth="25.0" />
@@ -72,9 +72,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-book-reader" iconSize="20" wrappingWidth="25.0" />
@@ -85,9 +85,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-scroll" iconSize="20" wrappingWidth="25.0" />
@@ -98,9 +98,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="far-address-book" iconSize="20" wrappingWidth="25.0" />
@@ -111,9 +111,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-pen" iconSize="20" wrappingWidth="25.0" />
@@ -124,9 +124,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" layoutX="10.0" layoutY="378.0" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" layoutX="10.0" layoutY="378.0" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-exclamation-triangle" iconSize="20" wrappingWidth="25.0" />
@@ -137,9 +137,9 @@
                         </Button>
                      </children>
                   </HBox>
-                  <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="45.0" prefWidth="269.0" spacing="12.0">
+                  <HBox alignment="CENTER_LEFT" minWidth="0.0" spacing="12.0">
                      <padding>
-                        <Insets left="20.0" />
+                        <Insets left="25.0" />
                      </padding>
                      <children>
                         <FontIcon iconColor="#f0f0eb" iconLiteral="fas-sign-out-alt" iconSize="20" wrappingWidth="25.0" />
