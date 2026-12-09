@@ -11,6 +11,8 @@ import com.ssqm.portal.dao.interfaces.CursoDAO;
 import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
 import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
 import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
+import com.ssqm.portal.exception.infrastructure.EntidadeJaCadastradaException;
+import com.ssqm.portal.exception.infrastructure.EstadoDominioException;
 import com.ssqm.portal.model.entities.Campus;
 import com.ssqm.portal.model.entities.CompCurricular;
 import com.ssqm.portal.model.entities.Curso;
@@ -67,14 +69,14 @@ public class EstruturaAcademicaService {
         if (campusPaiId != null && !campusPaiId.trim().isEmpty()) {
             Campus campusPai = obterCampus(campusPaiId);
             if (!campusPai.isAtivo()) {
-                throw new IllegalArgumentException("O campus de referência está inativo.");
+                throw new IllegalStateException("O campus de referência está inativo.");
             }
         }
 
         Campus campus = new Campus(codigo, nome, tipo, campusPaiId, endereco);
 
         if (campusDAO.buscarPorId(campus.getId()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um campus com esse código.");
+            throw new EntidadeJaCadastradaException("Já existe um campus com esse código.");
         }
         campusDAO.salvar(campus);
         return campus;
@@ -85,13 +87,13 @@ public class EstruturaAcademicaService {
         Campus campus = obterCampus(campusId);
 
         if (!campus.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível cadastrar departamento em campus inativo.");
+            throw new IllegalStateException("Não é possível cadastrar departamento em campus inativo.");
         }
 
         Departamento departamento = new Departamento(codigo, nome, areas, campus.getId());
 
         if (departamentoDAO.buscarPorId(departamento.getId()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um departamento com esse código nesse campus.");
+            throw new EntidadeJaCadastradaException("Já existe um departamento com esse código nesse campus.");
         }
         departamentoDAO.salvar(departamento);
         return departamento;
@@ -111,23 +113,23 @@ public class EstruturaAcademicaService {
         Campus campus = obterCampus(campusId);
 
         if (!campus.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível cadastrar curso em campus inativo.");
+            throw new IllegalStateException("Não é possível cadastrar curso em campus inativo.");
         }
 
         if (departamentoId != null && !departamentoId.trim().isEmpty()) {
             Departamento departamento = obterDepartamento(departamentoId);
             if (!departamento.isAtivo()) {
-                throw new IllegalArgumentException("O departamento informado está inativo.");
+                throw new IllegalStateException("O departamento informado está inativo.");
             }
             if (!departamento.getCampusId().equals(campus.getId())) {
-                throw new IllegalArgumentException("O departamento informado não pertence ao campus do curso.");
+                throw new EstadoDominioException("O departamento informado não pertence ao campus do curso.");
             }
         }
 
         Curso curso = new Curso(codigo, nome, turno, ensino, periodoInicial, modalidade,campus.getId(), departamentoId);
 
         if (cursoDAO.buscarPorId(curso.getId()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um curso com esse código nesse campus.");
+            throw new EntidadeJaCadastradaException("Já existe um curso com esse código nesse campus.");
         }
         cursoDAO.salvar(curso);
         return curso;
@@ -154,11 +156,11 @@ public class EstruturaAcademicaService {
         Curso curso = obterCurso(cursoId);
 
         if (!curso.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível criar matriz para curso inativo.");
+            throw new IllegalStateException("Não é possível criar matriz para curso inativo.");
         }
 
         if (matrizCurricularDAO.buscarPorId(matrizId).isPresent()) {
-            throw new IllegalArgumentException("Já existe uma matriz com esse identificador.");
+            throw new EntidadeJaCadastradaException("Já existe uma matriz com esse identificador.");
         }
 
         MatrizCurricular matriz = new MatrizCurricular(
@@ -174,13 +176,13 @@ public class EstruturaAcademicaService {
         MatrizCurricular matriz = obterMatriz(matrizId);
 
         if (!matriz.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível alterar uma matriz curricular inativa.");
+            throw new IllegalStateException("Não é possível alterar uma matriz curricular inativa.");
         }
 
         Disciplina disciplina = obterDisciplina(disciplinaId);
 
         if (!disciplina.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível adicionar disciplina inativa à matriz.");
+            throw new EstadoDominioException("Não é possível adicionar disciplina inativa à matriz.");
         }
         matriz.addComponente(disciplina.getId(), natureza, periodoOtimo);
         matrizCurricularDAO.atualizar(matriz);
@@ -191,21 +193,21 @@ public class EstruturaAcademicaService {
         MatrizCurricular matriz = obterMatriz(matrizId);
 
         if (!matriz.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível alterar uma matriz curricular inativa.");
+            throw new IllegalStateException("Não é possível alterar uma matriz curricular inativa.");
         }
 
         Disciplina disciplina = obterDisciplina(disciplinaId);
         Disciplina preRequisito = obterDisciplina(preRequisitoId);
 
         if (!disciplina.isAtivo() || !preRequisito.isAtivo()) {
-            throw new IllegalArgumentException("A disciplina e o pré-requisito devem estar ativos.");
+            throw new EstadoDominioException("A disciplina e o pré-requisito devem estar ativos.");
         }
 
         Optional<CompCurricular> componente = matriz.buscarComponente(disciplina.getCodigo());
         Optional<CompCurricular> requisito = matriz.buscarComponente(preRequisito.getCodigo());
 
-        if (!componente.isPresent() || !requisito.isPresent()) {
-            throw new IllegalArgumentException("A disciplina e seu pré-requisito devem estar na mesma matriz.");
+        if (componente.isEmpty() || requisito.isEmpty()) {
+            throw new EstadoDominioException("A disciplina e seu pré-requisito devem estar na mesma matriz.");
         }
 
         matriz.addPreRequisito(componente.get(), requisito.get());
@@ -217,7 +219,7 @@ public class EstruturaAcademicaService {
         validarTexto(campusId, "O identificador do campus");
         Optional<Campus> resultado = campusDAO.buscarPorId(campusId.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Campus não encontrado: " + campusId);
         }
         return resultado.get();
@@ -227,7 +229,7 @@ public class EstruturaAcademicaService {
         validarTexto(departamentoId, "O identificador do departamento");
         Optional<Departamento> resultado = departamentoDAO.buscarPorId(departamentoId.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Departamento não encontrado: " + departamentoId);
         }
         return resultado.get();
@@ -237,7 +239,7 @@ public class EstruturaAcademicaService {
         validarTexto(cursoId, "O identificador do curso");
         Optional<Curso> resultado = cursoDAO.buscarPorId(cursoId.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Curso não encontrado: " + cursoId);
         }
         return resultado.get();
@@ -247,7 +249,7 @@ public class EstruturaAcademicaService {
         validarTexto(matrizId, "O identificador da matriz");
         Optional<MatrizCurricular> resultado = matrizCurricularDAO.buscarPorId(matrizId.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Matriz curricular não encontrada: " + matrizId);
         }
         return resultado.get();
@@ -257,7 +259,7 @@ public class EstruturaAcademicaService {
         validarTexto(disciplinaId, "O código da disciplina");
         Optional<Disciplina> resultado = disciplinaDAO.buscarPorCodigo(disciplinaId.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Disciplina não encontrada: " + disciplinaId);
         }
         return resultado.get();

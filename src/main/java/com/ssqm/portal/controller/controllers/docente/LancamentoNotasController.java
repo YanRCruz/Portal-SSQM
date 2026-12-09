@@ -31,12 +31,6 @@ public class LancamentoNotasController implements ControllerParametrizado<Lancam
     }
 
     public void avisarErroPapel() {
-        exibidor.exibirAviso("Samantha, como que você chegou aqui?", "É só para docentes aqui, sabia decisão em cancelar!!");
-        encerrar();
-    }
-
-    public void avisarDesvioFuncao() {
-        exibidor.exibirAviso("Querida Samantha, isso é um desvio de função!", "Só quem pode lançar notas são docentes, e você não é uma...");
         encerrar();
     }
 

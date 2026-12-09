@@ -7,6 +7,7 @@ import java.util.Optional;
 
 import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
 import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
+import com.ssqm.portal.exception.infrastructure.EntidadeJaCadastradaException;
 import com.ssqm.portal.model.entities.Departamento;
 import com.ssqm.portal.model.entities.Disciplina;
 import com.ssqm.portal.model.enums.TipoSistemaAvaliacao;
@@ -46,17 +47,17 @@ public class DisciplinaService {
         }
         Optional<Departamento> departamentoResultado = departamentoDAO.buscarPorId(departamentoId.trim());
         
-        if (!departamentoResultado.isPresent()) {
+        if (departamentoResultado.isEmpty()) {
             throw new IllegalArgumentException("Departamento não encontrado: " + departamentoId);
         }
         if (!departamentoResultado.get().isAtivo()) {
-            throw new IllegalArgumentException("Não é possível cadastrar disciplina em departamento inativo.");
+            throw new IllegalStateException("Não é possível cadastrar disciplina em departamento inativo.");
         }
         if (codigo == null || codigo.trim().isEmpty()) {
             throw new IllegalArgumentException("O código da disciplina deve ser informado.");
         }
         if (disciplinaDAO.buscarPorCodigo(codigo).isPresent()) {
-            throw new IllegalArgumentException("Já existe uma disciplina com esse código.");
+            throw new EntidadeJaCadastradaException("Já existe uma disciplina com esse código.");
         }
 
         Disciplina disciplina = new Disciplina(codigo, nome, departamentoId, area, creditos,
@@ -97,7 +98,7 @@ public class DisciplinaService {
         Disciplina disciplina = obterDisciplina(codigo);
 
         if (!disciplina.isAtivo()) {
-            throw new IllegalArgumentException("Não é possível alterar a ementa de disciplina inativa.");
+            throw new IllegalStateException("Não é possível alterar a ementa de disciplina inativa.");
         }
         disciplina.addAssunto(assunto);
         disciplinaDAO.atualizar(disciplina);
@@ -131,7 +132,7 @@ public class DisciplinaService {
         }
         Optional<Disciplina> resultado = disciplinaDAO.buscarPorCodigo(codigo.trim());
 
-        if (!resultado.isPresent()) {
+        if (resultado.isEmpty()) {
             throw new IllegalArgumentException("Disciplina não encontrada: " + codigo);
         }
         return resultado.get();

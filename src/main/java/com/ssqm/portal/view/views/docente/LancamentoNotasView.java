@@ -45,11 +45,7 @@ public class LancamentoNotasView implements ViewControllerParametrizado<Lancamen
 
     @FXML
     public void OnLancarButtonClick() {
-        if (temAlteracao()) {
-            controller.avisarDesvioFuncao();
-        } else {
-            controller.avisarDocenteAusenciaPreenchimento();
-        }
+        controller.avisarDocenteAusenciaPreenchimento();
     }
 
     @FXML

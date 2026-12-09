@@ -17,6 +17,8 @@ import com.ssqm.portal.dao.interfaces.MatrizCurricularDAO;
 import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
 import com.ssqm.portal.dao.interfaces.SetorDAO;
 import com.ssqm.portal.dao.interfaces.UsuarioDAO;
+import com.ssqm.portal.exception.infrastructure.EntidadeJaCadastradaException;
+import com.ssqm.portal.exception.infrastructure.EstadoDominioException;
 import com.ssqm.portal.model.entities.*;
 import com.ssqm.portal.model.enums.Cargo;
 import com.ssqm.portal.model.enums.EscopoGestao;
@@ -88,7 +90,7 @@ public class PapelInstitucionalService {
         }
 
         if (papelInstitucionalDAO.buscarPorId(numeroMatricula.trim()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um vínculo cadastrado com essa matrícula.");
+            throw new EntidadeJaCadastradaException("Já existe um vínculo cadastrado com essa matrícula.");
         }
 
         MatrizCurricular matriz = obterMatrizAtiva(matrizCurricularId);
@@ -101,7 +103,7 @@ public class PapelInstitucionalService {
 
                 if (matrizExistente.isPresent()
                         && matrizExistente.get().getCursoId().equals(curso.getId())) {
-                    throw new IllegalStateException("O usuário já possui vínculo discente ativo neste curso.");
+                    throw new EstadoDominioException("O usuário já possui vínculo discente ativo neste curso.");
                 }
             }
         }
@@ -137,7 +139,7 @@ public class PapelInstitucionalService {
         Discente discente = obterDiscente(matricula);
 
         if (!discente.isAtivo()) {
-            throw new IllegalStateException("Apenas discentes com vínculo ativo podem solicitar trancamento.");
+            throw new EstadoDominioException("Apenas discentes com vínculo ativo podem solicitar trancamento.");
         }
 
         discente.trancarMatricula();
@@ -150,7 +152,7 @@ public class PapelInstitucionalService {
         Discente discente = obterDiscente(matricula);
 
         if (discente.isAtivo()) {
-            throw new IllegalStateException("O discente já possui vínculo ativo.");
+            throw new EntidadeJaCadastradaException("O discente já possui vínculo ativo.");
         }
 
         discente.reativarVinculo();
@@ -213,7 +215,7 @@ public class PapelInstitucionalService {
         }
 
         if (papelInstitucionalDAO.buscarPorId(siape.valor()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um servidor cadastrado com esse SIAPE.");
+            throw new EntidadeJaCadastradaException("Já existe um servidor cadastrado com esse SIAPE.");
         }
 
         obterDepartamentoAtivo(departamentoId);
@@ -245,7 +247,7 @@ public class PapelInstitucionalService {
         }
 
         if (docentePossuiHabilitacao(docente, habilitacao)) {
-            throw new IllegalArgumentException("Essa habilitação já está vinculada ao docente.");
+            throw new EntidadeJaCadastradaException("Essa habilitação já está vinculada ao docente.");
         }
 
         docente.adicionarHabilitacao(habilitacao);
@@ -266,7 +268,7 @@ public class PapelInstitucionalService {
         }
 
         if (!docentePossuiHabilitacao(docente, habilitacao)) {
-            throw new IllegalArgumentException("A habilitação informada não pertence a esse docente.");
+            throw new EstadoDominioException("A habilitação informada não pertence a esse docente.");
         }
 
         docente.inativarHabilitacao(habilitacao);
@@ -322,14 +324,14 @@ public class PapelInstitucionalService {
         validarTexto(setorId, "O identificador do setor");
 
         if (papelInstitucionalDAO.buscarPorId(siape.valor()).isPresent()) {
-            throw new IllegalArgumentException("Já existe um servidor cadastrado com esse SIAPE.");
+            throw new EntidadeJaCadastradaException("Já existe um servidor cadastrado com esse SIAPE.");
         }
 
         Campus campus = obterCampusAtivo(campusId);
         Setor setor = obterSetorAtivo(setorId);
 
         if (!setor.getCampusId().equals(campus.getId())) {
-            throw new IllegalArgumentException("O setor informado não pertence ao campus do TAE.");
+            throw new EstadoDominioException("O setor informado não pertence ao campus do TAE.");
         }
 
         TAE tae = new TAE(
@@ -344,7 +346,7 @@ public class PapelInstitucionalService {
             Curso curso = obterCursoAtivo(cursoVinculadoId);
 
             if (!curso.getCampusId().equals(campus.getId())) {
-                throw new IllegalArgumentException("O curso vinculado não pertence ao campus do TAE.");
+                throw new EstadoDominioException("O curso vinculado não pertence ao campus do TAE.");
             }
 
             tae.alocarEm(curso.getId());
@@ -363,7 +365,7 @@ public class PapelInstitucionalService {
         Setor setor = obterSetorAtivo(servidor.getSetorId());
 
         if (!curso.getCampusId().equals(setor.getCampusId())) {
-            throw new IllegalArgumentException("O curso não pertence ao mesmo campus do setor do TAE.");
+            throw new EstadoDominioException("O curso não pertence ao mesmo campus do setor do TAE.");
         }
 
         servidor.alocarEm(curso.getId());
@@ -402,17 +404,17 @@ public class PapelInstitucionalService {
         validarTexto(portariaNomeacao, "A portaria de designação");
 
         if (funcao.isSomenteDocente() && !(servidor instanceof Docente)) {
-            throw new IllegalArgumentException("A função de gestão informada só pode ser ocupada por docente.");
+            throw new EstadoDominioException("A função de gestão informada só pode ser ocupada por docente.");
         }
 
         if (unidade.escopo() != funcao.getEscopo()) {
-            throw new IllegalArgumentException("O escopo da unidade não corresponde à função de gestão.");
+            throw new EstadoDominioException("O escopo da unidade não corresponde à função de gestão.");
         }
 
         validarUnidadePorEscopo(unidade);
 
         if (dataFim.isBefore(dataInicio)) {
-            throw new IllegalArgumentException("A data de término do mandato não pode ser anterior ao início.");
+            throw new EstadoDominioException("A data de término do mandato não pode ser anterior ao início.");
         }
 
         if (dataEncerramento != null && (dataEncerramento.isBefore(dataInicio) || dataEncerramento.isAfter(dataFim))) {
@@ -446,8 +448,8 @@ public class PapelInstitucionalService {
 
         Optional<Usuario> resultadoUsuario = usuarioDAO.buscarPorCpf(cpf.numero());
 
-        if (!resultadoUsuario.isPresent()) {
-            throw new IllegalArgumentException("Usuário não encontrado para o CPF informado.");
+        if (resultadoUsuario.isEmpty()) {
+            throw new EstadoDominioException("Usuário não encontrado para o CPF informado.");
         }
 
         Usuario usuario = resultadoUsuario.get();
@@ -468,7 +470,7 @@ public class PapelInstitucionalService {
             }
         }
 
-        throw new IllegalArgumentException("Discente não encontrado: " + matricula);
+        throw new EstadoDominioException("Discente não encontrado: " + matricula);
     }
 
     private Docente obterDocente(String siape) {
@@ -480,7 +482,7 @@ public class PapelInstitucionalService {
             }
         }
 
-        throw new IllegalArgumentException("Docente não encontrado: " + siape);
+        throw new EstadoDominioException("Docente não encontrado: " + siape);
     }
 
     private TAE obterTae(String taeId) {
@@ -492,7 +494,7 @@ public class PapelInstitucionalService {
             }
         }
 
-        throw new IllegalArgumentException("TAE não encontrado: " + taeId);
+        throw new EstadoDominioException("TAE não encontrado: " + taeId);
     }
 
     private Servidor obterServidor(String siape) {
@@ -501,14 +503,14 @@ public class PapelInstitucionalService {
         Optional<PapelInstitucional> resultadoPapel =
                 papelInstitucionalDAO.buscarPorId(siape.trim());
 
-        if (!resultadoPapel.isPresent()) {
-            throw new IllegalArgumentException("Servidor não encontrado: " + siape);
+        if (resultadoPapel.isEmpty()) {
+            throw new EstadoDominioException("Servidor não encontrado: " + siape);
         }
 
         PapelInstitucional papel = resultadoPapel.get();
 
         if (!(papel instanceof Servidor)) {
-            throw new IllegalArgumentException("O vínculo informado não pertence a um servidor (Docente ou TAE).");
+            throw new EstadoDominioException("O vínculo informado não pertence a um servidor (Docente ou TAE).");
         }
 
         return (Servidor) papel;
@@ -519,8 +521,8 @@ public class PapelInstitucionalService {
 
         Optional<Campus> resultadoCampus = campusDAO.buscarPorId(campusId.trim());
 
-        if (!resultadoCampus.isPresent()) {
-            throw new IllegalArgumentException("Campus não encontrado: " + campusId);
+        if (resultadoCampus.isEmpty()) {
+            throw new EstadoDominioException("Campus não encontrado: " + campusId);
         }
 
         Campus campus = resultadoCampus.get();
@@ -538,8 +540,8 @@ public class PapelInstitucionalService {
         Optional<Departamento> resultadoDepartamento =
                 departamentoDAO.buscarPorId(departamentoId.trim());
 
-        if (!resultadoDepartamento.isPresent()) {
-            throw new IllegalArgumentException("Departamento não encontrado: " + departamentoId);
+        if (resultadoDepartamento.isEmpty()) {
+            throw new EstadoDominioException("Departamento não encontrado: " + departamentoId);
         }
 
         Departamento departamento = resultadoDepartamento.get();
@@ -556,8 +558,8 @@ public class PapelInstitucionalService {
 
         Optional<Curso> resultadoCurso = cursoDAO.buscarPorId(cursoId.trim());
 
-        if (!resultadoCurso.isPresent()) {
-            throw new IllegalArgumentException("Curso não encontrado: " + cursoId);
+        if (resultadoCurso.isEmpty()) {
+            throw new EstadoDominioException("Curso não encontrado: " + cursoId);
         }
 
         Curso curso = resultadoCurso.get();
@@ -575,8 +577,8 @@ public class PapelInstitucionalService {
         Optional<MatrizCurricular> resultadoMatriz =
                 matrizCurricularDAO.buscarPorId(matrizId.trim());
 
-        if (!resultadoMatriz.isPresent()) {
-            throw new IllegalArgumentException("Matriz curricular não encontrada: " + matrizId);
+        if (resultadoMatriz.isEmpty()) {
+            throw new EstadoDominioException("Matriz curricular não encontrada: " + matrizId);
         }
 
         MatrizCurricular matriz = resultadoMatriz.get();
@@ -593,8 +595,8 @@ public class PapelInstitucionalService {
 
         Optional<Setor> resultadoSetor = setorDAO.buscarPorId(setorId.trim());
 
-        if (!resultadoSetor.isPresent()) {
-            throw new IllegalArgumentException("Setor não encontrado: " + setorId);
+        if (resultadoSetor.isEmpty()) {
+            throw new EstadoDominioException("Setor não encontrado: " + setorId);
         }
 
         Setor setor = resultadoSetor.get();
@@ -619,7 +621,7 @@ public class PapelInstitucionalService {
             Campus campus = obterCampusAtivo(unidade.unidadeId());
 
             if (!campus.isReitoria()) {
-                throw new IllegalArgumentException("A unidade informada não é a Reitoria.");
+                throw new EstadoDominioException("A unidade informada não é a Reitoria.");
             }
 
         } else if (unidade.escopo() == EscopoGestao.CAMPUS) {
@@ -635,7 +637,7 @@ public class PapelInstitucionalService {
             obterSetorAtivo(unidade.unidadeId());
 
         } else {
-            throw new IllegalArgumentException("O escopo da unidade de gestão é inválido.");
+            throw new EstadoDominioException("O escopo da unidade de gestão é inválido.");
         }
     }
 
