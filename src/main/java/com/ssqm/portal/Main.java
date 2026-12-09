@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Set;
 
+import com.ssqm.portal.exception.infrastructure.PersistenciaException;
 import com.ssqm.portal.service.DisciplinaService;
 import com.ssqm.portal.controller.controllers.LoginController;
 import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
@@ -152,6 +153,9 @@ public class Main extends Application {
         try {
             this.daos = GerenciadorDados.criar(ModoPersistencia.ARQUIVO_CSV);
             popularDadosIniciaisSeVazio();
+        } catch (PersistenciaException e) {
+            erroInicio = true;
+            mensagemErroInicio = e;
         } catch (RuntimeException e) {
             erroInicio = true;
             mensagemErroInicio = e;

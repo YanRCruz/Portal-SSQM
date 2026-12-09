@@ -14,6 +14,8 @@ import com.ssqm.portal.dao.interfaces.DisciplinaDAO;
 import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
 import com.ssqm.portal.dao.interfaces.PresencaDAO;
 import com.ssqm.portal.dao.interfaces.TurmaDAO;
+import com.ssqm.portal.exception.infrastructure.EntidadeJaCadastradaException;
+import com.ssqm.portal.exception.infrastructure.EstadoDominioException;
 import com.ssqm.portal.model.entities.Disciplina;
 import com.ssqm.portal.model.entities.Docente;
 import com.ssqm.portal.model.entities.RegistroAula;
@@ -78,7 +80,7 @@ public class TurmaService {
         }
 
         if (turmaDAO.buscarPorCodigo(codigo).isPresent()) {
-            throw new IllegalArgumentException("Já existe uma turma com o código informado.");
+            throw new EntidadeJaCadastradaException("Já existe uma turma com o código informado.");
         }
 
         Disciplina disciplina = obterDisciplina(disciplinaId);
@@ -120,14 +122,14 @@ public class TurmaService {
         } else if (tipoTurma == TipoTurma.PRATICA) {
             Turma turmaPai = obterTurma(turmaPaiId);
             if (turmaPai.getTipoTurma() != TipoTurma.TEORICA) {
-                throw new IllegalArgumentException("A turma-pai de uma turma prática deve ser teórica.");
+                throw new EstadoDominioException("A turma-pai de uma turma prática deve ser teórica.");
             }
             if (!turmaPai.getDisciplinaId().equals(disciplinaId.trim())
                     || !turmaPai.getPeriodo().equals(periodo)) {
-                throw new IllegalArgumentException("A turma prática deve pertencer à mesma disciplina e período da turma teórica.");
+                throw new EstadoDominioException("A turma prática deve pertencer à mesma disciplina e período da turma teórica.");
             }
             if (turmaPai.getStatus() == StatusTurma.CANCELADA || turmaPai.getStatus() == StatusTurma.CONCLUIDA) {
-                throw new IllegalArgumentException("Não é possível criar turma prática para uma turma-pai encerrada ou cancelada.");
+                throw new EstadoDominioException("Não é possível criar turma prática para uma turma-pai encerrada ou cancelada.");
             }
             turma = Turma.criarPratica(
                     turmaPai.getId(),
@@ -161,7 +163,7 @@ public class TurmaService {
         String idNormalizado = docenteId.trim();
 
         if (turma.getDocentesId().contains(idNormalizado)) {
-            throw new IllegalArgumentException("O docente já está alocado nesta turma.");
+            throw new EntidadeJaCadastradaException("O docente já está alocado nesta turma.");
         }
 
         Docente docente = obterDocente(idNormalizado);
@@ -192,7 +194,7 @@ public class TurmaService {
         }
 
         if (presencaDAO.buscarPorTurmaEData(turma.getId(), data).isPresent()) {
-            throw new IllegalArgumentException("Já existe registro de aula para esta turma na data informada.");
+            throw new EntidadeJaCadastradaException("Já existe registro de aula para esta turma na data informada.");
         }
 
         RegistroAula registro = new RegistroAula(turma.getId(),data, blocoHorario, conteudo);
@@ -405,7 +407,7 @@ public class TurmaService {
 
     private void validarDocenteParaDisciplina(Docente docente, Disciplina disciplina) {
         if (!docente.isHabilitadoPara(disciplina)) {
-            throw new IllegalArgumentException("O docente não possui habilitação ativa para lecionar esta disciplina.");
+            throw new EstadoDominioException("O docente não possui habilitação ativa para lecionar esta disciplina.");
         }
     }
 
@@ -429,7 +431,7 @@ public class TurmaService {
             for (HorarioAula horarioNovo : horariosNovos) {
                 for (HorarioAula horarioExistente : outraTurma.getHorarios()) {
                     if (horarioNovo.isConflitante(horarioExistente)) {
-                        throw new IllegalArgumentException("O docente já possui turma em horário conflitante neste período.");
+                        throw new EntidadeJaCadastradaException("O docente já possui turma em horário conflitante neste período.");
                     }
                 }
             }
@@ -442,7 +444,7 @@ public class TurmaService {
         for (int i=0; i <lista.size(); i++) {
             for (int j= i+1; j <lista.size(); j++) {
                 if (lista.get(i).isConflitante(lista.get(j))) {
-                    throw new IllegalArgumentException("A turma possui horários conflitantes entre si.");
+                    throw new EstadoDominioException("A turma possui horários conflitantes entre si.");
                 }
             }
         }

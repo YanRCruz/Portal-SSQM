@@ -90,7 +90,7 @@ public class MatriculaService {
     public MatriculaTurma matricularDiscente(String discenteId, String turmaId) {
         List<String> turmas = new ArrayList<>();
         turmas.add(turmaId);
-        return matricularDiscenteEmTurmas(discenteId, turmas).get(0);
+        return matricularDiscenteEmTurmas(discenteId, turmas).getFirst();
     }
 
     public List<MatriculaTurma> matricularDiscenteEmTurmas(String discenteId, List<String> turmasIds) {
