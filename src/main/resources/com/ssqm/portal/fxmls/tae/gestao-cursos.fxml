@@ -12,8 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane style="-fx-background-color: #F5F2EB;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.ssqm.portal.view.views.tae.GestaoCursosView">
+<BorderPane style="-fx-background-color: #f0f0eb;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.tae.GestaoCursosView">
    <top>
       <VBox spacing="15.0" BorderPane.alignment="CENTER">
          <padding>
@@ -27,10 +26,7 @@
                         <Font name="Tahoma Bold" size="22.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnCadastrarDisciplina" mnemonicParsing="false" onAction="#onCadastrarDisciplinaClick"
-                          prefHeight="36.0"
-                          style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;"
-                          text="+ Cadastrar Disciplina">
+                  <Button fx:id="btnCadastrarDisciplina" mnemonicParsing="false" onAction="#onCadastrarDisciplinaClick" prefHeight="36.0" style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;" text="+ Cadastrar Disciplina">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
@@ -41,18 +37,12 @@
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                <children>
                   <TextField fx:id="txtBuscaDisciplina" prefHeight="36.0" promptText="Buscar por código ou nome da disciplina..." HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick"
-                          prefHeight="36.0" prefWidth="110.0"
-                          style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;"
-                          text="Buscar">
+                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick" prefHeight="36.0" prefWidth="110.0" style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;" text="Buscar">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
                   </Button>
-                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick"
-                          prefHeight="36.0" prefWidth="110.0"
-                          style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;"
-                          text="Remover">
+                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick" prefHeight="36.0" prefWidth="110.0" style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;" text="Remover">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
@@ -64,7 +54,7 @@
    </top>
 
    <center>
-      <TableView fx:id="tabelaDisciplinas" BorderPane.alignment="CENTER">
+      <TableView fx:id="tabelaDisciplinas" stylesheets="@../../styles/style.css" BorderPane.alignment="CENTER">
          <columns>
             <TableColumn fx:id="colCodigo" prefWidth="140.0" text="Código" />
             <TableColumn fx:id="colNome" prefWidth="360.0" text="Nome da Disciplina" />
