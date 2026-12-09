@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 import com.ssqm.portal.service.DisciplinaService;
-import com.ssqm.portal.dao.interfaces.DepartamentoDAO;
 import com.ssqm.portal.controller.controllers.LoginController;
 import com.ssqm.portal.controller.controllers.RecuperarSenhaController;
 import com.ssqm.portal.controller.controllers.SelecionarPerfilController;
