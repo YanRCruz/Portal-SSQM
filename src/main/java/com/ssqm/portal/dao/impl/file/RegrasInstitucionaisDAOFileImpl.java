@@ -37,11 +37,11 @@ public class RegrasInstitucionaisDAOFileImpl implements RegrasInstitucionaisDAO 
             }
 
             if (!mapper.aceitaCabecalho(registros.get(0), RegrasInstitucionaisMapper.CABECALHO)) {
-                throw new IllegalArgumentException("Cabeçalho inválido no arquivo " + arquivo.getFileName());
+                throw new PersistenciaException("Cabeçalho inválido no arquivo " + arquivo.getFileName());
             }
 
             if (registros.size() > 2) {
-                throw new IllegalArgumentException("O arquivo deve conter apenas uma configuração institucional.");
+                throw new PersistenciaException("O arquivo deve conter apenas uma configuração institucional.");
             }
 
             if (registros.size() == 2) {

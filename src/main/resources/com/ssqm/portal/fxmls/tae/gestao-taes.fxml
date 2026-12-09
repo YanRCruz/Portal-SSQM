@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane style="-fx-background-color: #f0f0eb;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.tae.GestaoTAEsView">
+<BorderPane style="-fx-background-color: #f0f0eb;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.ssqm.portal.view.views.tae.GestaoTAEsView">
    <top>
       <VBox spacing="15.0" BorderPane.alignment="CENTER">
          <padding>
@@ -40,7 +40,7 @@
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                <children>
                   <TextField fx:id="txtBuscaSiape" prefHeight="36.0" promptText="Digite o SIAPE / Matrícula do TAE..." HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick"
+                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarButtonClick"
                           prefHeight="36.0" prefWidth="110.0"
                           style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;"
                           text="Buscar">
@@ -48,7 +48,7 @@
                         <Cursor fx:constant="HAND" />
                      </cursor>
                   </Button>
-                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick"
+                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverButtonClick"
                           prefHeight="36.0" prefWidth="110.0"
                           style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;"
                           text="Remover">

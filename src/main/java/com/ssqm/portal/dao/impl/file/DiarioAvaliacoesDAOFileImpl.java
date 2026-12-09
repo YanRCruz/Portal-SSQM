@@ -52,7 +52,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
                 String turmaId = colunas[0];
 
                 if (cache.containsKey(turmaId)) {
-                    throw new IllegalArgumentException("Já existe diário para a turma: " + turmaId);
+                    throw new PersistenciaException("Já existe diário para a turma: " + turmaId);
                 }
 
                 cache.put(turmaId, diario);
