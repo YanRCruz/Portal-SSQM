@@ -10,6 +10,7 @@ import java.util.Optional;
 import com.ssqm.portal.dao.impl.ArquivoCsv;
 import com.ssqm.portal.dao.interfaces.RegrasInstitucionaisDAO;
 import com.ssqm.portal.dao.mappers.RegrasInstitucionaisMapper;
+import com.ssqm.portal.exception.infrastructure.PersistenciaException;
 import com.ssqm.portal.model.entities.RegrasInstitucionais;
 import com.ssqm.portal.util.PathUtils;
 
@@ -47,7 +48,7 @@ public class RegrasInstitucionaisDAOFileImpl implements RegrasInstitucionaisDAO 
                 regrasAtuais = mapper.deColunas(registros.get(1));
             }
         } catch (IOException e) {
-            throw new IllegalStateException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
+            throw new PersistenciaException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
         }
     }
 
@@ -69,7 +70,7 @@ public class RegrasInstitucionaisDAOFileImpl implements RegrasInstitucionaisDAO 
             ArquivoCsv.gravar(arquivo, RegrasInstitucionaisMapper.CABECALHO, registros);
             regrasAtuais = regras;
         } catch (IOException e) {
-            throw new IllegalStateException("Erro ao gravar o arquivo " + arquivo.getFileName(), e);
+            throw new PersistenciaException("Erro ao gravar o arquivo " + arquivo.getFileName(), e);
         }
     }
 }

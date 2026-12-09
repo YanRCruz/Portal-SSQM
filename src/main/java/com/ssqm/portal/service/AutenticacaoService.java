@@ -4,7 +4,7 @@ import com.ssqm.portal.controller.session.EstadoSessao;
 import com.ssqm.portal.controller.session.SessaoUsuario;
 import com.ssqm.portal.controller.session.SnapshotSessao;
 import com.ssqm.portal.dao.DAOs;
-import com.ssqm.portal.exception.infrastructure.AutenticacaoException;
+import com.ssqm.portal.exception.aplication.AutenticacaoException;
 import com.ssqm.portal.model.dto.AlteracaoSenhaDTO;
 import com.ssqm.portal.model.dto.ContextoAcessoDTO;
 import com.ssqm.portal.model.dto.CredenciaisLoginDTO;

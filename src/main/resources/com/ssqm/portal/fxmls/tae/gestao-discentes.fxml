@@ -26,7 +26,10 @@
                         <Font name="Tahoma Bold" size="22.0" />
                      </font>
                   </Label>
-                  <Button fx:id="btnCadastrarDiscente" mnemonicParsing="false" onAction="#onCadastrarDiscenteClick" prefHeight="36.0" style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;" text="+ Cadastrar Discente">
+                  <Button fx:id="btnCadastrarDiscente" mnemonicParsing="false" onAction="#onCadastrarDiscenteButtonClick"
+                          prefHeight="36.0"
+                          style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;"
+                          text="+ Cadastrar Discente">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
@@ -38,12 +41,18 @@
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                <children>
                   <TextField fx:id="txtBuscaMatricula" prefHeight="36.0" promptText="Digite a matrícula do discente..." HBox.hgrow="ALWAYS" />
-                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick" prefHeight="36.0" prefWidth="110.0" style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;" text="Buscar">
+                  <Button fx:id="btnBuscar" mnemonicParsing="false" onAction="#onBuscarClick"
+                          prefHeight="36.0" prefWidth="110.0"
+                          style="-fx-background-color: #1C1C1C; -fx-text-fill: #f0f0eb; -fx-font-weight: bold;"
+                          text="Buscar">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
                   </Button>
-                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick" prefHeight="36.0" prefWidth="110.0" style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;" text="Remover">
+                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick"
+                          prefHeight="36.0" prefWidth="110.0"
+                          style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;"
+                          text="Remover">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>

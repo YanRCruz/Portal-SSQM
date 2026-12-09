@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.ssqm.portal.dao.impl.ArquivoCsv;
 import com.ssqm.portal.dao.interfaces.DiarioAvaliacoesDAO;
 import com.ssqm.portal.dao.mappers.DiarioAvaliacoesMapper;
+import com.ssqm.portal.exception.infrastructure.PersistenciaException;
 import com.ssqm.portal.model.entities.DiarioAvaliacoes;
 import com.ssqm.portal.util.PathUtils;
 
@@ -40,8 +41,8 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
                 return;
             }
 
-            if (!mapper.aceitaCabecalho(linhas.get(0),DiarioAvaliacoesMapper.CABECALHO)) {
-                throw new IllegalArgumentException("Cabeçalho inválido no arquivo de diários.");
+            if (!mapper.aceitaCabecalho(linhas.getFirst(),DiarioAvaliacoesMapper.CABECALHO)) {
+                throw new PersistenciaException("Cabeçalho inválido no arquivo de diários.");
             }
 
             for (int i = 1; i < linhas.size(); i++) {
@@ -58,7 +59,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
             }
 
         } catch (IOException e) {
-            throw new IllegalStateException("Não foi possível ler os diários de avaliações.", e);
+            throw new PersistenciaException("Não foi possível ler os diários de avaliações.", e);
         }
     }
 
@@ -72,7 +73,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
         try {
             ArquivoCsv.gravar(arquivo,DiarioAvaliacoesMapper.CABECALHO,linhas);
         } catch (IOException e) {
-            throw new IllegalStateException("Não foi possível salvar os diários de avaliações.", e);
+            throw new PersistenciaException("Não foi possível salvar os diários de avaliações.", e);
         }
     }
 
@@ -81,7 +82,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
         validar(turmaId, diario);
 
         if (cache.containsKey(turmaId)) {
-            throw new IllegalArgumentException("Já existe diário para a turma: " + turmaId);
+            throw new PersistenciaException("Já existe diário para a turma: " + turmaId);
         }
 
         cache.put(turmaId, diario);
@@ -107,7 +108,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
         validar(turmaId, diario);
 
         if (!cache.containsKey(turmaId)) {
-            throw new IllegalArgumentException("Diário não encontrado: " + turmaId);
+            throw new PersistenciaException("Diário não encontrado: " + turmaId);
         }
 
         cache.put(turmaId, diario);
@@ -132,7 +133,7 @@ public class DiarioAvaliacoesDAOFileImpl implements DiarioAvaliacoesDAO {
         }
 
         if (!turmaId.trim().equals(diario.getId())) {
-            throw new IllegalArgumentException("O ID do diário deve corresponder ao ID da turma.");
+            throw new PersistenciaException("O ID do diário deve corresponder ao ID da turma.");
         }
     }
 }
