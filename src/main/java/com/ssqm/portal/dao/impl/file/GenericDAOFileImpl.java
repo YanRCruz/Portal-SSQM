@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.ssqm.portal.dao.impl.ArquivoCsv;
 import com.ssqm.portal.dao.interfaces.GenericDAO;
 import com.ssqm.portal.dao.mappers.CsvMapper;
+import com.ssqm.portal.exception.infrastructure.PersistenciaException;
 import com.ssqm.portal.util.PathUtils;
 
 public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
@@ -44,33 +45,40 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
                 return;
             }
 
-            if (!mapper.aceitaCabecalho(registros.get(0), cabecalho)) {
-                throw new IllegalArgumentException("Cabeçalho inválido no arquivo "+ arquivo.getFileName());
+            if (!mapper.aceitaCabecalho(registros.getFirst(), cabecalho)) {
+                throw new PersistenciaException("Cabeçalho inválido no arquivo "+ arquivo.getFileName());
             }
 
             for (int i = 1; i < registros.size(); i++) {
                 String[] colunas = registros.get(i);
 
                 if (!mapper.aceitaQuantidadeColunas(colunas, cabecalho.length)) {
-                    throw new IllegalArgumentException("Quantidade de colunas inválida na linha " + (i + 1));
+                    throw new PersistenciaException("Quantidade de colunas inválida na linha " + (i + 1));
                 }
 
-                T entidade = mapper.deColunas(colunas);
+                T entidade;
+
+                try {
+                    entidade = mapper.deColunas(colunas);
+                } catch (PersistenciaException e) {
+                    throw new PersistenciaException("Registro inválido na linha: " + (i+1) + " do arquivo " + arquivo.getFileName());
+                }
+
                 String id = obterIdentificador(entidade);
 
                 if (id == null || id.trim().isEmpty()) {
-                    throw new IllegalArgumentException("Registro sem identificador na linha " + (i + 1));
+                    throw new PersistenciaException("Registro sem identificador na linha " + (i + 1));
                 }
 
                 if (cacheEmMemoria.containsKey(id)) {
-                    throw new IllegalArgumentException("Identificador duplicado: " + id);
+                    throw new PersistenciaException("Identificador duplicado: " + id);
                 }
 
                 cacheEmMemoria.put(id, entidade);
             }
 
         } catch (IOException e) {
-            throw new IllegalStateException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
+            throw new PersistenciaException("Erro ao ler o arquivo " + arquivo.getFileName(), e);
         }
     }
 
@@ -84,7 +92,7 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
         try {
             ArquivoCsv.gravar(arquivo, cabecalho, registros);
         } catch (IOException e) {
-            throw new IllegalStateException("Erro ao gravar o arquivo " + arquivo.getFileName(), e);
+            throw new PersistenciaException("Erro ao gravar o arquivo " + arquivo.getFileName(), e);
         }
     }
 
@@ -103,7 +111,7 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
         String id = validarIdentificador(obterIdentificador(copia));
 
         if (cacheEmMemoria.containsKey(id)) {
-            throw new IllegalArgumentException("Registro já cadastrado: " + id);
+            throw new PersistenciaException("Registro já cadastrado: " + id);
         }
 
         Map<String, T> novosDados = new LinkedHashMap<>(cacheEmMemoria);
@@ -138,7 +146,7 @@ public abstract class GenericDAOFileImpl<T> implements GenericDAO<T, String> {
         String id = validarIdentificador(obterIdentificador(copia));
 
         if (!cacheEmMemoria.containsKey(id)) {
-            throw new IllegalArgumentException("Registro não encontrado: " + id);
+            throw new PersistenciaException("Registro não encontrado: " + id);
         }
 
         Map<String, T> novosDados = new LinkedHashMap<>(cacheEmMemoria);

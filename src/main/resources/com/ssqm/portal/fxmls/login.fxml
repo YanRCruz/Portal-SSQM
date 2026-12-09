@@ -30,9 +30,9 @@
                   <Insets />
                </VBox.margin>
             </StackPane>
-            <Label alignment="CENTER" contentDisplay="CENTER" layoutX="98.0" layoutY="445.0" prefHeight="206.0" prefWidth="463.0" style="-fx-font-family: Helvetica; -fx-font-size: 85;" text="PORTAL CELINA" textAlignment="CENTER" textFill="#f0f0eb" wrapText="true">
+            <Label alignment="CENTER" contentDisplay="CENTER" layoutX="98.0" layoutY="445.0" style="-fx-font-family: Helvetica; -fx-font-size: 51;" text="PORTAL CELINA" textAlignment="CENTER" textFill="#f0f0eb" wrapText="true">
                <font>
-                  <Font name="Arial Rounded MT Bold" size="18.0" />
+                  <Font name="Arial Rounded MT Bold" size="8.0" />
                </font>
             </Label>
          </children>
