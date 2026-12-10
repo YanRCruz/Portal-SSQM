@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox fx:id="vBoxAvisos" alignment="TOP_CENTER" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" minHeight="0.0" minWidth="0.0" prefHeight="680.0" prefWidth="735.0" spacing="20.0" style="-fx-background-color: #f0f0eb;" stylesheets="@../../styles/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <HBox alignment="CENTER" fillHeight="false" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" prefHeight="60.0" style="-fx-background-color: #c0c0c0;">
+         <children>
+            <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="60.0" text="Avisos" textFill="#1c1c1c">
+               <font>
+                  <Font name="Tahoma Bold" size="21.0" />
+               </font>
+            </Label>
+         </children>
+      </HBox>
+      <VBox prefHeight="297.0" prefWidth="705.0" spacing="10.0" style="-fx-border-color: #c0c0c0;">
+         <children>
+            <Label prefHeight="15.0" prefWidth="270.0" style="-fx-font-family: tahoma; -fx-font-size: 15;" text="Novo Comunicado" textFill="#1c1c1c">
+               <VBox.margin>
+                  <Insets left="15.0" top="10.0" />
+               </VBox.margin>
+               <font>
+                  <Font name="Tahoma Bold" size="47.0" />
+               </font>
+            </Label>
+            <VBox prefHeight="64.0" prefWidth="703.0" spacing="10.0">
+               <children>
+                  <Label text="Turma/Disciplina:">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                  </Label>
+                  <ComboBox fx:id="cbxTurma" prefWidth="150.0">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                  </ComboBox>
+               </children>
+            </VBox>
+            <VBox layoutX="11.0" layoutY="50.0" prefHeight="64.0" prefWidth="637.0" spacing="10.0">
+               <children>
+                  <Label text="Título">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                  </Label>
+                  <HBox prefHeight="23.0" prefWidth="501.0">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                     <children>
+                        <TextField fx:id="txtTitulo" prefHeight="23.0" prefWidth="305.0" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <VBox layoutX="11.0" layoutY="124.0" prefHeight="64.0" prefWidth="637.0" spacing="10.0">
+               <children>
+                  <Label text="Mensagem">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                  </Label>
+                  <HBox fillHeight="false" prefHeight="23.0" prefWidth="501.0">
+                     <VBox.margin>
+                        <Insets left="15.0" />
+                     </VBox.margin>
+                     <children>
+                        <TextArea fx:id="txaMensagem" prefHeight="37.0" prefWidth="304.0" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <HBox alignment="BOTTOM_RIGHT" fillHeight="false" prefHeight="35.0" prefWidth="703.0">
+               <children>
+                  <Button fx:id="btnAviso" mnemonicParsing="false" style="-fx-background-color: #5caf5b; -fx-text-fill: #f0f0eb; -fx-background-radius: 20; -fx-border-radius: 20;" text="Adicionar aviso">
+                     <HBox.margin>
+                        <Insets bottom="5.0" right="15.0" />
+                     </HBox.margin>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+         <VBox.margin>
+            <Insets />
+         </VBox.margin>
+      </VBox>
+   </children>
+   <padding>
+      <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+   </padding>
+</VBox>

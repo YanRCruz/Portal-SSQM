@@ -4,6 +4,8 @@ O Centro Educacional de Lançamento Institucional de Notas e Avaliações, ou ta
 
 Este projeto foi apresentado como requisito de aprovação na disciplina de Algoritmos e Programação II, do curso de Ciência da Computação, no ano de 2026. 
 
+Infelizmente ele não foi possível concluir no prazo, no entanto, pretendemos continuar trabalhando com ele.
+
 
 ## 🛠️ Tecnologias Utilizadas
 
