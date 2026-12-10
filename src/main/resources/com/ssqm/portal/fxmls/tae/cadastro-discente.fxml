@@ -41,18 +41,19 @@
 
             <HBox alignment="CENTER_LEFT" spacing="10.0">
                <children>
+                  <TextField fx:id="txtCpf" prefWidth="130.0" promptText="CPF" />
                   <TextField fx:id="txtMatricula" prefWidth="130.0" promptText="Matrícula" />
                   <TextField fx:id="txtNome" promptText="Nome Completo" HBox.hgrow="ALWAYS" />
                   <TextField fx:id="txtEmail" prefWidth="200.0" promptText="E-mail" />
                   <PasswordField fx:id="txtSenha" prefWidth="140.0" promptText="Senha" />
-                  <Button fx:id="btnCadastrar" mnemonicParsing="false" onAction="#onCadastrarClick"
+                  <Button fx:id="btnCadastrar" mnemonicParsing="false" onAction="#onCadastrarButtonClick"
                           style="-fx-background-color: #1e90ff; -fx-text-fill: white; -fx-font-weight: bold;"
                           text="Cadastrar">
                      <cursor>
                         <Cursor fx:constant="HAND" />
                      </cursor>
                   </Button>
-                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverClick"
+                  <Button fx:id="btnRemover" mnemonicParsing="false" onAction="#onRemoverButtonClick"
                           style="-fx-background-color: #d9534f; -fx-text-fill: white; -fx-font-weight: bold;"
                           text="Remover">
                      <cursor>

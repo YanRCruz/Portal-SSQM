@@ -4,6 +4,7 @@ package com.ssqm.portal.service;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -20,13 +21,9 @@ import com.ssqm.portal.dao.interfaces.UsuarioDAO;
 import com.ssqm.portal.exception.infrastructure.EntidadeJaCadastradaException;
 import com.ssqm.portal.exception.infrastructure.EstadoDominioException;
 import com.ssqm.portal.model.entities.*;
-import com.ssqm.portal.model.enums.Cargo;
-import com.ssqm.portal.model.enums.EscopoGestao;
-import com.ssqm.portal.model.enums.FuncaoGestao;
-import com.ssqm.portal.model.enums.SituacaoFuncional;
-import com.ssqm.portal.model.enums.Titulacao;
-import com.ssqm.portal.model.enums.VinculoDocente;
+import com.ssqm.portal.model.enums.*;
 import com.ssqm.portal.model.valueobjects.*;
+import com.ssqm.portal.util.TimeUtils;
 
 public class PapelInstitucionalService {
 
@@ -659,10 +656,20 @@ public class PapelInstitucionalService {
             throw new IllegalArgumentException(campo + " deve ser informado.");
         }
     }
+
     public List<Docente> listarDocentes() {
         autorizacaoService.exigirSessaoAtiva();
         return new ArrayList<>(papelInstitucionalDAO.listarApenasDocentes());
     }
+
+
+    public List<Discente> listarDiscentes() {
+        autorizacaoService.exigirSessaoAtiva();
+
+        return new ArrayList<>(
+                papelInstitucionalDAO.listarApenasDiscentes());
+    }
+
     public void inativarDocente(String siapeDocente) {
         autorizacaoService.exigirSessaoAtiva();
         Docente docente = obterDocente(siapeDocente);
@@ -671,5 +678,15 @@ public class PapelInstitucionalService {
         }
         docente.desligar();
         papelInstitucionalDAO.atualizar(docente);
+    }
+
+    public void inativarDiscente(String matriculaDiscente) {
+        autorizacaoService.exigirSessaoAtiva();
+        Discente discente = obterDiscente(matriculaDiscente);
+        if (!discente.isAtivo()) {
+            throw new IllegalStateException("O discente já está inativo.");
+        }
+        discente.desligar(new PeriodoLetivo(Year.of(TimeUtils.hoje().getYear()), SemestreLetivo.SEM_1));
+        papelInstitucionalDAO.atualizar(discente);
     }
 }

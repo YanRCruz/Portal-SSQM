@@ -1,39 +1,40 @@
+
 package com.ssqm.portal.view.views.tae;
 
-import java.util.List;
-
 import com.ssqm.portal.controller.controllers.tae.CadastroDiscenteController;
-import com.ssqm.portal.controller.controllers.tae.CadastroDiscenteController.DiscenteLinha;
+import com.ssqm.portal.controller.controllers.tae.CadastroDiscenteController.DiscenteRow;
 import com.ssqm.portal.controller.navigation.parameters.EditarDiscenteNav;
 import com.ssqm.portal.view.navigation.loaders.ViewControllerParametrizado;
 
-import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 
-public class CadastroDiscenteView implements ViewControllerParametrizado<EditarDiscenteNav> {
+public class CadastroDiscenteView
+        implements ViewControllerParametrizado<EditarDiscenteNav> {
 
-    @FXML private Button btnVoltar;
+    private final CadastroDiscenteController controller;
+
+    @FXML private TextField txtCpf;
     @FXML private TextField txtMatricula;
     @FXML private TextField txtNome;
     @FXML private TextField txtEmail;
     @FXML private PasswordField txtSenha;
+
     @FXML private Button btnCadastrar;
     @FXML private Button btnRemover;
+    @FXML private Button btnVoltar;
 
-    @FXML private TableView<DiscenteLinha> tabelaDiscentes;
-    @FXML private TableColumn<DiscenteLinha, String> colMatricula;
-    @FXML private TableColumn<DiscenteLinha, String> colNome;
-    @FXML private TableColumn<DiscenteLinha, String> colEmail;
+    @FXML private TableView<DiscenteRow> tabelaDiscentes;
 
-    private final CadastroDiscenteController controller;
+    @FXML private TableColumn<DiscenteRow, String> colMatricula;
+    @FXML private TableColumn<DiscenteRow, String> colNome;
+    @FXML private TableColumn<DiscenteRow, String> colEmail;
 
     public CadastroDiscenteView(CadastroDiscenteController controller) {
         this.controller = controller;
@@ -46,73 +47,72 @@ public class CadastroDiscenteView implements ViewControllerParametrizado<EditarD
 
     @FXML
     public void initialize() {
-        controller.redefinirEstado();
+        configurarTabela();
+        atualizarTabela();
+    }
 
-        colMatricula.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().matricula()));
-        colNome.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().nome()));
-        colEmail.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().email()));
+    private void configurarTabela() {
+        colMatricula.setCellValueFactory(
+                new PropertyValueFactory<>("matricula"));
 
-        btnRemover.disableProperty().bind(
-                tabelaDiscentes.getSelectionModel().selectedItemProperty().isNull());
+        colNome.setCellValueFactory(
+                new PropertyValueFactory<>("nome"));
 
-        limparCampos();
-        carregarTabela(controller.listar());
+        colEmail.setCellValueFactory(
+                new PropertyValueFactory<>("email"));
+
+        tabelaDiscentes.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((obs, anterior, atual) -> {
+                    btnRemover.setDisable(atual == null);
+                });
+
+        btnRemover.setDisable(true);
+    }
+
+    private void atualizarTabela() {
+        tabelaDiscentes.setItems(
+                FXCollections.observableArrayList(
+                        controller.listarDiscentes()));
     }
 
     @FXML
-    private void onCadastrarClick() {
-        try {
-            controller.cadastrar(
-                    txtMatricula.getText(),
-                    txtNome.getText(),
-                    txtEmail.getText(),
-                    txtSenha.getText().toCharArray());
-            limparCampos();
-            carregarTabela(controller.listar());
-        } catch (RuntimeException e) {
-            mostrarErro(e.getMessage());
+    public void onCadastrarButtonClick() {
+        boolean sucesso = controller.cadastrarDiscente(
+                txtCpf.getText(),
+                txtMatricula.getText()
+        );
+
+        if (sucesso) {
+            limparFormulario();
+            atualizarTabela();
         }
     }
 
     @FXML
-    private void onRemoverClick() {
-        DiscenteLinha selecionado = tabelaDiscentes.getSelectionModel().getSelectedItem();
-        if (selecionado == null) return;
+    public void onRemoverButtonClick() {
+        DiscenteRow selecionado =
+                tabelaDiscentes.getSelectionModel().getSelectedItem();
 
-        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION,
-                "Remover " + selecionado.nome() + "? O vínculo será trancado e poderá ser reativado.",
-                ButtonType.YES, ButtonType.NO);
-        confirmacao.setHeaderText(null);
+        if (selecionado == null) {
+            return;
+        }
 
-        if (confirmacao.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            try {
-                controller.remover(selecionado);
-                carregarTabela(controller.listar());
-            } catch (RuntimeException e) {
-                mostrarErro(e.getMessage());
-            }
+        if (controller.inativarDiscente(selecionado)) {
+            atualizarTabela();
         }
     }
 
     @FXML
-    private void onVoltarClick() {
+    public void onVoltarClick() {
         controller.voltar();
     }
 
-    private void carregarTabela(List<DiscenteLinha> lista) {
-        tabelaDiscentes.setItems(FXCollections.observableArrayList(lista));
-    }
-
-    private void limparCampos() {
+    private void limparFormulario() {
+        txtCpf.clear();
         txtMatricula.clear();
         txtNome.clear();
         txtEmail.clear();
         txtSenha.clear();
-    }
-
-    private void mostrarErro(String mensagem) {
-        Alert erro = new Alert(Alert.AlertType.ERROR, mensagem);
-        erro.setHeaderText(null);
-        erro.showAndWait();
     }
 }

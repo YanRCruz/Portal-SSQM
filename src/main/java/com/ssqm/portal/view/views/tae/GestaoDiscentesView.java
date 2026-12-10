@@ -1,33 +1,31 @@
+
 package com.ssqm.portal.view.views.tae;
 
-import java.util.List;
-
 import com.ssqm.portal.controller.controllers.tae.GestaoDiscentesController;
-import com.ssqm.portal.controller.controllers.tae.GestaoDiscentesController.DiscenteResumo;
+import com.ssqm.portal.controller.controllers.tae.GestaoDiscentesController.DiscenteRow;
 
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 public class GestaoDiscentesView {
 
+    private final GestaoDiscentesController controller;
+
     @FXML private TextField txtBuscaMatricula;
+
     @FXML private Button btnCadastrarDiscente;
     @FXML private Button btnBuscar;
     @FXML private Button btnRemover;
 
-    @FXML private TableView<DiscenteResumo> tabelaDiscentes;
-    @FXML private TableColumn<DiscenteResumo, String> colMatricula;
-    @FXML private TableColumn<DiscenteResumo, String> colNome;
-    @FXML private TableColumn<DiscenteResumo, String> colEmail;
-
-    private final GestaoDiscentesController controller;
+    @FXML private TableView<DiscenteRow> tabelaDiscentes;
+    @FXML private TableColumn<DiscenteRow, String> colMatricula;
+    @FXML private TableColumn<DiscenteRow, String> colNome;
+    @FXML private TableColumn<DiscenteRow, String> colEmail;
 
     public GestaoDiscentesView(GestaoDiscentesController controller) {
         this.controller = controller;
@@ -35,52 +33,67 @@ public class GestaoDiscentesView {
 
     @FXML
     public void initialize() {
-        colMatricula.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().matricula()));
-        colNome.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().nome()));
-        colEmail.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().email()));
+
+        configurarColunas();
+        configurarBotoes();
+
+        carregarTabela("");
+    }
+
+    private void configurarColunas() {
+
+        colMatricula.setCellValueFactory(
+                celula -> new ReadOnlyStringWrapper(
+                        celula.getValue().matricula()));
+
+        colNome.setCellValueFactory(
+                celula -> new ReadOnlyStringWrapper(
+                        celula.getValue().nome()));
+
+        colEmail.setCellValueFactory(
+                celula -> new ReadOnlyStringWrapper(
+                        celula.getValue().email()));
+    }
+
+    private void configurarBotoes() {
 
         btnRemover.disableProperty().bind(
-                tabelaDiscentes.getSelectionModel().selectedItemProperty().isNull());
+                tabelaDiscentes.getSelectionModel()
+                        .selectedItemProperty().isNull());
 
-        txtBuscaMatricula.setOnAction(e -> onBuscarClick()); // Enter também busca
+        btnBuscar.setOnAction(event -> onBuscarClick());
 
-        carregarTabela(controller.listarTodos());
+        btnRemover.setOnAction(event -> onRemoverClick());
+
+        txtBuscaMatricula.setOnAction(event -> onBuscarClick());
     }
 
     @FXML
-    private void onBuscarClick() {
-        carregarTabela(controller.buscar(txtBuscaMatricula.getText()));
+    public void onCadastrarDiscenteButtonClick() {
+
+        controller.abrirCadastroDiscente();
+
+        carregarTabela(txtBuscaMatricula.getText());
     }
 
-    @FXML
-    private void onCadastrarDiscenteClick() {
-    controller.abrirCadastro();
-    onBuscarClick();
+    public void onBuscarClick() {
+        carregarTabela(txtBuscaMatricula.getText());
     }
 
-    @FXML
-    private void onRemoverClick() {
-        DiscenteResumo selecionado = tabelaDiscentes.getSelectionModel().getSelectedItem();
-        if (selecionado == null) return;
+    public void onRemoverClick() {
 
-        Alert confirmacao = new Alert(Alert.AlertType.CONFIRMATION,
-                "Remover " + selecionado.nome() + "? O vínculo será trancado e poderá ser reativado.",
-                ButtonType.YES, ButtonType.NO);
-        confirmacao.setHeaderText(null);
+        DiscenteRow selecionado =
+                tabelaDiscentes.getSelectionModel().getSelectedItem();
 
-        if (confirmacao.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
-            try {
-                controller.remover(selecionado);
-                onBuscarClick(); // mantém o filtro atual
-            } catch (RuntimeException e) {
-                Alert erro = new Alert(Alert.AlertType.ERROR, e.getMessage());
-                erro.setHeaderText(null);
-                erro.showAndWait();
-            }
+        if (controller.trancarDiscente(selecionado)) {
+            carregarTabela(txtBuscaMatricula.getText());
         }
     }
 
-    private void carregarTabela(List<DiscenteResumo> lista) {
-        tabelaDiscentes.setItems(FXCollections.observableArrayList(lista));
+    private void carregarTabela(String filtro) {
+
+        tabelaDiscentes.setItems(
+                FXCollections.observableArrayList(
+                        controller.listarDiscentes(filtro)));
     }
 }

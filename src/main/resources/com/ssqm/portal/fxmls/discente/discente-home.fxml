@@ -32,7 +32,7 @@
                   <Insets left="31.0" />
                </VBox.margin>
             </HBox>
-            <Label maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="0.0" text="Olá, [Usuário]!    -   [Curso]     |     Semestre 2026.2" textFill="#1e90ff" wrapText="true">
+            <Label fx:id="lblInicio" maxWidth="1.7976931348623157E308" minHeight="-Infinity" minWidth="0.0" textFill="#1e90ff" wrapText="true">
                <font>
                   <Font name="Tahoma Bold" size="22.0" />
                </font>

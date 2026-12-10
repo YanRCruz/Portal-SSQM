@@ -271,8 +271,25 @@ public class EstruturaAcademicaService {
             throw new IllegalArgumentException(campo + " deve ser informado.");
         }
     }
+
     public List<Departamento> listarDepartamentos() {
         autorizacaoService.exigirSessaoAtiva();
         return new ArrayList<>(departamentoDAO.listarTodos());
     }
+
+
+    public List<MatrizCurricular> listarMatrizesAtivas() {
+        autorizacaoService.exigirSessaoAtiva();
+
+        List<MatrizCurricular> matrizesAtivas = new ArrayList<>();
+
+        for (MatrizCurricular matriz : matrizCurricularDAO.listarTodos()) {
+            if (matriz.isAtivo()) {
+                matrizesAtivas.add(matriz);
+            }
+        }
+
+        return matrizesAtivas;
+    }
+
 }

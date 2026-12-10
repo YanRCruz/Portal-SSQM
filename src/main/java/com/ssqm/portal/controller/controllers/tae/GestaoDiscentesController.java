@@ -1,92 +1,181 @@
+
 package com.ssqm.portal.controller.controllers.tae;
 
-import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 import com.ssqm.portal.controller.navigation.iointerfaces.JanelaDestino;
 import com.ssqm.portal.controller.navigation.navigators.ExibidorMensagem;
 import com.ssqm.portal.controller.navigation.navigators.NavegadorJanelas;
 import com.ssqm.portal.controller.navigation.navigators.NavegadorSubTelas;
-import com.ssqm.portal.dao.interfaces.PapelInstitucionalDAO;
-import com.ssqm.portal.dao.interfaces.UsuarioDAO;
+
 import com.ssqm.portal.model.entities.Discente;
+import com.ssqm.portal.model.entities.Usuario;
+import com.ssqm.portal.model.valueobjects.CPF;
+
 import com.ssqm.portal.service.PapelInstitucionalService;
+import com.ssqm.portal.service.UsuarioService;
 
 public class GestaoDiscentesController {
 
-    
-    public record DiscenteResumo(String matricula, String nome, String email) {}
+    public record DiscenteRow(
+            String matricula,
+            String nome,
+            String email,
+            String situacao) {
+    }
 
-    private final NavegadorSubTelas subNavegador;
+    private final NavegadorSubTelas navegadorSubTelas;
     private final NavegadorJanelas navegadorJanelas;
     private final ExibidorMensagem exibidor;
-    private final PapelInstitucionalService papelService;
-    private final PapelInstitucionalDAO papelDAO;
-    private final UsuarioDAO usuarioDAO;
 
-    public GestaoDiscentesController(NavegadorSubTelas subNavegador,
-                                     NavegadorJanelas navegadorJanelas,
-                                     ExibidorMensagem exibidor,
-                                     PapelInstitucionalService papelService,
-                                     PapelInstitucionalDAO papelDAO,
-                                     UsuarioDAO usuarioDAO) {
-        this.subNavegador = subNavegador;
+    private final PapelInstitucionalService papelInstitucionalService;
+    private final UsuarioService usuarioService;
+
+    public GestaoDiscentesController(
+            NavegadorSubTelas navegadorSubTelas,
+            NavegadorJanelas navegadorJanelas,
+            ExibidorMensagem exibidor,
+            PapelInstitucionalService papelInstitucionalService,
+            UsuarioService usuarioService) {
+
+        this.navegadorSubTelas = navegadorSubTelas;
         this.navegadorJanelas = navegadorJanelas;
         this.exibidor = exibidor;
-        this.papelService = papelService;
-        this.papelDAO = papelDAO;
-        this.usuarioDAO = usuarioDAO;
+        this.papelInstitucionalService = papelInstitucionalService;
+        this.usuarioService = usuarioService;
     }
 
-    public List<DiscenteResumo> listarTodos() {
-        return papelDAO.listarApenasDiscentes().stream()
-                .filter(Discente::isAtivo)
-                .map(this::paraResumo)
-                .flatMap(Optional::stream)
-                .toList();
-    }
+    public List<DiscenteRow> listarDiscentes(String filtroMatricula) {
+        List<DiscenteRow> linhas = new ArrayList<>();
 
-    public List<DiscenteResumo> buscar(String termo) {
-        if (termo == null || termo.isBlank()) {
-            return listarTodos();
+        String termo = filtroMatricula == null
+                ? ""
+                : filtroMatricula.trim();
+
+        try {
+            for (Discente discente : papelInstitucionalService.listarDiscentes()) {
+
+                String matricula = discente.getNumMatricula();
+
+                if (!termo.isEmpty() && !matricula.contains(termo)) {
+                    continue;
+                }
+
+                String nome = "Usuário não encontrado";
+                String email = "-";
+
+                Optional<Usuario> usuarioOpt =
+                        usuarioService.buscarPorCpf(new CPF(discente.getIdUsuario()));
+
+                if (usuarioOpt.isPresent()) {
+                    Usuario usuario = usuarioOpt.get();
+
+                    nome = usuario.getNomeSocial()
+                            .orElse(usuario.getNomeCompleto());
+
+                    email = usuario.getEmail().endereco();
+                }
+
+                linhas.add(new DiscenteRow(
+                        matricula,
+                        nome,
+                        email,
+                        discente.getSituacao().name()));
+            }
+
+        } catch (RuntimeException e) {
+            exibidor.exibirErro(
+                    "Erro ao listar discentes",
+                    "Não foi possível carregar os discentes.",
+                    e);
         }
-        String chave = normalizar(termo);
-        return listarTodos().stream()
-                .filter(d -> normalizar(d.matricula()).contains(chave)
-                          || normalizar(d.nome()).contains(chave)
-                          || normalizar(d.email()).contains(chave))
-                .toList();
+
+        return linhas;
     }
 
-    public void abrirCadastro() {
-    navegadorJanelas.abrirJanela(JanelaDestino.CADASTRO_DISCENTE, true);
+    public void abrirCadastroDiscente() {
+        navegadorJanelas.abrirJanela(
+                JanelaDestino.CADASTRO_DISCENTE,
+                true);
     }
 
-    public void remover(DiscenteResumo selecionado) {
+    public boolean trancarDiscente(DiscenteRow selecionado) {
+
         if (selecionado == null) {
-            throw new IllegalArgumentException("Selecione um discente para remover.");
+            exibidor.exibirAviso(
+                    "Seleção necessária",
+                    "Selecione um discente na tabela.");
+            return false;
         }
-        
-        papelService.trancarVinculo(selecionado.matricula());
+
+        boolean confirmado = exibidor.exibirConfirmacao(
+                "Trancar vínculo",
+                "Deseja realmente trancar o vínculo do discente "
+                        + selecionado.matricula()
+                        + " (" + selecionado.nome() + ")?");
+
+        if (!confirmado) {
+            return false;
+        }
+
+        try {
+            papelInstitucionalService.trancarVinculo(
+                    selecionado.matricula());
+
+            exibidor.exibirInfo(
+                    "Sucesso",
+                    "Vínculo discente trancado com sucesso.");
+
+            return true;
+
+        } catch (RuntimeException e) {
+            exibidor.exibirErro(
+                    "Erro ao trancar vínculo",
+                    e.getMessage(),
+                    e);
+
+            return false;
+        }
     }
 
-    private Optional<DiscenteResumo> paraResumo(Discente d) {
-        return usuarioDAO.buscarPorCpf(d.getIdUsuario())
-                .map(u -> new DiscenteResumo(
-                        d.getNumMatricula(),
-                        u.getNomeExibir(),
-                        u.getEmail().endereco()));
-    }
+    public boolean reativarDiscente(DiscenteRow selecionado) {
 
-    private String normalizar(String s) {
-        if (s == null) return "";
-        return Normalizer.normalize(s, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .trim();
-    }
+        if (selecionado == null) {
+            exibidor.exibirAviso(
+                    "Seleção necessária",
+                    "Selecione um discente na tabela.");
+            return false;
+        }
 
-    
+        boolean confirmado = exibidor.exibirConfirmacao(
+                "Reativar vínculo",
+                "Deseja reativar o vínculo do discente "
+                        + selecionado.matricula()
+                        + " (" + selecionado.nome() + ")?");
+
+        if (!confirmado) {
+            return false;
+        }
+
+        try {
+            papelInstitucionalService.reativarVinculo(
+                    selecionado.matricula());
+
+            exibidor.exibirInfo(
+                    "Sucesso",
+                    "Vínculo discente reativado com sucesso.");
+
+            return true;
+
+        } catch (RuntimeException e) {
+            exibidor.exibirErro(
+                    "Erro ao reativar vínculo",
+                    e.getMessage(),
+                    e);
+
+            return false;
+        }
+    }
 }

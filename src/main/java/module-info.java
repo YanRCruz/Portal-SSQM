@@ -6,6 +6,7 @@ module com.ssqm.portal {
     requires com.calendarfx.view;
     requires javafx.base;
     requires javafx.graphics;
+    requires ical4j.core;
 
     exports com.ssqm.portal to javafx.graphics;
 

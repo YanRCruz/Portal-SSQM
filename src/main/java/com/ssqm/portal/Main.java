@@ -331,7 +331,7 @@ public class Main extends Application {
     private void inicializarPortalDiscente(NavegadorTelas navegador, NavegadorSubTelas subNavegador, NavegadorJanelas navegadorJanelas,
                                            ExibidorMensagem exibidor, RegistradorBorderPaneSubTelas registrador, ViewFactory factory) {
         DiscenteShellController discenteShellController = new DiscenteShellController(navegador, subNavegador, exibidor);
-        DiscenteHomeController discenteHomeController = new DiscenteHomeController(subNavegador, exibidor);
+        DiscenteHomeController discenteHomeController = new DiscenteHomeController(subNavegador, exibidor, sessaoUsuario, usuarioService, papelInstitucionalService);
         PerfilDiscenteController perfilDiscenteController = new PerfilDiscenteController(subNavegador, exibidor);
         BoletimController boletimController = new BoletimController(subNavegador, exibidor);
         HistoricoController historicoController = new HistoricoController(subNavegador, exibidor);
@@ -383,19 +383,16 @@ public class Main extends Application {
         PerfilTAEController perfilTAEController = new PerfilTAEController(subNavegador, exibidor);
         CalendarioAcademicoController calendarioAcademicoController = new CalendarioAcademicoController(subNavegador, exibidor);
 
-        GestaoDiscentesController gestaoDiscentesController = new GestaoDiscentesController(subNavegador, navegadorJanelas, exibidor);
-        GestaoDocentesController gestaoDocentesController = new GestaoDocentesController(
-                subNavegador, navegadorJanelas, exibidor, papelInstitucionalService, usuarioService);
+        GestaoDiscentesController gestaoDiscentesController = new GestaoDiscentesController(subNavegador, navegadorJanelas, exibidor, papelInstitucionalService, usuarioService);
+        GestaoDocentesController gestaoDocentesController = new GestaoDocentesController(subNavegador, navegadorJanelas, exibidor, papelInstitucionalService, usuarioService);
         GestaoTAEsController gestaoTAEsController = new GestaoTAEsController(subNavegador, navegadorJanelas, exibidor);
         GestaoCursosController gestaoCursosController = new GestaoCursosController(subNavegador, navegadorJanelas, exibidor,disciplinaService);
         OfertaTurmasController ofertaTurmasController = new OfertaTurmasController(subNavegador, navegadorJanelas, exibidor,turmaService);
 
-        CadastroDiscenteController cadastroDiscenteController = new CadastroDiscenteController(navegadorJanelas, exibidor);
-        CadastroDocenteController cadastroDocenteController = new CadastroDocenteController(
-                navegadorJanelas, exibidor, papelInstitucionalService, usuarioService, estruturaAcademicaService);
+        CadastroDiscenteController cadastroDiscenteController = new CadastroDiscenteController(navegadorJanelas, exibidor, papelInstitucionalService, usuarioService, estruturaAcademicaService);
+        CadastroDocenteController cadastroDocenteController = new CadastroDocenteController(navegadorJanelas, exibidor, papelInstitucionalService, usuarioService, estruturaAcademicaService);
         CadastroTAEController cadastroTAEController = new CadastroTAEController(navegadorJanelas, exibidor);
-        CadastroDisciplinaController cadastroDisciplinaController = new CadastroDisciplinaController(
-            navegadorJanelas, exibidor, disciplinaService, daos.departamentos());
+        CadastroDisciplinaController cadastroDisciplinaController = new CadastroDisciplinaController(navegadorJanelas, exibidor, disciplinaService, daos.departamentos());
         MatrizCurricularController matrizCurricularController = new MatrizCurricularController(navegadorJanelas, exibidor);
         CriarTurmaController criarTurmaController = new CriarTurmaController(navegadorJanelas, exibidor,turmaService,disciplinaService);
 
